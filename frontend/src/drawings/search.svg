@@ -1,0 +1,4 @@
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" width="96" viewBox="0 12 96 56" color="#808080" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+	<circle cx="43" cy="34" r="18" /><path d="M34 27.5h18M34 34h18M34 40.5h11M56 47l5 5" />
+	<path stroke-width="5" stroke="var(--accent, #ae1838)" d="m61 52 9 9" />
+</svg>
