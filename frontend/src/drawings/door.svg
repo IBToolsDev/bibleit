@@ -1,0 +1,4 @@
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" width="96" viewBox="0 12 96 56" color="#808080" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+	<path d="M16 62h16M64 62h16M32 62V18h32v44" />
+	<path fill-rule="evenodd" fill="var(--accent, #ae1838)" stroke="var(--accent, #ae1838)" d="m64 18-17 5v42l17-3ZM52 41.25a2.75 2.75 0 1 1 0 5.5 2.75 2.75 0 0 1 0-5.5Z" />
+</svg>
