@@ -29,12 +29,15 @@ On the left you find:
 
 | Page | What it's for |
 | --- | --- |
-| **Home** | The first page, with shortcuts to the app and the settings. |
+| **Home** | The first page, with shortcuts to the app, the Bibles and the settings. |
 | **Manual** | Opens this manual in a new tab. |
+| **Bibles** | The Bibles that people can read on your website. You can't add one yet, so the list is empty. |
 | **Settings** | The choices for the whole website. |
 | **Open the app** | Goes to `/read`, where people will read the Bible. That page is not there yet, so for now you see that it was not found. |
 
-**Settings** has one choice so far, **List in Search Engines**. While it is off, Bibleit asks search engines such as Google to list none of its pages. Leave it off until people can read the Bible on your website.
+**Settings** has two choices so far. **Bible for New Readers** is the Bible that opens for somebody who reads on your website for the first time. You can choose one as soon as your website has Bibles.
+
+The other one is **List in Search Engines**. While it is off, Bibleit asks search engines such as Google to list none of its pages. Leave it off until people can read the Bible on your website.
 
 ## Take Bibleit off your website
 

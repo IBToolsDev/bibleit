@@ -12,7 +12,9 @@ app installs, with its settings and its manual, and nobody can read a Bible in i
 
 | Path | What it holds |
 | --- | --- |
-| `bibleit/bibleit/doctype/` | The doctypes. Bit Settings has the choices for the whole site. |
+| `bibleit/bibleit/doctype/` | The doctypes. Bit Work is a Bible, Bit Part one chapter of it, and Bit Settings has the choices for the whole site. |
+| `bibleit/library/` | The Bibles: `can_read` says who may read one. |
+| `bibleit/translations/en.csv` | The plain name of each doctype, because nobody knows what a Bit Work is. |
 | `bibleit/dock/`, `bibleit/bibleit/sidebar/`, `bibleit/bibleit/workspace/` | The place of Bibleit in the desk. |
 | `bibleit/__init__.py` | The version, and `MANUAL_URL`, the address of the manual. |
 | `bibleit/api/permission.py` | Who has the tile on the Apps screen. |
@@ -28,6 +30,11 @@ app installs, with its settings and its manual, and nobody can read a Bible in i
   imports one, or names a role or a field of one.
 - **A passage is text with the USFM code of its book:** `JHN.3`, `MRK.4-6`, `JHN.3.16`, `JHN.3.16-18` or
   `ACT.7.54-8.3`. It stays in one book. Write it this way in every address and record, never in a second way.
+- **Only `library.can_read(work, user)` decides who reads a Bible.** Readers have no right to Bit Work or Bit Part,
+  so every endpoint and page asks it first. It looks at `version`: a Bible can be read from its first load on, also
+  while a newer text is on its way.
+- **The code of a Bible never changes.** It is the name of the Bit Work and part of every address. `kjv` is
+  eBible's `eng-kjv2006` on every site.
 - **The words of a Bible never change.** Code that reads a Bible file changes its form and never its words. Many
   names of Bibles belong to somebody, and a changed copy may not carry the name.
 - **No Bible is called recommended,** in no text and no label. The app never changes a person's Bible for them.

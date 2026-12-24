@@ -5,9 +5,18 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "starting_bible",
   "list_in_search_engines"
  ],
  "fields": [
+  {
+   "description": "The Bible that opens for somebody who reads here for the first time. While this is empty, the app asks them.",
+   "fieldname": "starting_bible",
+   "fieldtype": "Link",
+   "label": "Bible for New Readers",
+   "link_filters": "[[\"Bit Work\",\"kind\",\"=\",\"Bible\"]]",
+   "options": "Bit Work"
+  },
   {
    "default": "0",
    "description": "Search engines such as Google may list the Bible that a new reader gets. While this is off, they are asked to list no page.",
@@ -18,7 +27,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-23 20:46:48.000000",
+ "modified": "2026-12-24 00:07:12.000000",
  "modified_by": "Administrator",
  "module": "Bibleit",
  "name": "Bit Settings",

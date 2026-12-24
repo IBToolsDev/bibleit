@@ -1,0 +1,256 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "Prompt",
+ "creation": "2026-12-24 00:07:12.000000",
+ "description": "A Bible on this site. Its code is part of every address, so it never changes.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "short_title",
+  "column_break_language",
+  "language",
+  "direction",
+  "state_section",
+  "status",
+  "reason",
+  "column_break_report",
+  "report",
+  "license_section",
+  "license",
+  "column_break_credit",
+  "credit",
+  "source_section",
+  "kind",
+  "source",
+  "source_id",
+  "source_file",
+  "text_date",
+  "column_break_numbering",
+  "numbering",
+  "version",
+  "books"
+ ],
+ "fields": [
+  {
+   "description": "The full name, such as King James Version.",
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_global_search": 1,
+   "label": "Title",
+   "reqd": 1
+  },
+  {
+   "description": "The name on a small screen, such as KJV.",
+   "fieldname": "short_title",
+   "fieldtype": "Data",
+   "label": "Short Title",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_language",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The code of the language, such as en or es.",
+   "fieldname": "language",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Language",
+   "reqd": 1
+  },
+  {
+   "default": "ltr",
+   "description": "ltr: from left to right. rtl: from right to left, as in Hebrew and Arabic.",
+   "fieldname": "direction",
+   "fieldtype": "Select",
+   "label": "Direction of the Text",
+   "options": "ltr\nrtl",
+   "reqd": 1
+  },
+  {
+   "fieldname": "state_section",
+   "fieldtype": "Section Break",
+   "label": "State"
+  },
+  {
+   "default": "Waiting",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Waiting\nGetting\nReady\nFailed",
+   "read_only": 1
+  },
+  {
+   "depends_on": "reason",
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Why It Failed",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_report",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "report",
+   "fieldname": "report",
+   "fieldtype": "Small Text",
+   "label": "What Was Loaded",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "license_section",
+   "fieldtype": "Section Break",
+   "label": "License"
+  },
+  {
+   "fieldname": "license",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "License",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_credit",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Stands wherever the words of this Bible stand.",
+   "fieldname": "credit",
+   "fieldtype": "Small Text",
+   "label": "Credit",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "source_section",
+   "fieldtype": "Section Break",
+   "label": "Source"
+  },
+  {
+   "default": "Bible",
+   "fieldname": "kind",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Kind",
+   "options": "Bible\nCross-references",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "label": "Source",
+   "options": "\neBible.org\nopenbible.info",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_id",
+   "fieldtype": "Data",
+   "label": "ID at the Source",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_file",
+   "fieldtype": "Attach",
+   "label": "File from the Source",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "text_date",
+   "fieldtype": "Date",
+   "label": "Date of the Text",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_numbering",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "English",
+   "description": "Bibles count some verses differently, above all in the Psalms.",
+   "fieldname": "numbering",
+   "fieldtype": "Select",
+   "label": "Numbering of the Verses",
+   "options": "English\nHebrew\nRussian\nVulgate\nGreek",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "description": "Goes up each time that the text is loaded. 0: nobody can read it yet.",
+   "fieldname": "version",
+   "fieldtype": "Int",
+   "label": "Version",
+   "no_copy": 1,
+   "non_negative": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "books",
+   "fieldtype": "JSON",
+   "hidden": 1,
+   "label": "Books",
+   "no_copy": 1,
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-24 00:07:12.000000",
+ "modified_by": "Administrator",
+ "module": "Bibleit",
+ "name": "Bit Work",
+ "naming_rule": "Set by user",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "short_title,language",
+ "show_title_field_in_link": 1,
+ "sort_field": "title",
+ "sort_order": "ASC",
+ "states": [
+  {
+   "color": "Gray",
+   "custom": 0,
+   "title": "Waiting"
+  },
+  {
+   "color": "Blue",
+   "custom": 0,
+   "title": "Getting"
+  },
+  {
+   "color": "Green",
+   "custom": 0,
+   "title": "Ready"
+  },
+  {
+   "color": "Red",
+   "custom": 0,
+   "title": "Failed"
+  }
+ ],
+ "title_field": "title"
+}
