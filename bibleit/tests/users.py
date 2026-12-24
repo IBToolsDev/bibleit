@@ -3,7 +3,12 @@
 
 """Test users with invented names. A user with no desk role is a Website User, as the people of a church are."""
 
+from importlib.util import find_spec
+
 import frappe
+
+# Frappe 17 took the menu out.
+HAS_PORTAL_MENU = bool(find_spec("frappe.website.doctype.portal_settings"))
 
 
 def make_user(email: str, first_name: str, *roles: str) -> str:

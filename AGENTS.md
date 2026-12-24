@@ -45,7 +45,7 @@ app installs, with its settings and its manual, and nobody can read a Bible in i
   records, and a guest only reads.
 - **The tile on the Apps screen is for desk users only.** Frappe sends a website user with exactly one tile
   straight to it, away from the home page that their church chose. Everyone else has the menu item in the
-  portal menu.
+  portal menu. Frappe 17 took that menu out.
 - **Say honestly who can see what.** Whoever manages the site can look in the database. So never write "only you
   can see it", in the app or in the manual.
 - **Uninstall leaves nothing behind.** A record that has no module, such as the dock, needs a line in

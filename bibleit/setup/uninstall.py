@@ -17,11 +17,18 @@ def remove_leftovers() -> None:
 	for dock in frappe.get_all("Dock", {"app": "bibleit"}, pluck="name"):
 		frappe.delete_doc("Dock", dock, force=True, ignore_permissions=True, delete_permanently=True)
 
+	if frappe.db.exists("DocType", "Portal Settings"):
+		remove_menu_item()
+
+	# The uninstall made its own commit before this.
+	frappe.db.commit()  # nosemgrep
+
+
+def remove_menu_item() -> None:
+	"""Only Frappe 16 has a portal menu."""
 	portal = frappe.get_single("Portal Settings")
 	for item in portal.get_all_menu_items():
 		if item.route == "/read":
 			portal.remove(item)
 
 	portal.save(ignore_permissions=True)
-	# The uninstall made its own commit before this.
-	frappe.db.commit()  # nosemgrep

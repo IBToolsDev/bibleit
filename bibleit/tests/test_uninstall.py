@@ -11,6 +11,7 @@ from frappe import installer
 from frappe.tests import IntegrationTestCase
 
 from bibleit.setup.uninstall import remove_leftovers
+from bibleit.tests.users import HAS_PORTAL_MENU
 
 
 class TestUninstall(IntegrationTestCase):
@@ -29,12 +30,14 @@ class TestUninstall(IntegrationTestCase):
 
 	def get_leftovers(self) -> tuple[int, bool, bool]:
 		"""The docks of the app, its menu item and its user default."""
-		routes = [item.route for item in frappe.get_single("Portal Settings").get_all_menu_items()]
+		routes = []
+		if HAS_PORTAL_MENU:
+			routes = [item.route for item in frappe.get_single("Portal Settings").get_all_menu_items()]
 		default = frappe.db.exists("DefaultValue", {"defkey": "bit_test"})
 		return frappe.db.count("Dock", {"app": "bibleit"}), "/read" in routes, bool(default)
 
 	def test_the_dock_the_menu_item_and_the_defaults_go(self):
-		self.assertEqual(self.get_leftovers(), (2, True, True))
+		self.assertEqual(self.get_leftovers(), (2, HAS_PORTAL_MENU, True))
 
 		installer.remove_from_installed_apps("bibleit")
 		remove_leftovers()
@@ -44,4 +47,4 @@ class TestUninstall(IntegrationTestCase):
 
 	def test_a_dry_run_removes_nothing(self):
 		remove_leftovers()
-		self.assertEqual(self.get_leftovers(), (2, True, True))
+		self.assertEqual(self.get_leftovers(), (2, HAS_PORTAL_MENU, True))

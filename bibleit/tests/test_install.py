@@ -3,15 +3,16 @@
 
 """What the app adds to a site: the tile, the menu item, the desk pages and the settings."""
 
+from unittest import skipUnless
 from unittest.mock import patch
 
 import frappe
 from frappe.apps import get_apps, get_default_path
 from frappe.tests import IntegrationTestCase
-from frappe.website.utils import get_home_page, get_portal_sidebar_items
+from frappe.website.utils import get_home_page
 
 from bibleit import MANUAL_URL
-from bibleit.tests.users import make_user
+from bibleit.tests.users import HAS_PORTAL_MENU, make_user
 
 
 class TestAppsScreen(IntegrationTestCase):
@@ -44,7 +45,10 @@ class TestAppsScreen(IntegrationTestCase):
 
 		self.assertEqual(with_app, without_app)
 
+	@skipUnless(HAS_PORTAL_MENU, "Frappe 17 has no portal menu")
 	def test_the_portal_menu_leads_to_the_app(self):
+		from frappe.website.utils import get_portal_sidebar_items
+
 		with self.set_user(self.website_user):
 			menu = [(item["title"], item["route"]) for item in get_portal_sidebar_items()]
 
