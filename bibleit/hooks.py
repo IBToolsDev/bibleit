@@ -30,6 +30,8 @@ standard_portal_menu_items = [
 	{"title": "Bibleit", "route": "/read", "reference_doctype": "Bit Settings"},
 ]
 
+website_route_rules = [{"from_route": "/read/<path:app_path>", "to_route": "read"}]
+
 # Uninstall
 # ---------
 

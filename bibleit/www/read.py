@@ -1,0 +1,187 @@
+# This source code is freely given for the sake of the gospel (Matthew 10:8)
+# and is licensed under MIT No Attribution (MIT-0).
+
+"""The page /read and every address under it, for anyone and with no JavaScript.
+
+/read/kjv/JHN.10.11-18 is a passage in one Bible, /read/JHN.10 is one in the Bible for new readers, /read/kjv lists
+the books, and /read alone begins with John 1.
+"""
+
+import re
+from urllib.parse import quote
+
+import frappe
+from frappe import _
+from frappe.utils.jinja_globals import is_rtl
+
+from bibleit.library import get_bibles
+from bibleit.library.names import find_passage, get_chapter_title
+from bibleit.library.words import get_verses
+from bibleit.passages import OUR_WORDS, Passage, read_passage
+
+no_cache = 1
+sitemap = 0
+
+VERSE = re.compile(r'<span data-v="([^"]+)">')
+
+
+def get_context(context):
+	context.update(get_page((frappe.form_dict.app_path or "").strip("/ ")))
+	context.language = frappe.local.lang
+	context.direction = "rtl" if is_rtl() else "ltr"
+
+
+def get_page(path: str) -> dict:
+	"""What the address shows. Raises frappe.Redirect for a passage that somebody typed in their own way."""
+	bibles = {bible["name"]: bible for bible in get_bibles(frappe.session.user)}
+	if not bibles:
+		return {
+			"view": "empty",
+			"title": _("This site has no Bible yet"),
+			"can_add": frappe.has_permission("Bit Work", "create"),
+		}
+
+	starting_bible = frappe.db.get_single_value("Bit Settings", "starting_bible")
+	own = bibles.get(starting_bible) or next(iter(bibles.values()))
+	if not path and own["name"] != starting_bible and len(bibles) > 1:
+		return get_question(bibles.values())
+
+	first, _slash, rest = path.partition("/")
+	if first in bibles:
+		page = get_passage_page(bibles[first], rest) if rest else get_books_page(bibles[first])
+	elif rest:
+		page = get_missing_bible_page(own, first, rest)
+	elif path:
+		page = get_passage_page(own, path, is_named=False)
+	else:
+		page = get_start_page(own)
+
+	if page["view"] == "chapter" and page["bible"] == own and not page.get("message"):
+		page["is_listed"] = frappe.db.get_single_value("Bit Settings", "list_in_search_engines")
+	return page
+
+
+def get_question(bibles) -> dict:
+	bibles = sorted(bibles, key=lambda bible: bible["title"])
+	return {"view": "question", "title": _("Which Bible do you read?"), "bibles": bibles}
+
+
+def get_books_page(bible: dict) -> dict:
+	return {"view": "books", "title": bible["title"], "bible": bible}
+
+
+def get_start_page(bible: dict, message: str | None = None, link: dict | None = None) -> dict:
+	"""John 1, or the first chapter of a Bible without John. With a message, the address had a fault."""
+	books = {book["code"]: book for book in bible["books"]}
+	book = books.get("JHN") or bible["books"][0]
+	page = get_chapter_page(bible, read_passage(f"{book['code']}.{next(iter(book['last_verses']))}"))
+	if message:
+		page |= {"message": message, "link": link, "http_status_code": 404}
+	return page
+
+
+def get_missing_bible_page(own: dict, code: str, rest: str) -> dict:
+	if code in OUR_WORDS or not re.fullmatch(r"[a-z0-9_-]{1,40}", code) or not read_passage(rest):
+		return get_start_page(own, _("We could not read this address."))
+
+	message = _("This link is for the {0}, which is not on this site.").format(code.upper())
+	label = _("Open it in the {0}").format(own["short_title"])
+	return get_start_page(own, message, {"href": f"/read/{own['name']}/{rest}", "label": label})
+
+
+def get_passage_page(bible: dict, text: str, is_named: bool = True) -> dict:
+	"""The page of a passage. *is_named*: the address names the Bible."""
+	first_chapters = {book["code"]: next(iter(book["last_verses"])) for book in bible["books"]}
+	passage = read_passage(f"{text}.{first_chapters[text]}" if text in first_chapters else text)
+	if not passage:
+		found = find_passage(text, bible)
+		if not found:
+			return get_start_page(bible, _("We could not read this address."))
+		frappe.local.flags.redirect_location = (
+			f"/read/{bible['name']}/{found}" if is_named else f"/read/{found}"
+		)
+		raise frappe.Redirect(302)
+
+	return get_chapter_page(bible, passage) or get_start_page(
+		bible, _("The {0} has no such passage.").format(bible["short_title"])
+	)
+
+
+def get_chapter_page(bible: dict, passage: Passage) -> dict | None:
+	"""The chapter where the passage starts, with its verses marked. None when the Bible does not have them."""
+	chapters = [(book, int(number)) for book in bible["books"] for number in book["last_verses"]]
+	place = next(
+		(
+			place
+			for place, (book, number) in enumerate(chapters)
+			if (book["code"], number) == (passage.book, passage.chapter)
+		),
+		None,
+	)
+	if place is None:
+		return None
+
+	book, number = chapters[place]
+	last_verse = book["last_verses"][str(number)]
+	if passage.verse and passage.verse > last_verse:
+		return None
+
+	name = f"{passage.book}.{number}"
+	content = frappe.db.get_value("Bit Part", f"{bible['name']}/{name}", "content")
+	title = get_chapter_title(bible, book, number)
+	reference, verses = title, get_verses(content)
+	if passage.verse:
+		last = passage.last_verse if passage.last_chapter == number else last_verse
+		content, verses = mark_verses(content, passage.verse, last), pick_verses(verses, passage.verse, last)
+		reference += f":{passage.verse}"
+		if passage.last_chapter != number:
+			reference += f"-{passage.last_chapter}:{passage.last_verse}"
+		elif last != passage.verse:
+			reference += f"-{last}"
+
+	return {
+		"view": "chapter",
+		"title": title,
+		"reference": reference,
+		"bible": bible,
+		"content": content,
+		"has_mark": bool(passage.verse),
+		"preview": " ".join(verses.values())[:200],
+		"address": frappe.utils.get_url(f"/read/{bible['name']}/{name}"),
+		"previous": get_link(bible, chapters, place - 1),
+		"next": get_link(bible, chapters, place + 1),
+	}
+
+
+def get_link(bible: dict, chapters: list, place: int) -> dict | None:
+	if not 0 <= place < len(chapters):
+		return None
+	book, number = chapters[place]
+	return {
+		"href": f"/read/{quote(bible['name'])}/{book['code']}.{number}",
+		"label": get_chapter_title(bible, book, number),
+	}
+
+
+def is_in(verse: str, first: int, last: int) -> bool:
+	"""Whether a verse such as "3", or a joined one such as "29-30", is a part of the passage."""
+	start, _hyphen, end = verse.partition("-")
+	return int(start) <= last and int(end or start) >= first
+
+
+def pick_verses(verses: dict[str, str], first: int, last: int) -> dict[str, str]:
+	return {verse: words for verse, words in verses.items() if is_in(verse, first, last)}
+
+
+def mark_verses(content: str, first: int, last: int) -> str:
+	"""Give the verses of the passage a class, and the first of them the anchor that the page links to."""
+	anchor = ' id="passage"'
+
+	def mark(match: re.Match) -> str:
+		nonlocal anchor
+		if not is_in(match[1], first, last):
+			return match[0]
+		start, anchor = f'<span class="is-passage"{anchor}', ""
+		return match[0].replace("<span", start)
+
+	return VERSE.sub(mark, content)

@@ -1,0 +1,190 @@
+# This source code is freely given for the sake of the gospel (Matthew 10:8)
+# and is licensed under MIT No Attribution (MIT-0).
+
+"""The page /read, through Frappe's own page renderer, as a guest sees it."""
+
+import re
+from unittest.mock import patch
+
+import frappe
+from frappe.tests import IntegrationTestCase
+from frappe.utils import set_request
+from frappe.website.serve import get_response
+
+from bibleit.library import importer
+from bibleit.library.usfm import convert
+from bibleit.passages import OUR_WORDS
+
+JOHN = "\\id JHN\n\\h John\n\\toc3 Jhn\n" + "".join(
+	f"\\c {chapter}\n\\p\n" + "".join(f"\\v {verse} Word {chapter}:{verse}\n" for verse in range(1, 21))
+	for chapter in (1, 2, 3)
+)
+PSALMS = "\\id PSA\n\\h Psalms\n\\c 1\n\\q1\n\\v 1-2 Blessed\\f + \\ft Or, happy\\f*\n\\q2 is <the> man\n\\v 3 like a tree"
+FIRST_JOHN = "\\id 1JN\n\\h 1 John\n\\c 1\n\\p\n\\v 1 From the beginning"
+
+
+def add_bible(code: str, *books: str):
+	bible = frappe.new_doc("Bit Work", title=f"{code} & more", short_title=code.upper(), language="en")
+	bible.insert(set_name=code)
+	# Without its commit, so that the test can roll back.
+	with patch.object(frappe.db, "commit"):
+		importer.store(bible, [convert(book) for book in books])
+
+
+class ReadTestCase(IntegrationTestCase):
+	def setUp(self):
+		super().setUp()
+		self.addCleanup(frappe.db.rollback)
+		for work in frappe.get_all("Bit Work", pluck="name"):
+			frappe.db.delete("Bit Work", {"name": work})
+		frappe.db.set_single_value("Bit Settings", {"starting_bible": None, "list_in_search_engines": 0})
+		self.enterContext(self.set_user("Guest"))
+
+	def get(self, path: str):
+		"""The answer to a request for the address."""
+		set_request(path=f"/{path}")
+		frappe.local.form_dict = frappe._dict()
+		return get_response(path)
+
+	def assert_shows(self, path: str, title: str, status: int = 200) -> str:
+		answer = self.get(path)
+		page = answer.get_data(as_text=True)
+		self.assertEqual(answer.status_code, status, path)
+		self.assertIn(f"<h1>{title}</h1>", page, path)
+		return page
+
+
+class TestAddresses(ReadTestCase):
+	def setUp(self):
+		super().setUp()
+		with self.set_user("Administrator"):
+			add_bible("one", PSALMS, JOHN, FIRST_JOHN)
+
+	def test_each_form_of_an_address(self):
+		for path, title in {
+			"read": "John 1",
+			"read/": "John 1",
+			"read/JHN": "John 1",
+			"read/JHN.3": "John 3",
+			"read/one/JHN.2-3": "John 2",
+			"read/one/JHN.3.16-18": "John 3",
+			"read/one/PSA": "Psalm 1",
+			"read/one": "one &amp; more",
+		}.items():
+			with self.subTest(path=path):
+				self.assert_shows(path, title)
+
+	def test_a_typed_passage_leads_to_its_own_address(self):
+		for path, target in {
+			"read/john 3:16": "/read/JHN.3.16",
+			"read/jn 3 16": "/read/JHN.3.16",
+			"read/one/John 3:16-18": "/read/one/JHN.3.16-18",
+			"read/jhn.3": "/read/JHN.3",
+			"read/1 jn 1": "/read/1JN.1",
+			"read/psalm 1": "/read/PSA.1",
+			"read/JOHN": "/read/JHN",
+		}.items():
+			with self.subTest(path=path):
+				answer = self.get(path)
+				self.assertEqual((answer.status_code, answer.headers.get("Location")), (302, target))
+
+	def test_a_fault_in_an_address_is_said_and_never_hidden(self):
+		unreadable, no_passage = "We could not read this address.", "The ONE has no such passage."
+		for path, message in {
+			"read/one/xyz": unreadable,
+			"read/<script>alert(1)</script>": unreadable,
+			"read/JHN.3.18-16": unreadable,
+			"read/john 3:0": unreadable,
+			"read/" + "1 " * 2000: unreadable,
+			"read/one/JHN.3/JHN.4": unreadable,
+			"read/plan/JHN.3": unreadable,
+			"read/JHN.4": no_passage,
+			"read/JHN.3.21": no_passage,
+			"read/GEN.1": no_passage,
+			"read/two/JHN.3": "This link is for the TWO, which is not on this site.",
+		}.items():
+			with self.subTest(path=path[:40]):
+				page = self.assert_shows(path, "John 1", 404)
+				self.assertIn(message, page)
+				self.assertNotIn("<script", page)
+
+		self.assertIn('<a href="/read/one/JHN.3">Open it in the ONE</a>', page)
+
+	def test_a_word_of_ours_is_no_bible_and_no_book(self):
+		for word in OUR_WORDS:
+			with self.subTest(word=word):
+				self.assert_shows(f"read/{word}", "John 1", 404)
+
+	def test_a_bible_without_a_text_is_not_there(self):
+		frappe.db.set_value("Bit Work", "one", "version", 0)
+		self.assert_shows("read", "This site has no Bible yet")
+		self.assert_shows("read/one/JHN.3", "This site has no Bible yet")
+
+
+class TestSeveralBibles(ReadTestCase):
+	def setUp(self):
+		super().setUp()
+		with self.set_user("Administrator"):
+			add_bible("one", JOHN)
+			add_bible("two", FIRST_JOHN)
+
+	def test_a_new_reader_chooses(self):
+		page = self.assert_shows("read", "Which Bible do you read?")
+		self.assertEqual(re.findall(r'<li><a href="([^"]+)"', page), ["/read/one/JHN.1", "/read/two/JHN.1"])
+
+	def test_the_bible_for_new_readers_opens(self):
+		frappe.db.set_single_value("Bit Settings", "starting_bible", "two")
+		self.assert_shows("read", "1 John 1")
+		self.assert_shows("read/1JN.1", "1 John 1")
+
+
+class TestChapter(ReadTestCase):
+	def setUp(self):
+		super().setUp()
+		with self.set_user("Administrator"):
+			add_bible("one", PSALMS, JOHN)
+
+	def test_the_verses_of_the_passage_are_marked(self):
+		for passage, marked in {
+			"JHN.3.16-18": ["16", "17", "18"],
+			"JHN.2.19-3.2": ["19", "20"],
+			"JHN.3.20-25": ["20"],
+			"PSA.1.2": ["1-2", "1-2"],
+			"JHN.3": [],
+		}.items():
+			with self.subTest(passage=passage):
+				page = self.get(f"read/one/{passage}").get_data(as_text=True)
+				self.assertEqual(re.findall(r'<span class="is-passage"[^>]* data-v="([^"]+)"', page), marked)
+				self.assertEqual(page.count('id="passage"'), bool(marked))
+
+	def test_the_preview_has_the_reference_and_the_words(self):
+		page = self.get("read/one/JHN.3.16-18").get_data(as_text=True)
+		self.assertIn('<meta property="og:title" content="John 3:16-18, ONE">', page)
+		self.assertIn('<meta name="description" content="Word 3:16 Word 3:17 Word 3:18">', page)
+		self.assertIn(
+			"<title>John 2:19-3:2, ONE</title>", self.get("read/JHN.2.19-3.2").get_data(as_text=True)
+		)
+
+		page = self.get("read/one/PSA.1").get_data(as_text=True)
+		self.assertIn('content="Blessed is &lt;the&gt; man like a tree"', page)
+
+	def test_the_links_lead_through_the_whole_bible(self):
+		page = self.get("read/one/JHN.1").get_data(as_text=True)
+		self.assertIn('<a href="/read/one/PSA.1" rel="prev">Psalm 1</a>', page)
+		self.assertIn('<a href="/read/one/JHN.2" rel="next">John 2</a>', page)
+		self.assertNotIn('rel="next"', self.get("read/one/JHN.3").get_data(as_text=True))
+
+		books = self.get("read/one").get_data(as_text=True)
+		self.assertEqual(len(re.findall(r'href="/read/one/\w+\.\d+"', books)), 4)
+
+	def test_search_engines_list_only_what_the_site_lets_them(self):
+		noindex, canonical = '<meta name="robots" content="noindex">', '/read/one/JHN.3">'
+		self.assertIn(noindex, self.get("read/one/JHN.3").get_data(as_text=True))
+
+		frappe.db.set_single_value("Bit Settings", "list_in_search_engines", 1)
+		page = self.get("read/one/JHN.3.16").get_data(as_text=True)
+		self.assertNotIn(noindex, page)
+		self.assertRegex(page, f'<link rel="canonical" href="http[^"]+{canonical}')
+		for path in ("read/one", "read/one/JHN.9", "read/xyz"):
+			with self.subTest(path=path):
+				self.assertIn(noindex, self.get(path).get_data(as_text=True))

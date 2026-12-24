@@ -5,8 +5,8 @@ holds the rules that you can't see in a diff. When you break one, nothing fails 
 you add a doctype, a field, a hook, an endpoint or a page.
 
 Bibleit is a [Frappe](https://frappe.io/framework) app for reading, studying and learning the Bible. The
-Python package is `bibleit`, and the name of every doctype starts with "Bit ". Work on it has just started: the
-app installs, with its settings and its manual, and nobody can read a Bible in it yet.
+Python package is `bibleit`, and the name of every doctype starts with "Bit ". Work on it has just started:
+a site manager adds the KJV, and everyone reads it at `/read`.
 
 ## Where things are
 
@@ -14,12 +14,13 @@ app installs, with its settings and its manual, and nobody can read a Bible in i
 | --- | --- |
 | `bibleit/bibleit/doctype/` | The doctypes. Bit Work is a Bible, Bit Part one chapter of it, and Bit Settings has the choices for the whole site. |
 | `bibleit/passages.py`, `frontend/src/data/passages.ts` | Read and write a passage. See [Passages](#passages). |
-| `bibleit/library/` | The Bibles: `can_read` says who may read one. `usfm.py` makes the HTML of each chapter from a Bible file, `words.py` reads the words of a verse out of it, and `search.py` finds them. |
-| `bibleit/library/texts/` | The file of the KJV that comes with the app, unchanged, with its notice. |
+| `bibleit/library/` | The Bibles: `can_read` says who may read one. `usfm.py` makes the HTML of each chapter from a Bible file, `words.py` reads the words of a verse out of it, and `search.py` finds them. `importer.py` loads a Bible in a background job, and `names.py` finds the passage that a person types. |
+| `bibleit/library/catalog.json`, `bibleit/library/texts/` | The Bibles that a site can add, and their files, unchanged and with a notice. So far the KJV. |
+| `bibleit/www/read.py`, `bibleit/www/read.html` | The page `/read` and every address under it, with no JavaScript. |
 | `bibleit/translations/en.csv` | The plain name of each doctype, because nobody knows what a Bit Work is. |
 | `bibleit/dock/`, `bibleit/bibleit/sidebar/`, `bibleit/bibleit/workspace/` | The place of Bibleit in the desk. |
 | `bibleit/__init__.py` | The version, and `MANUAL_URL`, the address of the manual. |
-| `bibleit/api/permission.py` | Who has the tile on the Apps screen. |
+| `bibleit/api/` | `permission.py`: who has the tile on the Apps screen. `library.py`: what the window Add Bibles calls. |
 | `bibleit/setup/uninstall.py` | Removes what Frappe's uninstall leaves behind. |
 | `bibleit/tests/` | `test_files.py` checks every file of the repository, and `test_manual.py` checks `manual/`. |
 | `frontend/` | The coming app for the phone. So far it has the small drawings, whose rules are in `frontend/src/drawings/README.md`. |
@@ -80,6 +81,8 @@ app installs, with its settings and its manual, and nobody can read a Bible in i
   chapter, never from the file a second time.
 - **A Bible file is not to be trusted.** `convert` takes its content and never a path. It escapes every word, and no
   regular expression in it may run over the next marker, or a broken file costs minutes.
+- **A Bible loads in one step or not at all.** `importer.store` is one transaction, so a load that fails or a worker
+  that dies leaves the old text, and a second load gives the same rows. Add no commit in the middle.
 - **A new rule for a marker needs a test** that fails without it. `tests/test_kjv.py` compares every word and every
   letter of the KJV with its file.
 - **The search has one rule on the server and on the phone.** Its cases are in `bibleit/tests/cases/search.json`.

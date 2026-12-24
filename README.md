@@ -11,8 +11,8 @@ Bible study tools · part of the [IBTools](https://github.com/IBToolsDev) suite 
 </div>
 
 > [!NOTE]
-> **Work on Bibleit has started, and it is not ready to use yet.** The app installs on a Frappe site, with its
-> settings and the first pages of its [manual](manual/README.md). Nobody can read a Bible in it yet. If your
+> **Bibleit is still being built.** People can read the King James Version on a Frappe site with it, and the
+> [manual](manual/README.md) says how. Notes, plans, memory verses and groups are not there yet. If your
 > ministry needs it, or you would like to help build it, please
 > [open an issue](https://github.com/IBToolsDev/bibleit/issues/new) and tell us.
 

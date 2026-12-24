@@ -1,0 +1,13 @@
+{
+	"en": {
+		"one_psalm": "Psalm",
+		"names": {
+			"GEN": ["Gn"], "LEV": ["Lv"], "NUM": ["Nm"], "DEU": ["Dt"], "JDG": ["Jgs"], "1SA": ["1 Sm"], "2SA": ["2 Sm"],
+			"1KI": ["1 Kgs"], "2KI": ["2 Kgs"], "1CH": ["1 Chr"], "2CH": ["2 Chr"], "PSA": ["Ps", "Pss"], "PRO": ["Prv"],
+			"SNG": ["Song of Songs", "Song", "SoS", "Canticles"], "JER": ["Jr"], "DAN": ["Dn"], "JOL": ["Jl"], "AMO": ["Am"],
+			"MAT": ["Mt"], "MRK": ["Mk"], "LUK": ["Lk"], "JHN": ["Jn"], "ROM": ["Rm"], "PHP": ["Phil"], "PHM": ["Phlm"],
+			"JAS": ["Jas"], "1PE": ["1 Pt"], "2PE": ["2 Pt"], "1JN": ["1 Jn"], "2JN": ["2 Jn"], "3JN": ["3 Jn"],
+			"JUD": ["Jude"], "REV": ["Rv", "Revelations", "Apocalypse"]
+		}
+	}
+}

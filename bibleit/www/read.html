@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="{{ language | e }}" dir="{{ direction }}">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="color-scheme" content="light dark">
+	<link rel="icon" href="/assets/bibleit/images/logo.svg">
+	{%- if view == "chapter" %}
+	{%- set page_title = reference ~ ", " ~ bible.short_title %}
+	<title>{{ page_title | e }}</title>
+	<meta name="description" content="{{ preview | e }}">
+	<meta property="og:title" content="{{ page_title | e }}">
+	<meta property="og:description" content="{{ preview | e }}">
+	<meta property="og:type" content="article">
+	{%- else %}
+	<title>{{ title | e }}</title>
+	{%- endif %}
+	{%- if is_listed %}
+	<link rel="canonical" href="{{ address | e }}">
+	{%- else %}
+	<meta name="robots" content="noindex">
+	{%- endif %}
+	<style>
+		:root {
+			--paper: #fff; --ink: #171717; --quiet: #5f5f5f; --line: #e8e8e8; --soft: #f3f3f3;
+			--accent: #ae1838; --passage: #f0eeea;
+			--scripture: ui-serif, "New York", Charter, "Iowan Old Style", "Noto Serif", Georgia, serif;
+		}
+		@media (prefers-color-scheme: dark) {
+			:root {
+				--paper: #171717; --ink: #f3f3f3; --quiet: #a3a3a3; --line: #333; --soft: #262626;
+				--accent: #f58ba0; --passage: #35332f;
+			}
+		}
+		* { box-sizing: border-box; }
+		body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+		a { color: inherit; }
+		:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+		header, main, footer { max-width: 38rem; margin: auto; padding-inline: 1.4rem; }
+		header { display: flex; gap: 1rem; align-items: center; min-height: 3.1rem; }
+		header a { display: flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+		.line { border-block: 1px solid var(--line); padding: .6rem 1.4rem; text-align: center; }
+		h1 { margin: 1.6rem 0 1.2rem; font: 400 2rem/1.25 var(--scripture); overflow-wrap: break-word; }
+
+		.scripture { font: 1.25rem/1.68 var(--scripture); overflow-wrap: break-word; }
+		.scripture p { margin: 0 0 .85em; }
+		.scripture [class^="q"] { margin-bottom: 0; padding-inline-start: 1.6em; text-indent: -1.6em; }
+		.scripture .q2, .scripture .q3 { padding-inline-start: 2.6em; text-indent: -1.2em; }
+		.scripture [class^="q"] + :not([class^="q"]) { margin-top: .85em; }
+		.scripture h2, .scripture h3, .scripture h4 { margin: 1.5em 0 .5em; font: 600 .86em/1.35 system-ui, sans-serif; }
+		.scripture h5 { margin: 0 0 .9em; font: italic 400 .88em/1.5 var(--scripture); color: var(--quiet); }
+		.scripture sup { margin-inline-end: .35em; font: 500 .62em/1 system-ui, sans-serif; color: var(--quiet); text-indent: 0; }
+		.scripture .n { padding: .4em .2em; text-decoration: none; }
+		.scripture .n sup { margin: 0; color: var(--accent); }
+		.scripture .nd { font-variant-caps: small-caps; }
+		.is-passage { background: var(--passage); border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+		#passage { scroll-margin-top: 4rem; }
+		aside { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); font: .95rem/1.5 system-ui, sans-serif; color: var(--quiet); counter-reset: note; }
+		aside p { margin: 0 0 .5em; }
+		aside p::before { counter-increment: note; content: counter(note, lower-alpha) "\a0 "; color: var(--accent); }
+		aside p:target { background: var(--passage); color: var(--ink); }
+
+		.next { display: flex; gap: .5rem; margin-top: 2.5rem; }
+		.button, .next a { display: inline-flex; align-items: center; min-height: 3rem; padding: .5rem 1rem; border-radius: .6rem; background: var(--soft); text-decoration: none; }
+		.next a:last-child { margin-inline-start: auto; }
+		.rows { margin: 0; padding: 0; list-style: none; font: 1.15rem/1.4 var(--scripture); }
+		.rows > li { border-top: 1px solid var(--line); }
+		.rows > li > a, summary { display: block; padding: .9rem 0; text-decoration: none; cursor: pointer; }
+		.chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr)); gap: .4rem; padding-bottom: 1rem; }
+		.chapters a { display: grid; place-items: center; min-height: 3rem; border-radius: .6rem; background: var(--soft); font: 1rem system-ui, sans-serif; text-decoration: none; }
+		footer { padding-block: 2rem 3rem; font-size: .9rem; color: var(--quiet); }
+
+		@media print {
+			:root { --paper: #fff; --ink: #000; --quiet: #444; --accent: #000; }
+			header, .next, .line, .to-passage { display: none; }
+			.scripture { font-size: 12pt; }
+			.is-passage { background: none; }
+		}
+	</style>
+</head>
+<body>
+	{%- if view in ("chapter", "books") %}
+	<header>
+		{%- if view == "chapter" %}
+		<a href="/read/{{ bible.name | e }}">{{ _("Books") }}</a>
+		{%- endif %}
+		<span>{{ bible.short_title | e }}</span>
+	</header>
+	{%- endif %}
+	{%- if message %}
+	<div class="line" role="status">
+		{{ message | e }}
+		{%- if link %} <a href="{{ link.href | e }}">{{ link.label | e }}</a>{% endif %}
+	</div>
+	{%- endif %}
+	<main>
+		<h1>{{ title | e }}</h1>
+		{%- if view == "empty" %}
+		{%- if can_add %}
+		<a class="button" href="/desk/bit-work">{{ _("Add a Bible") }}</a>
+		{%- endif %}
+		{%- elif view == "question" %}
+		<ul class="rows">
+			{%- for bible in bibles %}
+			<li><a href="/read/{{ bible.name | e }}/JHN.1" lang="{{ bible.language | e }}" dir="{{ bible.direction | e }}">{{ bible.title | e }}</a></li>
+			{%- endfor %}
+		</ul>
+		{%- elif view == "books" %}
+		<ul class="rows" lang="{{ bible.language | e }}" dir="{{ bible.direction | e }}">
+			{%- for book in bible.books %}
+			<li>
+				<details name="book">
+					<summary>{{ book.name | e }}</summary>
+					<div class="chapters">
+						{%- for number in book.last_verses %}
+						<a href="/read/{{ bible.name | e }}/{{ book.code | e }}.{{ number | e }}" aria-label="{{ book.name | e }} {{ number | e }}">{{ number | e }}</a>
+						{%- endfor %}
+					</div>
+				</details>
+			</li>
+			{%- endfor %}
+		</ul>
+		{%- else %}
+		{%- if has_mark %}
+		<p class="to-passage"><a href="#passage">{{ _("Go to {0}").format(reference) | e }}</a></p>
+		{%- endif %}
+		{#- Our own HTML: library/usfm.py escapes every word of the file. #}
+		<div class="scripture" lang="{{ bible.language | e }}" dir="{{ bible.direction | e }}">{{ content | safe }}</div>
+		<nav class="next" aria-label="{{ _('Chapters') }}">
+			{%- if previous %}<a href="{{ previous.href | e }}" rel="prev">{{ previous.label | e }}</a>{% endif %}
+			{%- if next %}<a href="{{ next.href | e }}" rel="next">{{ next.label | e }}</a>{% endif %}
+		</nav>
+		{%- endif %}
+	</main>
+	{%- if bible %}
+	<footer>{{ bible.title | e }}. {{ bible.credit | e }}</footer>
+	{%- endif %}
+</body>
+</html>

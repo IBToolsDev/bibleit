@@ -2,6 +2,13 @@
 	"sidebar": [
 		"README.md",
 		{
+			"label": "Reading",
+			"slug": "reading",
+			"autogenerate": {
+				"directory": "reading"
+			}
+		},
+		{
 			"label": "Running a Site",
 			"slug": "site",
 			"autogenerate": {
