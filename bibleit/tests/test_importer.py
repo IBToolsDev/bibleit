@@ -50,7 +50,6 @@ class ImporterTestCase(IntegrationTestCase):
 	def delete_work(self):
 		frappe.db.rollback()
 		frappe.delete_doc_if_exists("Bit Work", self.WORK)
-		frappe.db.delete("Error Log", {"reference_name": self.WORK})
 		frappe.db.commit()
 
 	def write_file(self, *books: str):
@@ -118,12 +117,13 @@ class TestLoadWork(ImporterTestCase):
 			with self.subTest(name):
 				self.write_file(RUTH)
 				break_it()
-				importer.load_work(self.WORK)
+				with patch.object(frappe, "log_error") as log_error:
+					importer.load_work(self.WORK)
 
 				work = self.get_work()
 				self.assertEqual((work.status, work.version), ("Failed", 1))
 				self.assertTrue(work.reason)
-				self.assertTrue(frappe.db.exists("Error Log", {"reference_name": self.WORK}))
+				log_error.assert_called_once()
 				self.assertEqual(self.get_parts(), before)
 				self.assertTrue(can_read(self.WORK, "Guest"))
 
