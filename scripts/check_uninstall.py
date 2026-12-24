@@ -26,6 +26,8 @@ KEYS = {
 	"tabSingles": ("doctype", "field", "value"),
 	"tabDefaultValue": ("parent", "defkey", "defvalue"),
 	"tabSessions": ("sid",),
+	"tabFlow Agent Skill": ("parent", "skill"),
+	"tabFlow Agent Tool": ("parent", "tool"),
 	"__Auth": ("doctype", "name", "fieldname"),
 	"__global_search": ("doctype", "name"),
 	"__UserSettings": ("user", "doctype"),
