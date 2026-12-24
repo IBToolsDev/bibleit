@@ -32,3 +32,8 @@ export function getVerses(chapterHtml: string): Map<string, string> {
 	for (const [number, words] of verses) verses.set(number, words.replace(/\s+/g, " ").trim());
 	return verses;
 }
+
+/** Words to show or share outside their chapter. The sign of a new paragraph belongs to the printed page. */
+export function getQuote(words: string): string {
+	return words.replace(/\u00b6\s*/g, "");
+}

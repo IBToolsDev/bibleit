@@ -11,9 +11,11 @@
 /* Frappe UI's quiet text is 4.17:1 on white. WCAG AA asks for 4.5:1, so it goes one shade darker. */
 :root:not([data-theme="dark"]) {
 	--ink-gray-5: oklch(0.53 0 0);
+	--found: #fbe9a0;
 }
 [data-theme="dark"] {
 	--ink-gray-5: oklch(0.66 0 0);
+	--found: #55470f;
 }
 
 body {

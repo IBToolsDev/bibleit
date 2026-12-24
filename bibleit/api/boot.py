@@ -5,6 +5,7 @@
 nothing private is in it. The keys are a contract with frontend/src/data/boot.ts."""
 
 import frappe
+from frappe.rate_limiter import rate_limit
 from frappe.translate import get_translations_from_apps, get_user_translations
 from frappe.utils.jinja_globals import is_rtl
 
@@ -13,6 +14,7 @@ from bibleit.library import get_bibles
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
+@rate_limit(limit=1200, seconds=60)
 def get_boot() -> dict:
 	lang = frappe.local.lang or "en"
 	return {

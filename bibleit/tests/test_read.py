@@ -39,6 +39,8 @@ class ReadTestCase(IntegrationTestCase):
 			frappe.db.delete("Bit Work", {"name": work})
 		frappe.db.set_single_value("Bit Settings", {"starting_bible": None, "list_in_search_engines": 0})
 		self.enterContext(self.set_user("Guest"))
+		# The counters of rate_limit need an address.
+		self.enterContext(patch.object(frappe.local, "request_ip", "192.0.2.1"))
 
 	def get(self, path: str):
 		"""The answer to a request for the address."""
@@ -111,7 +113,7 @@ class TestAddresses(ReadTestCase):
 		self.assertIn('<a href="/read/one/JHN.3">Open it in the ONE</a>', page)
 
 	def test_a_word_of_ours_is_no_bible_and_no_book(self):
-		for word in OUR_WORDS:
+		for word in (word for word in OUR_WORDS if word != "search"):
 			with self.subTest(word=word):
 				self.assert_shows(f"read/{word}", "John 1", 404)
 
@@ -211,6 +213,11 @@ class TestAppFiles(ReadTestCase):
 		self.assertIn("<title>Bibleit</title>", page)
 		self.assertIn('class="opening"', page)
 		self.assertNotIn("Word 1:1", page)
+
+	def test_the_address_of_a_search_opens_the_app(self):
+		answer = self.get("read/search")
+		self.assertEqual(answer.status_code, 200)
+		self.assertIn('class="opening"', answer.get_data(as_text=True))
 
 	def test_the_worker_keeps_the_files_of_the_build_and_gets_no_cookies(self):
 		answer = self.get("read-sw.js")

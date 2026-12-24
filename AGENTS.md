@@ -42,6 +42,8 @@ a site manager adds the KJV, and everyone reads it at `/read`.
   names of Bibles belong to somebody, and a changed copy may not carry the name.
 - **No Bible is called recommended,** in no text and no label. The app never changes a person's Bible for them.
 - **Only free Bibles:** public domain, CC BY or CC BY-SA. The license decides, never taste.
+- **A guest endpoint has `@rate_limit` below `@frappe.whitelist`,** or Frappe 17 does not load the module. Everyone in
+  a church can have one address, so choose a limit for all of them together.
 - **A permission row names each right that it does not give, as 0.** Frappe gives a row that leaves out
   `delete`, `share`, `export`, `report`, `print` or `email` these rights, and then the owner can delete over REST.
 - **There is no role of our own.** A System Manager looks after the site, a signed-in person keeps their own
@@ -105,7 +107,8 @@ page need a build.
   that dies leaves the old text, and a second load gives the same rows. Add no commit in the middle.
 - **A new rule for a marker needs a test** that fails without it. `tests/test_kjv.py` compares every word and every
   letter of the KJV with its file.
-- **The search has one rule on the server and on the phone.** Its cases are in `bibleit/tests/cases/search.json`.
+- **The search has one rule on the server and on the phone.** The phone searches a Bible that it holds as a whole, and
+  asks `api/library.py` for every other. The cases are in `bibleit/tests/cases/search.json`.
 
 ## Words
 

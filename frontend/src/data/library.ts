@@ -1,13 +1,14 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
-import { type UseStore, clear, createStore, delMany, get as read, keys, set, setMany, update } from "idb-keyval";
+import { type UseStore, clear, createStore, delMany, get as read, getMany, keys, set, setMany, update } from "idb-keyval";
 import { reactive, ref, watch } from "vue";
 
 import { get, isOffline } from "./api";
 import type { Bible } from "./bible";
 import { boot } from "./boot";
 import { undress } from "./dress";
+import { type Found, getSearchText, searchBible } from "./search";
 import { keep, readKept } from "./settings";
 
 /**
@@ -36,6 +37,10 @@ watch(wanted, () => keep("bibleit-wanted", [...wanted]));
 /** Whether the whole book is on this phone, with the newest text. */
 export function hasBook(bible: Bible, book: string): boolean {
 	return books[`${bible.name}/${book}`] === bible.version;
+}
+
+export function hasWholeBible(bible: Bible): boolean {
+	return bible.books.every((book) => hasBook(bible, book.code));
 }
 
 /** The HTML of a chapter such as "JHN.3": from this phone, else from the server. Its book then comes behind it. */
@@ -99,9 +104,41 @@ export async function loadWanted(): Promise<void> {
 	}
 }
 
+/** What a search in a whole Bible needs. It stays for this visit, because making it takes a moment. */
+interface Searched {
+	key: string;
+	pages: Map<string, string>;
+	texts: [string, string][];
+}
+let searched: Searched | undefined;
+
+/** Search a Bible: here when the whole Bible is on this phone, else on the server. */
+export async function searchLibrary(bible: Bible, question: string, options: { together?: boolean; book?: string; offset?: number }): Promise<Found> {
+	// When the phone has lost a chapter, the server answers.
+	const pages = hasWholeBible(bible) ? await loadPages(bible).catch(() => undefined) : undefined;
+	if (pages) return searchBible(pages.texts, (chapter) => pages.pages.get(chapter)!, question, options);
+
+	const { together, book, offset } = options;
+	const params: Record<string, string> = { work: bible.name, question, offset: String(offset ?? 0) };
+	if (together !== undefined) params.together = together ? "1" : "0";
+	if (book) params.book = book;
+	return get<Found>("library.search", params);
+}
+
+async function loadPages(bible: Bible): Promise<Searched> {
+	const key = `${bible.name}/${bible.version}`;
+	if (searched?.key === key) return searched;
+
+	const names = bible.books.flatMap((book) => Object.keys(book.last_verses).map((number) => `${book.code}.${number}`));
+	const kept = await getMany<Chapter>(names.map((name) => `${bible.name}/${name}`), store);
+	const pages = new Map(names.map((name, place) => [name, kept[place]!.html]));
+	return (searched = { key, pages, texts: Array.from(pages, ([name, html]) => [name, getSearchText(html)]) });
+}
+
 /** Delete a Bible from this phone. */
 export async function deleteBible(code: string): Promise<void> {
 	wanted.delete(code);
+	searched = undefined;
 	for (const key of Object.keys(books)) if (isOf(code, key)) delete books[key];
 	for (const key of chapters.keys()) if (isOf(code, key)) chapters.delete(key);
 

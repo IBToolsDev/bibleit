@@ -10,7 +10,10 @@ version of this rule has to pass.
 
 import re
 import unicodedata
+from collections import Counter
 from collections.abc import Iterable
+
+import frappe
 
 from bibleit.library.words import get_verses
 
@@ -20,6 +23,9 @@ NOT_IN_WORDS = re.compile(r"(?:[^\w']|_)+")
 
 # A search for many small words costs time for each word, so the rest of a long question does not count.
 MOST_WORDS = 8
+
+# How many verses one answer shows.
+PAGE = 50
 
 
 def fold(text: str) -> str:
@@ -71,3 +77,31 @@ def search(
 		found = [search_chapter(search_text, words) for words in parts]
 		hits += [(name, verse) for verse in found[0] if all(verse in verses for verses in found[1:])]
 	return hits
+
+
+def search_bible(
+	work: str, question: str, together: bool | None = None, book: str | None = None, offset: int = 0
+) -> dict:
+	"""How many verses hold the words together and how many hold all of them, and for the way that is asked the
+	number in each book and the next verses. `together` None takes the words together when any verse has them so.
+	"""
+	parts = frappe.get_all(
+		"Bit Part", {"work": work}, ["name", "search_text"], order_by="position", as_list=True
+	)
+	chapters = [(name.partition("/")[2], search_text) for name, search_text in parts]
+	hits = {way: search(chapters, question, together=way) for way in (True, False)}
+
+	if together is None:
+		together = bool(hits[True])
+	chosen = hits[together]
+	shown = [hit for hit in chosen if not book or hit[0].startswith(f"{book}.")][offset : offset + PAGE]
+
+	names = {f"{work}/{chapter}" for chapter, _verse in shown}
+	contents = frappe.get_all("Bit Part", {"name": ["in", names]}, ["name", "content"], as_list=True)
+	words = {name.partition("/")[2]: get_verses(content) for name, content in contents}
+	return {
+		"together": together,
+		"counts": {"together": len(hits[True]), "all": len(hits[False])},
+		"books": list(Counter(chapter.partition(".")[0] for chapter, _verse in chosen).items()),
+		"verses": [[f"{chapter}.{verse}", words[chapter][verse]] for chapter, verse in shown],
+	}

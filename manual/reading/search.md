@@ -1,0 +1,25 @@
+---
+title: Search for Words
+emoji: 🕵️
+sidebar_position: 2
+---
+You can find every verse with a word or a phrase in it.
+
+1. Tap the name of the chapter at the top, such as **John 3**.
+2. Write the words, such as `in the beginning`, and tap **Search for “in the beginning”**.
+3. Tap a verse to read it in its chapter. **Back** in your browser brings you to the same place in the list.
+
+Capital letters, accents and commas make no difference. The search finds whole words, so `love` does not find *loved*.
+
+## Several words
+
+| Choice | What it finds |
+| --- | --- |
+| **These words together** | Verses that have the words side by side, in this order. |
+| **All these words** | Verses that have all of them, in any order. From nine words on, the rest does not count. |
+
+The number behind each choice says how many verses there are. To see the verses of one book, tap **Books**, then the book. Tap it again to see them all.
+
+:::note[With no signal]
+The search works with no signal when you [keep the whole Bible](offline.md#keep-a-whole-bible) on your phone.
+:::

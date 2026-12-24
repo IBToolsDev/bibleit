@@ -4,11 +4,12 @@ and is licensed under MIT No Attribution (MIT-0). -->
 <template>
 	<FormSheet name="goto" :title="__('Go to')">
 		<form v-if="sheet.bible" @submit.prevent="enter()">
-			<TextInput v-model="typed" size="lg" class="tall" :label="__('A passage')" placeholder="John 3:16" autocomplete="off" enterkeyhint="go" :autofocus="!isMobile" />
+			<TextInput v-model="typed" size="lg" class="tall" :label="__('A passage or words')" placeholder="John 3:16" autocomplete="off" enterkeyhint="go" :autofocus="!isMobile" />
 		</form>
 		<template v-if="sheet.bible && typed.trim()">
 			<Row v-for="one in found" :key="one.passage" icon="lucide-book-open" class="mt-1" :label="one.label" @click="go(one.passage)" />
-			<p v-if="!found.length" class="mt-3 text-p-lg text-ink-gray-7" role="status">{{ __("No such passage") }}</p>
+			<p v-if="isMissing" class="mt-3 text-p-lg text-ink-gray-7" role="status">{{ __("No such passage") }}</p>
+			<Row v-if="!found.some((one) => readPassage(one.passage))" icon="lucide-search" class="mt-1" :label="__('Search for “{0}”', [typed.trim()])" @click="look()" />
 		</template>
 		<template v-else-if="sheet.bible && book">
 			<button type="button" class="-ms-2 mt-3 flex min-h-11 items-center gap-1 rounded-5 px-2 text-lg-medium text-ink-gray-9 hover:bg-surface-gray-2" @click="book = undefined">
@@ -98,16 +99,24 @@ const parts = computed(() => {
 	const books = sheet.bible!.books;
 	return [books.filter(isOld), books.filter((one) => !isOld(one))].filter((part) => part.length);
 });
+const passages = computed(() => findPassages(typed.value, sheet.bible!));
 const found = computed(() => {
 	const bible = sheet.bible!;
-	return findPassages(typed.value, bible).flatMap((passage) => {
+	return passages.value.flatMap((passage) => {
 		const read = readPassage(passage);
 		if (!read) return [{ passage, label: getBook(bible, passage)!.name }];
 		return hasStart(bible, read) ? [{ passage, label: getReference(bible, read) }] : [];
 	});
 });
+const isMissing = computed(() => passages.value.length > 0 && !found.value.length);
 function enter(): void {
 	if (found.value.length) go(found.value[0].passage);
+	else if (!isMissing.value) look();
+}
+function look(): void {
+	if (!typed.value.trim()) return;
+	closeSheet();
+	router.push({ path: "/search", query: { q: typed.value.trim() } });
 }
 /** Open a passage, or show the chapters of a book. A book with one chapter opens. */
 function go(passage: string): void {

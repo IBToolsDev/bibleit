@@ -4,10 +4,14 @@
 import { createRouter, createWebHistory } from "vue-router";
 
 import Read from "./screens/Read.vue";
+import Search from "./screens/Search.vue";
 
 export default createRouter({
 	history: createWebHistory("/read"),
-	routes: [{ path: "/:address(.*)*", component: Read }],
-	// Read.vue moves to the verse of the address.
+	routes: [
+		{ path: "/search", component: Search },
+		{ path: "/:address(.*)*", component: Read },
+	],
+	// Each screen moves to its own place.
 	scrollBehavior: () => false,
 });

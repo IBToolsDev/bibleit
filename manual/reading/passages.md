@@ -19,7 +19,7 @@ A small letter in the text is a note of the translators. Tap it, and the note sh
 
 You can also tap a book and then a chapter.
 
-When you name verses, they have a soft color behind them. **No such passage** means that the Bible has no such chapter or verse, or that no book has this name.
+When you name verses, they have a soft color behind them. **No such passage** means that the Bible has no such chapter or verse. The same box also [searches for words](search.md).
 
 ## Write a passage into the address
 

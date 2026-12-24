@@ -94,7 +94,7 @@ import { hasBook, loadChapter } from "@/data/library";
 import { readPassage, writePassage } from "@/data/passages";
 import { getStop, keepStop, place, text } from "@/data/settings";
 import { __ } from "@/data/translate";
-import { getVerses } from "@/data/words";
+import { getQuote, getVerses } from "@/data/words";
 import Credit from "@/parts/Credit.vue";
 import Drawing from "@/parts/Drawing.vue";
 import Foot from "@/parts/Foot.vue";
@@ -287,8 +287,7 @@ function sharePicked(): void {
 		const [first, last] = getSpan(label);
 		return last >= verse! && first <= lastVerse!;
 	});
-	// The sign of a new paragraph belongs to the printed page.
-	const words = chosen.map(([, words]) => words).join(" ").replace(/\u00b6\s*/g, "");
+	const words = getQuote(chosen.map(([, words]) => words).join(" "));
 	openSheet("share", { bible: address.value!.bible, passage: picked.value, words });
 }
 </script>

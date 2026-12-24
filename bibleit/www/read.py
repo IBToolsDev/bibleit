@@ -30,7 +30,8 @@ VERSE = re.compile(r'<span data-v="([^"]+)">')
 
 
 def get_context(context):
-	if "shell" in frappe.request.args:
+	# Only the app can search.
+	if "shell" in frappe.request.args or frappe.form_dict.app_path == "search":
 		context.update({"view": "shell", "title": "Bibleit"})
 	else:
 		context.update(get_page((frappe.form_dict.app_path or "").strip("/ ")))

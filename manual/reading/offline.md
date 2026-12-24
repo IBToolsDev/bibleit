@@ -1,7 +1,7 @@
 ---
 title: Read with No Signal
 emoji: 📶
-sidebar_position: 4
+sidebar_position: 5
 ---
 After your first visit, the page also opens with no signal, and so does every book that you have opened. To have the whole Bible with you, keep it on your phone.
 

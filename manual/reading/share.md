@@ -1,7 +1,7 @@
 ---
 title: Share a Verse
 emoji: 💬
-sidebar_position: 2
+sidebar_position: 3
 ---
 You can send a verse to somebody with its words, its reference and a link.
 

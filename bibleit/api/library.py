@@ -5,16 +5,18 @@
 
 import frappe
 from frappe import _
+from frappe.rate_limiter import rate_limit
 
 from bibleit.library import can_read, catalog
+from bibleit.library.search import search_bible
 from bibleit.passages import BOOKS, EXTRA_BOOKS
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
+@rate_limit(limit=1200, seconds=60)
 def get_chapters(work: str, passage: str) -> dict:
 	"""The HTML of one chapter ("JHN.3") or of each chapter of a book ("JHN"), and the version of the Bible."""
-	if not can_read(work, frappe.session.user):
-		frappe.throw(_("This Bible is not on this site."), frappe.DoesNotExistError)
+	check_can_read(work)
 
 	if passage in BOOKS or passage in EXTRA_BOOKS:
 		names = ["like", f"{work}/{passage}.%"]
@@ -30,6 +32,21 @@ def get_chapters(work: str, passage: str) -> dict:
 		"version": frappe.db.get_value("Bit Work", work, "version"),
 		"chapters": {part.name.partition("/")[2]: part.content for part in parts},
 	}
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
+@rate_limit(limit=120, seconds=60)
+def search(
+	work: str, question: str, together: bool | None = None, book: str | None = None, offset: int = 0
+) -> dict:
+	"""The verses of a Bible with these words. See `search_bible`."""
+	check_can_read(work)
+	return search_bible(work, question, together, book, max(offset, 0))
+
+
+def check_can_read(work: str) -> None:
+	if not can_read(work, frappe.session.user):
+		frappe.throw(_("This Bible is not on this site."), frappe.DoesNotExistError)
 
 
 @frappe.whitelist(methods=["GET"])

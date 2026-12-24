@@ -3,10 +3,13 @@
 
 """What the app at /read asks the server for, as a guest and as a signed-in person."""
 
+from unittest.mock import patch
+
 import frappe
+from frappe.utils import set_request
 
 from bibleit.api.boot import get_boot
-from bibleit.api.library import get_chapters
+from bibleit.api.library import get_chapters, search
 from bibleit.tests.test_read import FIRST_JOHN, JOHN, ReadTestCase, add_bible
 from bibleit.tests.users import make_user
 
@@ -78,3 +81,40 @@ class TestChapters(ReadTestCase):
 		frappe.db.set_value("Bit Work", "one", "version", 0)
 		with self.assertRaises(frappe.DoesNotExistError):
 			get_chapters("one", "JHN.3")
+
+
+class TestSearch(ReadTestCase):
+	def setUp(self):
+		super().setUp()
+		with self.set_user("Administrator"):
+			add_bible("one", JOHN, FIRST_JOHN)
+		set_request(path="/", method="GET")
+		frappe.cache.delete(frappe.cache.make_key("rl:bibleit.api.library.search:192.0.2.1") + b":60")
+
+	def test_one_answer_holds_the_counts_and_the_next_50_verses(self):
+		found = search("one", "Word")
+		self.assertEqual((found["together"], found["counts"]), (True, {"together": 60, "all": 60}))
+		self.assertEqual(found["books"], [("JHN", 60)])
+		self.assertEqual((len(found["verses"]), found["verses"][0]), (50, ["JHN.1.1", "Word 1:1"]))
+		self.assertEqual([verse[0] for verse in search("one", "word", offset=59)["verses"]], ["JHN.3.20"])
+		self.assertEqual(search("one", "word", book="1JN")["verses"], [])
+
+	def test_words_that_stand_apart_are_found_too(self):
+		found = search("one", "beginning the")
+		self.assertEqual((found["together"], found["counts"]), (False, {"together": 0, "all": 1}))
+		self.assertEqual(found["verses"], [["1JN.1.1", "From the beginning"]])
+		self.assertEqual(search("one", "beginning the", together=True)["verses"], [])
+		self.assertEqual(search("one", "...")["counts"], {"together": 0, "all": 0})
+
+	def test_a_bible_that_nobody_may_read_is_not_searched(self):
+		frappe.db.set_value("Bit Work", "one", "version", 0)
+		for work in ("one", "two"):
+			with self.subTest(work=work), self.assertRaises(frappe.DoesNotExistError):
+				search(work, "word")
+
+	def test_the_121st_search_in_a_minute_waits(self):
+		with patch("bibleit.api.library.search_bible"):
+			for _number in range(120):
+				search("one", "word")
+			with self.assertRaises(frappe.RateLimitExceededError):
+				search("one", "word")
