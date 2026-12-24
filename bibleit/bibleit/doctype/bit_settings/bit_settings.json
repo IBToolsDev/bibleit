@@ -1,0 +1,45 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 20:46:48.000000",
+ "description": "The choices for the whole site.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "list_in_search_engines"
+ ],
+ "fields": [
+  {
+   "default": "0",
+   "description": "Search engines such as Google may list the Bible that a new reader gets. While this is off, they are asked to list no page.",
+   "fieldname": "list_in_search_engines",
+   "fieldtype": "Check",
+   "label": "List in Search Engines"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-23 20:46:48.000000",
+ "modified_by": "Administrator",
+ "module": "Bibleit",
+ "name": "Bit Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "System Manager",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

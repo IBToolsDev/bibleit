@@ -1,0 +1,12 @@
+{
+	"sidebar": [
+		"README.md",
+		{
+			"label": "Running a Site",
+			"slug": "site",
+			"autogenerate": {
+				"directory": "site"
+			}
+		}
+	]
+}

@@ -1,0 +1,46 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"bitApp\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Open the app\", \"col\": 3}}, {\"id\": \"bitSettings\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Settings\", \"col\": 3}}]",
+ "creation": "2026-12-23 20:46:48.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "book-open-text",
+ "idx": 0,
+ "indicator_color": "",
+ "is_hidden": 0,
+ "label": "Bibleit",
+ "links": [],
+ "modified": "2026-12-23 20:46:48.000000",
+ "modified_by": "Administrator",
+ "module": "Bibleit",
+ "name": "Bibleit",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "sequence_id": 30.0,
+ "shortcuts": [
+  {
+   "label": "Open the app",
+   "type": "URL",
+   "url": "/read"
+  },
+  {
+   "label": "Settings",
+   "link_to": "Bit Settings",
+   "type": "DocType"
+  }
+ ],
+ "standard": 1,
+ "title": "Bibleit",
+ "type": "Workspace"
+}

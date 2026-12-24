@@ -9,3 +9,28 @@ app_description = (
 )
 app_email = "church@meichthys.com"
 app_license = "mit-0"
+
+# Pages
+# -----
+
+add_to_apps_screen = [
+	{
+		"name": "bibleit",
+		"logo": "/assets/bibleit/images/logo.svg",
+		"title": "Bibleit",
+		"route": "/read",
+		# The "Open in Desk" link under the app's icon.
+		"desk_route": "/desk/bibleit",
+		"has_permission": "bibleit.api.permission.has_app_permission",
+	}
+]
+
+# Portal Settings removes an item whose reference_doctype is not a doctype.
+standard_portal_menu_items = [
+	{"title": "Bibleit", "route": "/read", "reference_doctype": "Bit Settings"},
+]
+
+# Uninstall
+# ---------
+
+after_uninstall = "bibleit.setup.uninstall.remove_leftovers"

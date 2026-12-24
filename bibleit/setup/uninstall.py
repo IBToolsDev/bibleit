@@ -1,0 +1,27 @@
+# This source code is freely given for the sake of the gospel (Matthew 10:8)
+# and is licensed under MIT No Attribution (MIT-0).
+
+"""What Frappe's uninstall leaves behind: the dock, the user defaults and the portal menu item."""
+
+import frappe
+
+
+def remove_leftovers() -> None:
+	"""after_uninstall. A dry run calls this too, so nothing goes before the app is really gone."""
+	if "bibleit" in frappe.get_installed_apps():
+		return
+
+	frappe.db.delete("DefaultValue", {"defkey": ("like", r"bit\_%")})
+
+	# The app's own dock, and the arrangements of it that the site and its users saved.
+	for dock in frappe.get_all("Dock", {"app": "bibleit"}, pluck="name"):
+		frappe.delete_doc("Dock", dock, force=True, ignore_permissions=True, delete_permanently=True)
+
+	portal = frappe.get_single("Portal Settings")
+	for item in portal.get_all_menu_items():
+		if item.route == "/read":
+			portal.remove(item)
+
+	portal.save(ignore_permissions=True)
+	# The uninstall made its own commit before this.
+	frappe.db.commit()  # nosemgrep
