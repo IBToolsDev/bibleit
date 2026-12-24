@@ -1,0 +1,92 @@
+# AGENTS.md
+
+Notes for anyone, person or agent, who changes Bibleit. `README.md` says what the app is for. This file
+holds the rules that you can't see in a diff. When you break one, nothing fails right away. So read it before
+you add a doctype, a field, a hook, an endpoint or a page.
+
+Bibleit is a [Frappe](https://frappe.io/framework) app for reading, studying and learning the Bible. The
+Python package is `bibleit`, and the name of every doctype starts with "Bit ". Work on it has just started: the
+app installs, with its settings and its manual, and nobody can read a Bible in it yet.
+
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `bibleit/bibleit/doctype/` | The doctypes. Bit Settings has the choices for the whole site. |
+| `bibleit/dock/`, `bibleit/bibleit/sidebar/`, `bibleit/bibleit/workspace/` | The place of Bibleit in the desk. |
+| `bibleit/__init__.py` | The version, and `MANUAL_URL`, the address of the manual. |
+| `bibleit/api/permission.py` | Who has the tile on the Apps screen. |
+| `bibleit/setup/uninstall.py` | Removes what Frappe's uninstall leaves behind. |
+| `bibleit/tests/` | `test_files.py` checks every file of the repository, and `test_manual.py` checks `manual/`. |
+| `frontend/` | The coming app for the phone. So far it has the small drawings, whose rules are in `frontend/src/drawings/README.md`. |
+| `manual/` | The user manual, in the format that Frappe Wiki syncs from a repository. |
+| `scripts/` | Commands for developers. |
+
+## Rules
+
+- **Bibleit works alone.** It needs Frappe and nothing else. No code asks whether another app is on the site,
+  imports one, or names a role or a field of one.
+- **A passage is text with the USFM code of its book:** `JHN.3`, `MRK.4-6`, `JHN.3.16`, `JHN.3.16-18` or
+  `ACT.7.54-8.3`. It stays in one book. Write it this way in every address and record, never in a second way.
+- **The words of a Bible never change.** Code that reads a Bible file changes its form and never its words. Many
+  names of Bibles belong to somebody, and a changed copy may not carry the name.
+- **No Bible is called recommended,** in no text and no label. The app never changes a person's Bible for them.
+- **Only free Bibles:** public domain, CC BY or CC BY-SA. The license decides, never taste.
+- **A permission row names each right that it does not give, as 0.** Frappe gives a row that leaves out
+  `delete`, `share`, `export`, `report`, `print` or `email` these rights, and then the owner can delete over REST.
+- **There is no role of our own.** A System Manager looks after the site, a signed-in person keeps their own
+  records, and a guest only reads.
+- **The tile on the Apps screen is for desk users only.** Frappe sends a website user with exactly one tile
+  straight to it, away from the home page that their church chose. Everyone else has the menu item in the
+  portal menu.
+- **Say honestly who can see what.** Whoever manages the site can look in the database. So never write "only you
+  can see it", in the app or in the manual.
+- **Uninstall leaves nothing behind.** A record that has no module, such as the dock, needs a line in
+  `setup/uninstall.py`. A default of a user starts with `bit_`.
+- **Frappe 17 gives users a random ID.** So `frappe.session.user` and `owner` are keys and no email addresses.
+  Read an address from the field `email`.
+- **A record file needs a new `modified` time with each change,** or migrate skips it. Use the time that `date`
+  gives, never one in the future.
+- Start each Python, TypeScript, Vue and CSS file with the two lines that `bibleit/hooks.py` starts with.
+
+## Words
+
+- Every text that a person sees goes through `_()` in Python and Jinja, and `__()` in JavaScript.
+- Write plain English with short sentences and US spelling, as you would explain it to a colleague. Never use an
+  em dash or an en dash. Only the text of a Bible keeps its own.
+- The app has six words to learn: Bible, highlight, note, plan, memory verse and group. Don't add a second word
+  for one of them.
+- Write "person" or "individual".
+
+## The manual
+
+Whoever changes what a person sees also changes its page in `manual/`, in the same commit. The manual tells
+only what is there today.
+
+- Each folder is one part. Each file in it is a page with `title`, `emoji` and `sidebar_position` between two
+  `---` lines. The file name becomes the address, so keep it when the title changes.
+- `manual/.wiki.json` is the sidebar. The `slug` of a folder is the folder's name.
+- The wiki never shows the `README.md` of a folder: the address of the folder opens its first page. So put every
+  fact on a page.
+- Write for a church volunteer. Say what to open, what to tap and what happens, with the words on the screen in
+  bold, and number the steps. Words such as desk, doctype and bench mean nothing to them.
+- Keep a paragraph on one line and under about 80 words, because the wiki makes a line break of every line end.
+- A link to another page is relative, such as `[Install](site/install.md)`. An address of the app, such as
+  `/read`, stands in backticks, because the wiki is another website.
+- Use few callouts, each with a title and closed with `:::`: `:::note[Example]`, `:::tip`, `:::caution` and, for
+  what is lost for good, `:::danger`.
+
+## Checks
+
+Run them before a commit. GitHub runs the same ones (`.github/workflows/`). Tests use made-up names and
+`example.com` addresses.
+
+| Check | Command |
+| --- | --- |
+| Style, with the versions that `.pre-commit-config.yaml` pins | `uvx pre-commit run --all-files` |
+| Tests | `bench --site <test site> run-tests --app bibleit` |
+| Tests of the frontend (none so far) | `cd frontend && node --test` |
+| Uninstall leaves nothing behind | in the folder `sites` of the bench: `../env/bin/python ../apps/bibleit/scripts/check_uninstall.py <test site without Bibleit>` |
+| Frappe's code rules | `uvx semgrep scan --metrics=off --error --config <clone of frappe/semgrep-rules>/rules --config r/python.lang.correctness .` |
+| Known faults in the packages | `uvx pip-audit .` |
+| IBTools standards | `python3 <clone of IBToolsDev/.github>/scripts/check_standards.py --repo IBToolsDev/bibleit .` |

@@ -11,8 +11,9 @@ Bible study tools · part of the [IBTools](https://github.com/IBToolsDev) suite 
 </div>
 
 > [!NOTE]
-> **Bibleit is planned: work on it has not started yet.** This repository holds its place in the IBTools
-> suite. If your ministry needs it, or you would like to help build it, please
+> **Work on Bibleit has started, and it is not ready to use yet.** The app installs on a Frappe site, with its
+> settings and the first pages of its [manual](manual/README.md). Nobody can read a Bible in it yet. If your
+> ministry needs it, or you would like to help build it, please
 > [open an issue](https://github.com/IBToolsDev/bibleit/issues/new) and tell us.
 
 ## What it is for
@@ -29,12 +30,13 @@ Bible study tools for individuals, families and classes: a reader, reading plans
 - **Scripture memory**: Verses to learn, with practice and review.
 - **Classes and families**: Shared plans and memory verses for a class or a household.
 
-## How it will be built
+## How it is built
 
-Like every IBTools tool, Bibleit will be a [Frappe Framework](https://frappe.io/framework) v16 app: a desk
-for staff, a website and portal for members, roles and permissions, reports, email and a REST API come with it.
-It will share the IBTools core with the other tools, so a person, a church or a missionary is the same record in
-every tool a ministry installs.
+Like every IBTools tool, Bibleit is a [Frappe Framework](https://frappe.io/framework) app. It needs Frappe 16.50
+or later. Bibleit works alone: it needs no other app, no outside account and no key.
+
+[Install](manual/site/install.md) in the manual says how to put it on a site. [AGENTS.md](AGENTS.md) has the
+rules and the checks for whoever changes the code.
 
 ## The IBTools suite
 
