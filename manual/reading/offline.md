@@ -1,0 +1,25 @@
+---
+title: Read with No Signal
+emoji: 📶
+sidebar_position: 4
+---
+After your first visit, the page also opens with no signal, and so does every book that you have opened. To have the whole Bible with you, keep it on your phone.
+
+## Keep a whole Bible
+
+1. Tap the round button at the top right. On a wide screen, tap **You** at the bottom left.
+2. Tap **On this phone**. On a computer or tablet it is called **On this device**.
+3. Turn on the Bible. It needs about 2 MB.
+4. Wait until **The whole Bible is here** stands under its name.
+
+When the signal goes away before that, the rest comes the next time that you open the page with a signal.
+
+A chapter that is not on your phone says **This chapter needs a signal** and lists the books that you have.
+
+## Erase everything
+
+When you give the phone away, or read on a computer that others use too, tap **Erase all** at the end of the same list, and once more to confirm. This erases the kept Bibles, the settings and your place on this phone. It cannot clear the history of the browser.
+
+:::note[Phones make room by themselves]
+A phone that is nearly full can delete what a website keeps, and an iPhone can do so when you have not opened the page for a week or more. So look at **On this phone** before you travel.
+:::

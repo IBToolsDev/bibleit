@@ -1,0 +1,31 @@
+# This source code is freely given for the sake of the gospel (Matthew 10:8)
+# and is licensed under MIT No Attribution (MIT-0).
+
+"""What the app at /read needs to start, in one request. The phone keeps a copy for a start with no signal, so
+nothing private is in it. The keys are a contract with frontend/src/data/boot.ts."""
+
+import frappe
+from frappe.translate import get_translations_from_apps, get_user_translations
+from frappe.utils.jinja_globals import is_rtl
+
+from bibleit import MANUAL_URL
+from bibleit.library import get_bibles
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
+def get_boot() -> dict:
+	lang = frappe.local.lang or "en"
+	return {
+		"bibles": get_bibles(frappe.session.user),
+		"starting_bible": frappe.db.get_single_value("Bit Settings", "starting_bible"),
+		"can_add_bibles": frappe.has_permission("Bit Work", "create"),
+		"manual_url": MANUAL_URL,
+		"lang": lang,
+		"rtl": bool(is_rtl()),
+		"translations": get_translations(lang) if lang != "en" else {},
+	}
+
+
+def get_translations(lang: str) -> dict[str, str]:
+	"""The words of this app and what the site itself translated: the app shows no other app's words."""
+	return {**get_translations_from_apps(lang, ["bibleit"]), **get_user_translations(lang)}

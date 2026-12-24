@@ -53,3 +53,8 @@ jspm_packages/
 
 # Aider AI Chat
 .aider*
+
+# The app (frontend/) builds these. bench build makes them at each install and update.
+bibleit/public/frontend/
+bibleit/www/read.html
+bibleit/www/read-sw.js

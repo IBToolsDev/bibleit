@@ -1,0 +1,51 @@
+// This source code is freely given for the sake of the gospel (Matthew 10:8)
+// and is licensed under MIT No Attribution (MIT-0).
+
+import { reactive } from "vue";
+
+import { get } from "./api";
+import type { Bible } from "./bible";
+import { keep, readKept } from "./settings";
+import { setTranslations } from "./translate";
+
+/** What `bibleit.api.boot.get_boot` answers. Nothing private is in it, so the phone keeps a copy. */
+export interface Boot {
+	bibles: Bible[];
+	/** The code of the Bible for new readers, when the site has chosen one. */
+	starting_bible: string | null;
+	can_add_bibles: boolean;
+	manual_url: string;
+	lang: string;
+	rtl: boolean;
+	translations: Record<string, string>;
+}
+
+const KEPT = "bibleit-boot";
+
+export const boot = reactive({ bibles: [] }) as unknown as Boot;
+
+/** Start with the copy on this phone, and get a new one behind it. Without a copy, wait for the server. */
+export async function loadBoot(): Promise<void> {
+	const kept = readKept<Boot>(KEPT);
+	if (!kept) return applyBoot(await get<Boot>("boot.get_boot"));
+
+	applyBoot(kept);
+	refreshBoot().catch(() => {});
+}
+
+export async function refreshBoot(): Promise<void> {
+	applyBoot(await get<Boot>("boot.get_boot"));
+}
+
+function applyBoot(loaded: Boot): void {
+	Object.assign(boot, loaded);
+	setTranslations(loaded.translations);
+	document.documentElement.lang = loaded.lang;
+	document.documentElement.dir = loaded.rtl ? "rtl" : "ltr";
+	keep(KEPT, loaded);
+}
+
+/** The Bible of the person: the one for new readers, else the first one that the site added. */
+export function getOwnBible(): Bible | undefined {
+	return boot.bibles.find((bible) => bible.name === boot.starting_bible) ?? boot.bibles[0];
+}

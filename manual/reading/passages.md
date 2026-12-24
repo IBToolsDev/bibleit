@@ -7,17 +7,23 @@ Everyone can read the Bible on your website. Nobody needs an account for it, and
 
 ## Read
 
-1. Open `/read` on your website, such as `https://church.example.org/read`. John 1 opens.
-2. To go on, tap the name of the next chapter at the end of the page. The chapter before is beside it.
-3. To read somewhere else, tap **Books** at the top, then the book, then the chapter.
+1. Open `/read` on your website, such as `https://church.example.org/read`. The first time, John 1 opens. After that, the page opens where you stopped.
+2. To go on, tap the name of the next chapter at the end of the page. The arrow beside it goes back one chapter.
 
-A small letter in the text is a note of the translators. Tap it, and the note shows under the chapter. In the KJV, words in *italics* were added by the translators to make the sentence complete.
+A small letter in the text is a note of the translators. Tap it, and the note shows at the foot of the page. In the KJV, words in *italics* were added by the translators to make the sentence complete.
 
-At night, the page is dark when your phone or computer is set to dark.
+## Go to a passage
 
-## Go straight to a passage
+1. Tap the name of the chapter at the top, such as **John 3**.
+2. Write the passage as you would say it, such as `john 3:16`, `1 cor 13` or `ps 23`, and tap it in the list.
 
-Write the passage behind `/read/`, as you would say it: `/read/john 3:16`, `/read/1 cor 13` or `/read/psalm 23`. The page opens that chapter. When you name verses, they have a soft color behind them, and a link at the top takes you there.
+You can also tap a book and then a chapter.
+
+When you name verses, they have a soft color behind them. **No such passage** means that the Bible has no such chapter or verse, or that no book has this name.
+
+## Write a passage into the address
+
+A passage can also stand in the address, behind `/read/`: `/read/john 3:16` or `/read/psalm 23`.
 
 | You write | You get |
 | --- | --- |
@@ -29,16 +35,6 @@ Write the passage behind `/read/`, as you would say it: `/read/john 3:16`, `/rea
 
 When a name fits more than one book, such as `ma 4`, or none, the page says **We could not read this address** and shows John 1. Then write more of the name.
 
-## Send a passage to somebody
-
-1. Open the passage.
-2. Copy the address from the top of your browser, such as `https://church.example.org/read/JHN.10.11-18`.
-3. Paste it into a message.
-
-Most apps for messages show the first words of the passage under the link. Whoever taps it reads the passage at once, with no account.
-
-To name the Bible too, write its short name before the passage, such as `/read/kjv/JHN.10.11-18`. Then everyone gets that Bible, also when your website has others later.
-
 ## Print a chapter
 
-Open the chapter and use **Print** in your browser. The paper shows the title, the words, the notes and the name of the Bible, without the buttons.
+Open the chapter and use **Print** in your browser. The paper shows the title, the words and the name of the Bible, without the buttons.

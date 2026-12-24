@@ -14,7 +14,18 @@ def can_read(work: str, user: str) -> bool:
 
 def get_bibles(user: str) -> list[dict]:
 	"""The Bibles that *user* may read, the first one added first."""
-	fields = ["name", "title", "short_title", "language", "direction", "license", "credit", "books"]
+	fields = [
+		"name",
+		"title",
+		"short_title",
+		"language",
+		"direction",
+		"license",
+		"credit",
+		"source",
+		"version",
+		"books",
+	]
 	bibles = frappe.get_all("Bit Work", {"kind": "Bible"}, fields, order_by="creation, name")
 	return [
 		{**bible, "books": frappe.parse_json(bible.books)} for bible in bibles if can_read(bible.name, user)

@@ -1,0 +1,18 @@
+/* This source code is freely given for the sake of the gospel (Matthew 10:8)
+ * and is licensed under MIT No Attribution (MIT-0).
+ *
+ * How the words of a Bible look, in the page from the server and in the app (frontend/src/style.css).
+ */
+:root {
+	--scripture: ui-serif, "New York", Charter, "Iowan Old Style", "Noto Serif", Georgia, serif;
+}
+.scripture { font: var(--size, 1.25rem)/1.68 var(--scripture); overflow-wrap: break-word; }
+.scripture p { margin: 0 0 .85em; }
+.scripture [class^="q"] { margin-bottom: 0; padding-inline-start: 1.6em; text-indent: -1.6em; }
+.scripture .q2, .scripture .q3 { padding-inline-start: 2.6em; text-indent: -1.2em; }
+.scripture [class^="q"] + :not([class^="q"]) { margin-top: .85em; }
+.scripture h2, .scripture h3, .scripture h4 { margin: 1.5em 0 .5em; font: 600 .86em/1.35 system-ui, sans-serif; }
+.scripture h5 { margin: 0 0 .9em; font: italic 400 .88em/1.5 var(--scripture); color: var(--quiet); }
+.scripture .i, .scripture i { font-style: italic; }
+.scripture .nd { font-variant-caps: small-caps; }
+.is-passage { background: var(--passage); border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }

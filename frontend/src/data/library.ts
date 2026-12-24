@@ -1,0 +1,138 @@
+// This source code is freely given for the sake of the gospel (Matthew 10:8)
+// and is licensed under MIT No Attribution (MIT-0).
+
+import { type UseStore, clear, createStore, delMany, get as read, keys, set, setMany, update } from "idb-keyval";
+import { reactive, ref, watch } from "vue";
+
+import { get, isOffline } from "./api";
+import type { Bible } from "./bible";
+import { boot } from "./boot";
+import { undress } from "./dress";
+import { keep, readKept } from "./settings";
+
+/**
+ * The words of the Bibles on this phone, in IndexedDB. A key such as "kjv/JHN.3" holds a chapter with the version of
+ * its Bible. "books" holds the version of each book that is here as a whole, under a name such as "kjv/JHN".
+ */
+const database = createStore("bibleit-library", "chapters");
+// Async, because a browser that refuses its storage throws at once, and every caller expects a promise.
+const store: UseStore = async (mode, callback) => database(mode, callback);
+
+interface Chapter {
+	html: string;
+	version: number;
+}
+
+/** The chapters of this visit. They also serve a browser that refuses its storage. */
+const chapters = new Map<string, Chapter>();
+
+type Books = Record<string, number>;
+const books = reactive<Books>({});
+
+/** The codes of the Bibles that the person wants on this phone as a whole. */
+export const wanted = reactive(new Set<string>(readKept<string[]>("bibleit-wanted") ?? []));
+watch(wanted, () => keep("bibleit-wanted", [...wanted]));
+
+/** Whether the whole book is on this phone, with the newest text. */
+export function hasBook(bible: Bible, book: string): boolean {
+	return books[`${bible.name}/${book}`] === bible.version;
+}
+
+/** The HTML of a chapter such as "JHN.3": from this phone, else from the server. Its book then comes behind it. */
+export async function loadChapter(bible: Bible, chapter: string): Promise<string> {
+	const key = `${bible.name}/${chapter}`;
+	const kept = chapters.get(key) ?? (await read<Chapter>(key, store).catch(() => undefined));
+	const book = chapter.split(".")[0];
+	if (kept?.version === bible.version) {
+		if (!isOffline.value) loadBook(bible, book).catch(() => {});
+		return kept.html;
+	}
+
+	try {
+		await loadPassage(bible, chapter, 20);
+	} catch (error) {
+		// An older text is better than none.
+		if (kept) return kept.html;
+		throw error;
+	}
+	loadBook(bible, book).catch(() => {});
+	return chapters.get(key)!.html;
+}
+
+async function loadBook(bible: Bible, book: string): Promise<void> {
+	if (hasBook(bible, book)) return;
+	const key = `${bible.name}/${book}`;
+	const version = await loadPassage(bible, book, 120);
+	// Another window can add a book at the same time.
+	await update<Books>("books", (kept) => ({ ...kept, [key]: version }), store);
+	books[key] = version;
+}
+
+/** Get a chapter or a book from the server, and keep it. The answer is the version of the text. */
+async function loadPassage(bible: Bible, passage: string, seconds: number): Promise<number> {
+	const params = { work: bible.name, passage };
+	const answer = await get<{ version: number; chapters: Record<string, string> }>("library.get_chapters", params, seconds);
+	const loaded = Object.entries(answer.chapters).map(([chapter, html]): [string, Chapter] => [
+		`${bible.name}/${chapter}`,
+		{ html, version: answer.version },
+	]);
+	for (const [key, chapter] of loaded) chapters.set(key, chapter);
+	await setMany(loaded, store).catch(() => {});
+	return answer.version;
+}
+
+/** True while wanted Bibles are on their way to this phone. */
+export const isLoading = ref(false);
+
+/** Load what is missing of the Bibles that the person wants, book by book. It goes on where it stopped. */
+export async function loadWanted(): Promise<void> {
+	if (isLoading.value) return;
+	isLoading.value = true;
+	try {
+		for (const bible of boot.bibles) {
+			for (const book of bible.books) {
+				if (wanted.has(bible.name)) await loadBook(bible, book.code);
+			}
+		}
+	} finally {
+		isLoading.value = false;
+	}
+}
+
+/** Delete a Bible from this phone. */
+export async function deleteBible(code: string): Promise<void> {
+	wanted.delete(code);
+	for (const key of Object.keys(books)) if (isOf(code, key)) delete books[key];
+	for (const key of chapters.keys()) if (isOf(code, key)) chapters.delete(key);
+
+	await set("books", { ...books }, store);
+	await delMany((await keys<string>(store)).filter((key) => isOf(code, key)), store);
+}
+
+/** Delete every Bible from this phone. */
+export async function eraseLibrary(): Promise<void> {
+	wanted.clear();
+	await clear(store);
+}
+
+const isOf = (code: string, key: string) => key.startsWith(`${code}/`);
+
+/** Take the chapter that the server wrote into the page, and find what this phone has. */
+export async function startLibrary(): Promise<void> {
+	const page = document.querySelector<HTMLElement>(".scripture[data-chapter]");
+	if (page) {
+		const { chapter, version } = page.dataset;
+		chapters.set(chapter!, { html: undress(page.innerHTML), version: Number(version) });
+		set(chapter!, chapters.get(chapter!), store).catch(() => {});
+	}
+
+	Object.assign(books, await read<Books>("books", store).catch(() => undefined));
+	watch(() => boot.bibles, deleteGone, { immediate: true });
+}
+
+/** A Bible that is no longer on the site goes from the phone too. */
+function deleteGone(): void {
+	const here = boot.bibles.map((bible) => bible.name);
+	const kept = new Set(Object.keys(books).map((key) => key.split("/")[0]));
+	for (const code of kept) if (!here.includes(code)) deleteBible(code).catch(() => {});
+}

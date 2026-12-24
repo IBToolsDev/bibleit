@@ -1,0 +1,67 @@
+// This source code is freely given for the sake of the gospel (Matthew 10:8)
+// and is licensed under MIT No Attribution (MIT-0).
+
+import { toast } from "frappe-ui";
+import { type Ref, reactive, ref } from "vue";
+
+import type { Bible } from "@/data/bible";
+import { __ } from "@/data/translate";
+
+/** Follows a media query. */
+function media(query: string): Ref<boolean> {
+	const list = window.matchMedia(query);
+	const matches = ref(list.matches);
+	list.addEventListener("change", () => (matches.value = list.matches));
+	return matches;
+}
+
+/** Phones and tablets get sheets from below, and a wide screen gets the bar at the side and dialogs. */
+export const isMobile = media("(max-width: 1023.98px)");
+
+/** What the words call it: this phone, and on a tablet or a computer this device. */
+export const isPhone = media("(max-width: 639.98px)");
+
+export type SheetName = "" | "goto" | "text" | "credit" | "share" | "you" | "device" | "erase";
+
+/** The open sheet and what it is about. One is open at a time. */
+export const sheet = reactive({ open: "" as SheetName, bible: null as Bible | null, passage: "", words: "" });
+
+export function openSheet(name: SheetName, about: Partial<Omit<typeof sheet, "open">> = {}): void {
+	Object.assign(sheet, about, { open: name });
+}
+
+export function closeSheet(): void {
+	sheet.open = "";
+}
+
+/** The top bar slides away on the way down the page. */
+export const isBarHidden = ref(false);
+
+let ownMove = 0;
+let last = 0;
+
+/** Move the page for the person. The bar stays, because this is nobody on the way down. */
+export function moveTo(top: number): void {
+	ownMove = performance.now();
+	isBarHidden.value = false;
+	window.scrollTo(0, top);
+}
+
+window.addEventListener(
+	"scroll",
+	() => {
+		const top = Math.max(0, window.scrollY);
+		const isNearEnd = top + window.innerHeight > document.documentElement.scrollHeight - 40;
+		const isSmall = Math.abs(top - last) < 8 && !isNearEnd;
+		if (isSmall && performance.now() - ownMove > 250) return;
+		if (performance.now() - ownMove > 250) isBarHidden.value = top > last && top > 72 && !isNearEnd;
+		last = top;
+	},
+	{ passive: true },
+);
+
+/** Something went wrong that the person should know about. */
+export function showError(error: unknown): void {
+	console.error(error);
+	toast.error(__("Something went wrong. Please try again."));
+}

@@ -106,7 +106,7 @@ class TestAddresses(ReadTestCase):
 			with self.subTest(path=path[:40]):
 				page = self.assert_shows(path, "John 1", 404)
 				self.assertIn(message, page)
-				self.assertNotIn("<script", page)
+				self.assertNotIn("<script>alert", page)
 
 		self.assertIn('<a href="/read/one/JHN.3">Open it in the ONE</a>', page)
 
@@ -168,6 +168,17 @@ class TestChapter(ReadTestCase):
 		page = self.get("read/one/PSA.1").get_data(as_text=True)
 		self.assertIn('content="Blessed is &lt;the&gt; man like a tree"', page)
 
+	def test_the_preview_has_no_sign_of_the_printed_page(self):
+		with self.set_user("Administrator"):
+			add_bible("two", "\\id JHN\n\\h John\n\\c 1\n\\p\n\\v 1 \u00b6 In the beginning")
+		page = self.get("read/two/JHN.1").get_data(as_text=True)
+		self.assertIn('<meta name="description" content="In the beginning">', page)
+
+	def test_the_app_gets_the_chapter_from_the_page(self):
+		page = self.get("read/one/JHN.3.16").get_data(as_text=True)
+		self.assertRegex(page, '<div class="scripture"[^>]* data-chapter="one/JHN.3" data-version="1">')
+		self.assertRegex(page, '<script type="module"[^>]* src="/assets/bibleit/frontend/')
+
 	def test_the_links_lead_through_the_whole_bible(self):
 		page = self.get("read/one/JHN.1").get_data(as_text=True)
 		self.assertIn('<a href="/read/one/PSA.1" rel="prev">Psalm 1</a>', page)
@@ -188,3 +199,23 @@ class TestChapter(ReadTestCase):
 		for path in ("read/one", "read/one/JHN.9", "read/xyz"):
 			with self.subTest(path=path):
 				self.assertIn(noindex, self.get(path).get_data(as_text=True))
+
+
+class TestAppFiles(ReadTestCase):
+	def test_the_page_that_a_phone_keeps_has_no_words(self):
+		with self.set_user("Administrator"):
+			add_bible("one", JOHN)
+		set_request(path="/read", query_string="shell")
+		frappe.local.form_dict = frappe._dict(shell="")
+		page = get_response("read").get_data(as_text=True)
+		self.assertIn("<title>Bibleit</title>", page)
+		self.assertIn('class="opening"', page)
+		self.assertNotIn("Word 1:1", page)
+
+	def test_the_worker_keeps_the_files_of_the_build_and_gets_no_cookies(self):
+		answer = self.get("read-sw.js")
+		worker = answer.get_data(as_text=True)
+		self.assertIn("javascript", answer.headers["Content-Type"])
+		self.assertIn("public", frappe.local.response_headers["Cache-Control"])
+		self.assertNotIn('const VERSION = "dev"', worker)
+		self.assertRegex(worker, r'"/assets/bibleit/frontend/assets/index-[^"]+\.js"')

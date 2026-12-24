@@ -1,12 +1,35 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Bibles for the site. Only for whoever may add one."""
+"""The Bibles: their chapters for everyone who may read them, and new ones for whoever may add one."""
 
 import frappe
 from frappe import _
 
-from bibleit.library import catalog
+from bibleit.library import can_read, catalog
+from bibleit.passages import BOOKS, EXTRA_BOOKS
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
+def get_chapters(work: str, passage: str) -> dict:
+	"""The HTML of one chapter ("JHN.3") or of each chapter of a book ("JHN"), and the version of the Bible."""
+	if not can_read(work, frappe.session.user):
+		frappe.throw(_("This Bible is not on this site."), frappe.DoesNotExistError)
+
+	if passage in BOOKS or passage in EXTRA_BOOKS:
+		names = ["like", f"{work}/{passage}.%"]
+	else:
+		names = f"{work}/{passage}"
+	parts = frappe.get_all(
+		"Bit Part", {"work": work, "name": names}, ["name", "content"], order_by="position"
+	)
+	if not parts:
+		frappe.throw(_("This Bible has no such chapter."), frappe.DoesNotExistError)
+
+	return {
+		"version": frappe.db.get_value("Bit Work", work, "version"),
+		"chapters": {part.name.partition("/")[2]: part.content for part in parts},
+	}
 
 
 @frappe.whitelist(methods=["GET"])

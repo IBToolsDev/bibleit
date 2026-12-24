@@ -1,0 +1,62 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/assets/bibleit/images/favicon.svg">
+{%- if view == "chapter" %}
+{%- set page_title = reference ~ ", " ~ bible.short_title %}
+<title>{{ page_title | e }}</title>
+<meta name="description" content="{{ preview | e }}">
+<meta property="og:title" content="{{ page_title | e }}">
+<meta property="og:description" content="{{ preview | e }}">
+<meta property="og:type" content="article">
+{%- else %}
+<title>{{ title | e }}</title>
+{%- endif %}
+{%- if is_listed %}
+<link rel="canonical" href="{{ address | e }}">
+{%- else %}
+<meta name="robots" content="noindex">
+{%- endif %}
+{%- set dark = "--paper: #171717; --ink: #f3f3f3; --quiet: #a3a3a3; --line: #333; --soft: #262626; --accent: #f58ba0; --passage: #35332f;" %}
+<style>
+	:root { --paper: #fff; --ink: #171717; --quiet: #5f5f5f; --line: #e8e8e8; --soft: #f3f3f3; --accent: #ae1838; --passage: #f0eeea; }
+	@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { {{ dark }} } }
+	[data-theme="dark"] { {{ dark }} }
+	{% include "bibleit/templates/read/scripture.css" %}
+	body { margin: 0; background: var(--paper); color: var(--ink); }
+	.plain { font: 16px/1.5 system-ui, sans-serif; }
+	.plain * { box-sizing: border-box; }
+	.plain a { color: inherit; }
+	.plain :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+	.plain > :not(.line) { max-width: 40rem; margin: auto; padding-inline: 1.5rem; }
+	.plain header { display: flex; gap: 1rem; align-items: center; min-height: 3.3rem; }
+	.plain header a { display: flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+	.plain .line { border-block: 1px solid var(--line); padding: .6rem 1.4rem; text-align: center; }
+	.plain h1 { margin: 1.5rem 0 1.25rem; font: 400 2rem/1.25 var(--scripture); overflow-wrap: break-word; }
+
+	.plain .scripture sup { margin-inline-end: .35em; font: 500 .62em/1 system-ui, sans-serif; color: var(--quiet); text-indent: 0; }
+	.plain .scripture .n { padding: .4em .2em; text-decoration: none; }
+	.plain .scripture .n sup { margin: 0; color: var(--accent); }
+	#passage { scroll-margin-top: 4rem; }
+	.plain aside { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); font: .95rem/1.5 system-ui, sans-serif; color: var(--quiet); counter-reset: note; }
+	.plain aside p { margin: 0 0 .5em; }
+	.plain aside p::before { counter-increment: note; content: counter(note, lower-alpha) "\a0 "; color: var(--accent); }
+	.plain aside p:target { background: var(--passage); color: var(--ink); }
+
+	.plain .next { display: flex; gap: .5rem; margin-top: 2.5rem; }
+	.plain .button, .plain .next a { display: inline-flex; align-items: center; min-height: 3rem; padding: .5rem 1rem; border-radius: .6rem; background: var(--soft); text-decoration: none; }
+	.plain .next a:last-child { margin-inline-start: auto; }
+	.plain .rows { margin: 0; padding: 0; list-style: none; font: 1.15rem/1.4 var(--scripture); }
+	.plain .rows > li { border-top: 1px solid var(--line); }
+	.plain .rows > li > a, .plain summary { display: block; padding: .9rem 0; text-decoration: none; cursor: pointer; }
+	.plain .chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr)); gap: .4rem; padding-bottom: 1rem; }
+	.plain .chapters a { display: grid; place-items: center; min-height: 3rem; border-radius: .6rem; background: var(--soft); font: 1rem system-ui, sans-serif; text-decoration: none; }
+	.plain footer { padding-block: 2rem 3rem; font-size: .9rem; color: var(--quiet); }
+
+	@media print {
+		:root:root { --paper: #fff; --ink: #000; --quiet: #444; --accent: #000; }
+		.plain header, .plain .next, .plain .line, .to-passage { display: none; }
+		.scripture { font-size: 12pt; }
+		.is-passage { background: none; }
+	}
+</style>

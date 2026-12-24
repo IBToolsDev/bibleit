@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="{{ language | e }}" dir="{{ direction }}">
+	<head>
+		<!-- Frappe renders this page (www/read.py). Both templates also hold the words of the chapter, for whoever has
+		no JavaScript, a slow signal, or comes for the first time. -->
+		{% include "bibleit/templates/read/head.html" %}
+		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)" />
+		<link rel="manifest" href="/assets/bibleit/manifest.json" />
+		<link rel="apple-touch-icon" href="/assets/bibleit/images/apple-touch-icon.png" />
+		<script>
+			// Use the kept colors and size before the app loads (src/data/settings.ts).
+			try {
+				var colors = JSON.parse(localStorage.getItem("bibleit-colors"));
+				if (colors === "light" || colors === "dark") document.documentElement.dataset.theme = colors;
+				var text = JSON.parse(localStorage.getItem("bibleit-text"));
+				if (text) document.documentElement.style.setProperty("--size", text.size + "px");
+			} catch (error) {}
+		</script>
+	</head>
+	<body>
+		<div id="app">
+			{% if view == "shell" %}
+			<style>
+				.opening { display: grid; min-height: 100dvh; place-content: center; justify-items: center; gap: 1rem; padding: 2rem; font: 1.125rem/1.5 system-ui, sans-serif; text-align: center; }
+				.opening p { margin: 0; max-width: 24rem; }
+				.opening button { min-height: 3rem; padding-inline: 1.5rem; border: 0; border-radius: .6rem; background: var(--soft); color: inherit; font: inherit; }
+			</style>
+			<!-- opening -->
+			{% else %}
+			{% include "bibleit/templates/read/body.html" %}
+			{% endif %}
+		</div>
+		<script type="module" src="/src/main.ts"></script>
+	</body>
+</html>

@@ -24,6 +24,9 @@ jobs:
       - run: node --test
         working-directory: frontend
 
+      - run: yarn install --frozen-lockfile && yarn typecheck
+        working-directory: frontend
+
   tests:
     runs-on: ubuntu-latest
     strategy:

@@ -1,0 +1,58 @@
+<div class="plain">
+	{%- if view in ("chapter", "books") %}
+	<header>
+		{%- if view == "chapter" %}
+		<a href="/read/{{ bible.name | e }}">{{ _("Books") }}</a>
+		{%- endif %}
+		<span>{{ bible.short_title | e }}</span>
+	</header>
+	{%- endif %}
+	{%- if message %}
+	<div class="line" role="status">
+		{{ message | e }}
+		{%- if link %} <a href="{{ link.href | e }}">{{ link.label | e }}</a>{% endif %}
+	</div>
+	{%- endif %}
+	<main>
+		<h1>{{ title | e }}</h1>
+		{%- if view == "empty" %}
+		{%- if can_add %}
+		<a class="button" href="/desk/bit-work">{{ _("Add a Bible") }}</a>
+		{%- endif %}
+		{%- elif view == "question" %}
+		<ul class="rows">
+			{%- for bible in bibles %}
+			<li><a href="/read/{{ bible.name | e }}/JHN.1" lang="{{ bible.language | e }}" dir="{{ bible.direction | e }}">{{ bible.title | e }}</a></li>
+			{%- endfor %}
+		</ul>
+		{%- elif view == "books" %}
+		<ul class="rows" lang="{{ bible.language | e }}" dir="{{ bible.direction | e }}">
+			{%- for book in bible.books %}
+			<li>
+				<details name="book">
+					<summary>{{ book.name | e }}</summary>
+					<div class="chapters">
+						{%- for number in book.last_verses %}
+						<a href="/read/{{ bible.name | e }}/{{ book.code | e }}.{{ number | e }}" aria-label="{{ book.name | e }} {{ number | e }}">{{ number | e }}</a>
+						{%- endfor %}
+					</div>
+				</details>
+			</li>
+			{%- endfor %}
+		</ul>
+		{%- else %}
+		{%- if has_mark %}
+		<p class="to-passage"><a href="#passage">{{ _("Go to {0}").format(reference) | e }}</a></p>
+		{%- endif %}
+		{#- Our own HTML: library/usfm.py escapes every word of the file. #}
+		<div class="scripture" lang="{{ bible.language | e }}" dir="{{ bible.direction | e }}" data-chapter="{{ bible.name | e }}/{{ chapter | e }}" data-version="{{ bible.version | e }}">{{ content | safe }}</div>
+		<nav class="next" aria-label="{{ _('Chapters') }}">
+			{%- if previous %}<a href="{{ previous.href | e }}" rel="prev">{{ previous.label | e }}</a>{% endif %}
+			{%- if next %}<a href="{{ next.href | e }}" rel="next">{{ next.label | e }}</a>{% endif %}
+		</nav>
+		{%- endif %}
+	</main>
+	{%- if bible %}
+	<footer>{{ bible.title | e }}. {{ bible.credit | e }}</footer>
+	{%- endif %}
+</div>

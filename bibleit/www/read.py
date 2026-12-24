@@ -5,6 +5,10 @@
 
 /read/kjv/JHN.10.11-18 is a passage in one Bible, /read/JHN.10 is one in the Bible for new readers, /read/kjv lists
 the books, and /read alone begins with John 1.
+
+The build of the app (frontend/) writes read.html. Its page includes templates/read/head.html and body.html, so the
+words are there before the app is. /read?shell is the same page without words: the phone keeps it, and the app draws
+every address into it.
 """
 
 import re
@@ -26,7 +30,10 @@ VERSE = re.compile(r'<span data-v="([^"]+)">')
 
 
 def get_context(context):
-	context.update(get_page((frappe.form_dict.app_path or "").strip("/ ")))
+	if "shell" in frappe.request.args:
+		context.update({"view": "shell", "title": "Bibleit"})
+	else:
+		context.update(get_page((frappe.form_dict.app_path or "").strip("/ ")))
 	context.language = frappe.local.lang
 	context.direction = "rtl" if is_rtl() else "ltr"
 
@@ -144,9 +151,11 @@ def get_chapter_page(bible: dict, passage: Passage) -> dict | None:
 		"title": title,
 		"reference": reference,
 		"bible": bible,
+		"chapter": name,
 		"content": content,
 		"has_mark": bool(passage.verse),
-		"preview": " ".join(verses.values())[:200],
+		# The sign of a new paragraph belongs to the printed page.
+		"preview": " ".join(verses.values()).replace("\u00b6 ", "")[:200],
 		"address": frappe.utils.get_url(f"/read/{bible['name']}/{name}"),
 		"previous": get_link(bible, chapters, place - 1),
 		"next": get_link(bible, chapters, place + 1),

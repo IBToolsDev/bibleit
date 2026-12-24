@@ -16,14 +16,14 @@ a site manager adds the KJV, and everyone reads it at `/read`.
 | `bibleit/passages.py`, `frontend/src/data/passages.ts` | Read and write a passage. See [Passages](#passages). |
 | `bibleit/library/` | The Bibles: `can_read` says who may read one. `usfm.py` makes the HTML of each chapter from a Bible file, `words.py` reads the words of a verse out of it, and `search.py` finds them. `importer.py` loads a Bible in a background job, and `names.py` finds the passage that a person types. |
 | `bibleit/library/catalog.json`, `bibleit/library/texts/` | The Bibles that a site can add, and their files, unchanged and with a notice. So far the KJV. |
-| `bibleit/www/read.py`, `bibleit/www/read.html` | The page `/read` and every address under it, with no JavaScript. |
+| `bibleit/www/read.py`, `bibleit/templates/read/` | The page `/read` and every address under it, with the words in it, also for whoever has no JavaScript. |
+| `frontend/` | The app that takes over that page: Vue and Frappe UI. See [The app](#the-app). |
 | `bibleit/translations/en.csv` | The plain name of each doctype, because nobody knows what a Bit Work is. |
 | `bibleit/dock/`, `bibleit/bibleit/sidebar/`, `bibleit/bibleit/workspace/` | The place of Bibleit in the desk. |
 | `bibleit/__init__.py` | The version, and `MANUAL_URL`, the address of the manual. |
-| `bibleit/api/` | `permission.py`: who has the tile on the Apps screen. `library.py`: what the window Add Bibles calls. |
+| `bibleit/api/` | `permission.py`: who has the tile on the Apps screen. `boot.py`: what the app needs to start. `library.py`: the chapters for the app, and what the window Add Bibles calls. |
 | `bibleit/setup/uninstall.py` | Removes what Frappe's uninstall leaves behind. |
 | `bibleit/tests/` | `test_files.py` checks every file of the repository, and `test_manual.py` checks `manual/`. |
-| `frontend/` | The coming app for the phone. So far it has the small drawings, whose rules are in `frontend/src/drawings/README.md`. |
 | `manual/` | The user manual, in the format that Frappe Wiki syncs from a repository. |
 | `scripts/` | Commands for developers. |
 
@@ -71,6 +71,26 @@ a site manager adds the KJV, and everyone reads it at `/read`.
   Node runs them without a build.
 - `OUR_WORDS` holds the words behind `/read/` that are ours. No Bible may have one of them, or the code of a book, as
   its code.
+
+## The app
+
+`cd frontend && yarn install && yarn build` builds it, and `bench build` does the same. Its tests and those of the
+page need a build.
+
+- **The build writes `bibleit/www/read.html`, `bibleit/www/read-sw.js` and `bibleit/public/frontend/`.** They are
+  not in git. Change `frontend/index.html`, `frontend/read-sw.js` or `bibleit/templates/read/` instead.
+- **An address shows the same with the app and without it.** `frontend/src/data/address.ts` gives the answers of
+  `bibleit/www/read.py`, and `bibleit/templates/read/scripture.css` styles the words for both.
+- **The phone never waits for the server when it has a copy.** The worker answers with the kept page, and
+  `data/boot.ts` starts with the kept start data. So the worker's version counts the page and its templates, and
+  `get_boot` holds nothing about the person.
+- **The words are in IndexedDB (`data/library.ts`), never in the worker's cache,** because another app on the site
+  can clear that. `version` of the Bible says whether a kept chapter is still right.
+- **A browser can refuse its storage.** Read and write it only through `data/settings.ts` and `data/library.ts`.
+- **An error is said on the screen.** A chapter that did not come has the button **Try again**.
+- These files have twins in Python with the same cases: `names.ts`, `search.ts`, `words.ts` and `passages.ts`.
+  No expression in them looks behind itself, because older iPhones refuse the whole file for one.
+- `frontend/src/drawings/README.md` has the rules for the small drawings.
 
 ## Bible files
 
@@ -123,7 +143,7 @@ Run them before a commit. GitHub runs the same ones (`.github/workflows/`). Test
 | --- | --- |
 | Style, with the versions that `.pre-commit-config.yaml` pins | `uvx pre-commit run --all-files` |
 | Tests | `bench --site <test site> run-tests --app bibleit` |
-| Tests of the frontend | `cd frontend && node --test` |
+| Tests of the frontend | `cd frontend && node --test && yarn typecheck` |
 | Uninstall leaves nothing behind | in the folder `sites` of the bench: `../env/bin/python ../apps/bibleit/scripts/check_uninstall.py <test site without Bibleit>` |
 | Frappe's code rules | `uvx semgrep scan --metrics=off --error --config <clone of frappe/semgrep-rules>/rules --config r/python.lang.correctness .` |
 | Known faults in the packages | `uvx pip-audit .` |
