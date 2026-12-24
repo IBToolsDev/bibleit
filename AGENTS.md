@@ -14,7 +14,8 @@ app installs, with its settings and its manual, and nobody can read a Bible in i
 | --- | --- |
 | `bibleit/bibleit/doctype/` | The doctypes. Bit Work is a Bible, Bit Part one chapter of it, and Bit Settings has the choices for the whole site. |
 | `bibleit/passages.py`, `frontend/src/data/passages.ts` | Read and write a passage. See [Passages](#passages). |
-| `bibleit/library/` | The Bibles: `can_read` says who may read one. |
+| `bibleit/library/` | The Bibles: `can_read` says who may read one. `usfm.py` makes the HTML of each chapter from a Bible file, `words.py` reads the words of a verse out of it, and `search.py` finds them. |
+| `bibleit/library/texts/` | The file of the KJV that comes with the app, unchanged, with its notice. |
 | `bibleit/translations/en.csv` | The plain name of each doctype, because nobody knows what a Bit Work is. |
 | `bibleit/dock/`, `bibleit/bibleit/sidebar/`, `bibleit/bibleit/workspace/` | The place of Bibleit in the desk. |
 | `bibleit/__init__.py` | The version, and `MANUAL_URL`, the address of the manual. |
@@ -69,6 +70,19 @@ app installs, with its settings and its manual, and nobody can read a Bible in i
   Node runs them without a build.
 - `OUR_WORDS` holds the words behind `/read/` that are ours. No Bible may have one of them, or the code of a book, as
   its code.
+
+## Bible files
+
+- **Only `library/usfm.py` reads USFM,** the standard format of Bible files (https://docs.usfm.bible). It does what
+  the standard says about a marker and has no rule for one Bible, one language or a fault in a file. A marker that
+  it does not know keeps its words, and `Book.unknown` names it.
+- **Whatever needs the words of a verse asks `words.get_verses`** for them. It reads them from the HTML of the
+  chapter, never from the file a second time.
+- **A Bible file is not to be trusted.** `convert` takes its content and never a path. It escapes every word, and no
+  regular expression in it may run over the next marker, or a broken file costs minutes.
+- **A new rule for a marker needs a test** that fails without it. `tests/test_kjv.py` compares every word and every
+  letter of the KJV with its file.
+- **The search has one rule on the server and on the phone.** Its cases are in `bibleit/tests/cases/search.json`.
 
 ## Words
 
