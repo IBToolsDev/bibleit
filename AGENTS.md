@@ -13,6 +13,7 @@ app installs, with its settings and its manual, and nobody can read a Bible in i
 | Path | What it holds |
 | --- | --- |
 | `bibleit/bibleit/doctype/` | The doctypes. Bit Work is a Bible, Bit Part one chapter of it, and Bit Settings has the choices for the whole site. |
+| `bibleit/passages.py`, `frontend/src/data/passages.ts` | Read and write a passage. See [Passages](#passages). |
 | `bibleit/library/` | The Bibles: `can_read` says who may read one. |
 | `bibleit/translations/en.csv` | The plain name of each doctype, because nobody knows what a Bit Work is. |
 | `bibleit/dock/`, `bibleit/bibleit/sidebar/`, `bibleit/bibleit/workspace/` | The place of Bibleit in the desk. |
@@ -56,6 +57,19 @@ app installs, with its settings and its manual, and nobody can read a Bible in i
   gives, never one in the future.
 - Start each Python, TypeScript, Vue and CSS file with the two lines that `bibleit/hooks.py` starts with.
 
+## Passages
+
+- `read_passage` takes the exact form and nothing else. Small letters, a space, a verse 0 or `JHN.3.16-16` give None,
+  never an error, so one passage has one text and two texts can be compared. The top of `bibleit/passages.py` lists
+  each rule. Whoever takes what a person typed turns it into the form first.
+- It does not know which chapters a book has. Ask the Bible.
+- `bibleit/passages.py` and `frontend/src/data/passages.ts` are twins: the same functions in the same order.
+  `bibleit/tests/cases/passages.json` holds both to the same answers. Change all three together.
+- The files in `frontend/src/data/` that `node --test` reads import only each other, with `.ts` at the end, because
+  Node runs them without a build.
+- `OUR_WORDS` holds the words behind `/read/` that are ours. No Bible may have one of them, or the code of a book, as
+  its code.
+
 ## Words
 
 - Every text that a person sees goes through `_()` in Python and Jinja, and `__()` in JavaScript.
@@ -92,7 +106,7 @@ Run them before a commit. GitHub runs the same ones (`.github/workflows/`). Test
 | --- | --- |
 | Style, with the versions that `.pre-commit-config.yaml` pins | `uvx pre-commit run --all-files` |
 | Tests | `bench --site <test site> run-tests --app bibleit` |
-| Tests of the frontend (none so far) | `cd frontend && node --test` |
+| Tests of the frontend | `cd frontend && node --test` |
 | Uninstall leaves nothing behind | in the folder `sites` of the bench: `../env/bin/python ../apps/bibleit/scripts/check_uninstall.py <test site without Bibleit>` |
 | Frappe's code rules | `uvx semgrep scan --metrics=off --error --config <clone of frappe/semgrep-rules>/rules --config r/python.lang.correctness .` |
 | Known faults in the packages | `uvx pip-audit .` |
