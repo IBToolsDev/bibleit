@@ -1,0 +1,28 @@
+---
+title: Tell People About It
+emoji: 📣
+sidebar_position: 3
+---
+People need only one thing from you: the address. Open **Settings** on the left, and look at **People's Accounts** at the bottom.
+
+## Give people the address
+
+- **Copy** copies the address, so that you can paste it into a message or on your website.
+- **Print the QR code** opens a page with the code and the address, ready to print. Hang it up in the hall or put it into the bulletin. People point the camera of their phone at it.
+
+## Accounts
+
+Reading needs no account. Later, people will need one to keep notes and plans when they change phones, and to join a group. Those parts are not there yet, so you can leave this for now.
+
+**Settings** shows whether your website is ready for it:
+
+| It says | What to do |
+| --- | --- |
+| **Nobody can sign up yet** | Tap **Open Website Settings** and turn off **Disable signups**. Or leave it on and add the people yourself, each with a password. |
+| **This site cannot send email yet** | Tap **Open Email Accounts** and add the account that your website sends email from. Without it nobody can confirm a new account or get a new password. |
+
+A line with **Ready** needs nothing from you.
+
+## Search engines
+
+While **List in Search Engines** is off, Bibleit asks search engines such as Google to list none of its pages. When you turn it on, they may list the chapters of the Bible that opens first on your website.

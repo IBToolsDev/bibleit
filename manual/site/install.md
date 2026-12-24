@@ -18,7 +18,7 @@ In each command, write the address of your website in place of `church.example.o
 2. Get Bibleit onto the server. With Pilot, type `pilot -b church get-app https://github.com/IBToolsDev/bibleit`. Without Pilot, type `bench get-app https://github.com/IBToolsDev/bibleit`.
 3. Add it to your website. With Pilot, type `pilot -b church frappe --site church.example.org install-app bibleit`. Without Pilot, type `bench --site church.example.org install-app bibleit`.
 
-The people of your church still open the same page as before when they sign in. If your website shows them a menu then, it has one new line, **Bibleit**. It leads to `/read`, which is not there yet.
+The people of your church still open the same page as before when they sign in. If your website shows them a menu then, it has one new line, **Bibleit**. It leads to `/read`, where people read the Bible.
 
 ## Look around
 
@@ -31,13 +31,11 @@ On the left you find:
 | --- | --- |
 | **Home** | The first page, with shortcuts to the app, the Bibles and the settings. |
 | **Manual** | Opens this manual in a new tab. |
-| **Bibles** | The Bibles that people can read on your website. You can't add one yet, so the list is empty. |
+| **Bibles** | The Bibles that people can read on your website. The list is empty until you [add one](bibles.md). |
 | **Settings** | The choices for the whole website. |
-| **Open the app** | Goes to `/read`, where people will read the Bible. That page is not there yet, so for now you see that it was not found. |
+| **Open the app** | Goes to `/read`, where people read the Bible. |
 
-**Settings** has two choices so far. **Bible for New Readers** is the Bible that opens for somebody who reads on your website for the first time. You can choose one as soon as your website has Bibles.
-
-The other one is **List in Search Engines**. While it is off, Bibleit asks search engines such as Google to list none of its pages. Leave it off until people can read the Bible on your website.
+Now [add a Bible](bibles.md), and then [tell people about it](accounts.md).
 
 ## Take Bibleit off your website
 
