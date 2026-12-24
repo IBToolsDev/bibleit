@@ -18,7 +18,7 @@ In each command, write the address of your website in place of `church.example.o
 2. Get Bibleit onto the server. With Pilot, type `pilot -b church get-app https://github.com/IBToolsDev/bibleit`. Without Pilot, type `bench get-app https://github.com/IBToolsDev/bibleit`.
 3. Add it to your website. With Pilot, type `pilot -b church frappe --site church.example.org install-app bibleit`. Without Pilot, type `bench --site church.example.org install-app bibleit`.
 
-The people of your church still open the same page as before when they sign in. Only somebody who manages the website notices a change.
+The people of your church still open the same page as before when they sign in. If your website shows them a menu then, it has one new line, **Bibleit**. It leads to `/read`, which is not there yet.
 
 ## Look around
 
