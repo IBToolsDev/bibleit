@@ -1,0 +1,7 @@
+{
+	"name": "bibleit",
+	"private": true,
+	"scripts": {
+		"test": "cd frontend && yarn test"
+	}
+}
