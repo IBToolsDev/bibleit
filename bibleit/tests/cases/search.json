@@ -1,0 +1,32 @@
+{
+	"fold": [
+		{"text": "In the BEGINNING", "folded": "in the beginning"},
+		{"text": "Génesis, Señor, Übel", "folded": "genesis senor ubel"},
+		{"text": "Ge\u0301nesis", "folded": "genesis"},
+		{"text": "\u00b6 For God so loved the world, that\u2014he gave", "folded": "for god so loved the world that he gave"},
+		{"text": "the LORD\u2019s passover", "folded": "the lord's passover"},
+		{"text": "  two\u00a0words_here ", "folded": "two words here"},
+		{"text": " ... ", "folded": ""}
+	],
+	"search": {
+		"chapters": {
+			"GEN.1": ["1\tIn the beginning God created", "2\tthe LORD\u2019s day", "3\tlords and ladies 7"],
+			"JHN.1": ["1\t\u00b6 In the beginning, the Word", "2-3\tthe beginning is in the word; in the Word"]
+		},
+		"cases": [
+			{"question": "In the Beginning!", "together": true, "hits": ["GEN.1.1", "JHN.1.1"]},
+			{"question": "beginning in the", "together": false, "hits": ["GEN.1.1", "JHN.1.1", "JHN.1.2-3"]},
+			{"question": "beginning word", "together": false, "hits": ["JHN.1.1", "JHN.1.2-3"]},
+			{"question": "lord", "together": true, "hits": ["GEN.1.2"]},
+			{"question": "lord's", "together": true, "hits": ["GEN.1.2"]},
+			{"question": "ord's", "together": true, "hits": []},
+			{"question": "s day", "together": true, "hits": ["GEN.1.2"]},
+			{"question": "the word", "together": true, "hits": ["JHN.1.1", "JHN.1.2-3"]},
+			{"question": "3", "together": true, "hits": []},
+			{"question": "7", "together": true, "hits": ["GEN.1.3"]},
+			{"question": "a.c", "together": true, "hits": []},
+			{"question": "...", "together": true, "hits": []},
+			{"question": "", "together": false, "hits": []}
+		]
+	}
+}
