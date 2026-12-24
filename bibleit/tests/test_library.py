@@ -35,6 +35,11 @@ class TestWork(LibraryTestCase):
 			with self.subTest(code=code), self.assertRaises(frappe.ValidationError):
 				make_work(code)
 
+	def test_a_code_has_no_other_meaning_in_an_address(self):
+		for code in ("today", "words", "jhn", "tob"):
+			with self.subTest(code=code), self.assertRaises(frappe.ValidationError):
+				make_work(code)
+
 	def test_a_code_never_changes(self):
 		work, other = make_work("test-one"), make_work("test-two")
 		for new, merge in (("test-new", False), (other, True)):

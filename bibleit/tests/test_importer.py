@@ -1,0 +1,184 @@
+# This source code is freely given for the sake of the gospel (Matthew 10:8)
+# and is licensed under MIT No Attribution (MIT-0).
+
+"""Loading a Bible: in one step or not at all, and only for whoever may add one."""
+
+import json
+import zipfile
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+import frappe
+from frappe.tests import IntegrationTestCase
+
+from bibleit.api import library as api
+from bibleit.library import can_read, importer
+from bibleit.library.catalog import get_catalog, get_file
+from bibleit.tests.users import make_user
+
+RUTH = r"""\id RUT
+\h Ruth
+\toc2 Ruth
+\c 1
+\p
+\v 1 Now it came to pass
+\v 2-3 in the days
+\c 2
+\p
+\v 1 And Naomi had a kinsman
+"""
+
+
+class ImporterTestCase(IntegrationTestCase):
+	"""The importer makes its own commits. So each test has a Bible of its own, and deletes it at the end."""
+
+	WORK = "test-import"
+
+	def setUp(self):
+		super().setUp()
+		folder = TemporaryDirectory()
+		self.addCleanup(folder.cleanup)
+		self.file = Path(folder.name) / "test_usfm.zip"
+		self.write_file(RUTH)
+		self.enterContext(patch.object(importer, "get_file", return_value=self.file))
+
+		self.addCleanup(self.delete_work)
+		bible = {"title": "Test", "short_title": "Test", "language": "en"}
+		frappe.new_doc("Bit Work", **bible).insert(set_name=self.WORK)
+
+	def delete_work(self):
+		frappe.db.rollback()
+		frappe.delete_doc_if_exists("Bit Work", self.WORK)
+		frappe.db.delete("Error Log", {"reference_name": self.WORK})
+		frappe.db.commit()
+
+	def write_file(self, *books: str):
+		with zipfile.ZipFile(self.file, "w") as file:
+			for number, book in enumerate(books):
+				file.writestr(f"{number:02}.usfm", book)
+
+	def get_work(self):
+		return frappe.get_doc("Bit Work", self.WORK)
+
+	def get_parts(self) -> list:
+		fields = ["name", "position", "content", "search_text"]
+		return frappe.get_all("Bit Part", {"work": self.WORK}, fields, order_by="position", as_list=True)
+
+
+class TestLoadWork(ImporterTestCase):
+	def test_a_load_makes_a_part_for_each_chapter(self):
+		importer.load_work(self.WORK)
+
+		work = self.get_work()
+		self.assertEqual((work.status, work.version, work.reason), ("Ready", 1, None))
+		self.assertEqual(work.report, "Books: 1, chapters: 2, verses: 4")
+		[book] = json.loads(work.books)
+		self.assertEqual((book["code"], book["name"]), ("RUT", "Ruth"))
+		self.assertEqual(book["last_verses"], {"1": 3, "2": 1})
+
+		parts = self.get_parts()
+		self.assertEqual([part[:2] for part in parts], [("test-import/RUT.1", 1), ("test-import/RUT.2", 2)])
+		self.assertIn("in the days", parts[0][2])
+		self.assertIn("in the days", parts[0][3])
+		self.assertTrue(can_read(self.WORK, "Guest"))
+
+	def test_a_second_load_gives_the_same_parts(self):
+		importer.load_work(self.WORK)
+		first = self.get_parts()
+		importer.load_work(self.WORK)
+
+		self.assertEqual(self.get_parts(), first)
+		self.assertEqual(self.get_work().version, 2)
+
+	def test_a_new_text_takes_the_place_of_the_old_one(self):
+		importer.load_work(self.WORK)
+		self.write_file(RUTH.split(r"\c 2")[0])
+		importer.load_work(self.WORK)
+
+		self.assertEqual([part[0] for part in self.get_parts()], ["test-import/RUT.1"])
+
+	def test_a_load_that_fails_changes_no_chapter(self):
+		importer.load_work(self.WORK)
+		before = self.get_parts()
+
+		def fail_in_the_middle(*args, **values):
+			frappe.db.delete("Bit Part", {"work": self.WORK})
+			raise frappe.db.OperationalError
+
+		failures = {
+			"no file": lambda: self.file.unlink(),
+			"no zip": lambda: self.file.write_bytes(b"Not found"),
+			"no chapter": lambda: self.write_file("\\id FRT\n\\p A word before"),
+			"the database": lambda: self.enterContext(
+				patch.object(frappe.db, "bulk_insert", side_effect=fail_in_the_middle)
+			),
+		}
+		for name, break_it in failures.items():
+			with self.subTest(name):
+				self.write_file(RUTH)
+				break_it()
+				importer.load_work(self.WORK)
+
+				work = self.get_work()
+				self.assertEqual((work.status, work.version), ("Failed", 1))
+				self.assertTrue(work.reason)
+				self.assertTrue(frappe.db.exists("Error Log", {"reference_name": self.WORK}))
+				self.assertEqual(self.get_parts(), before)
+				self.assertTrue(can_read(self.WORK, "Guest"))
+
+	def test_a_bible_that_was_deleted_meanwhile_stays_away(self):
+		importer.load_work("test-none")
+		self.assertFalse(frappe.db.exists("Bit Work", "test-none"))
+
+		bible, books = self.get_work(), importer.read_books(self.file)
+		frappe.delete_doc("Bit Work", self.WORK)
+		importer.store(bible, books)
+		self.assertFalse(self.get_parts())
+
+
+class TestCatalog(IntegrationTestCase):
+	def test_every_bible_has_its_file_and_a_free_license(self):
+		for bible in get_catalog():
+			with self.subTest(bible["code"]):
+				self.assertTrue(zipfile.is_zipfile(get_file(bible["source_id"])))
+				self.assertIn(bible["license"], ("Public Domain", "CC BY", "CC BY-SA"))
+
+
+class TestApi(IntegrationTestCase):
+	def setUp(self):
+		super().setUp()
+		self.addCleanup(frappe.db.rollback)
+		frappe.db.delete("Bit Work", {"name": "kjv"})
+		self.enqueue = self.enterContext(patch.object(frappe, "enqueue"))
+
+	def test_a_bible_is_added_once(self):
+		self.assertEqual([bible["is_here"] for bible in api.get_catalog()], [False])
+		api.add_works(["kjv"])
+		# A browser sends a list as text.
+		api.add_works('["kjv"]')
+
+		work = frappe.get_doc("Bit Work", "kjv")
+		self.assertEqual((work.short_title, work.status, work.version), ("KJV", "Waiting", 0))
+		self.enqueue.assert_called_once()
+		self.assertEqual([bible["is_here"] for bible in api.get_catalog()], [True])
+
+	def test_only_a_bible_of_the_catalog_can_be_added(self):
+		self.assertRaises(frappe.ValidationError, api.add_works, ["../kjv"])
+		self.enqueue.assert_not_called()
+
+	def test_only_who_may_add_a_bible_gets_an_answer(self):
+		api.add_works(["kjv"])
+		website_user = make_user("bit-website-user@example.com", "Ruth")
+		editor = make_user("bit-desk-user-2@example.com", "Mark", "Website Manager")
+		manager = make_user("bit-desk-user@example.com", "Grace", "System Manager")
+		self.enqueue.reset_mock()
+		for user in ("Guest", website_user, editor):
+			for call in (api.get_catalog, lambda: api.add_works(["kjv"]), lambda: api.load_again("kjv")):
+				with self.subTest(user=user), self.set_user(user):
+					self.assertRaises(frappe.PermissionError, call)
+		self.enqueue.assert_not_called()
+
+		with self.set_user(manager):
+			api.load_again("kjv")
+		self.enqueue.assert_called_once()

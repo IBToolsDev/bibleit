@@ -321,10 +321,11 @@ class Chapter:
 			self.end_note()
 		self.end_block()
 
-		# The line ends of the file are spaces, but none belongs at the edge of a paragraph.
+		# The line ends of the file are spaces, but none belongs at the edge of a paragraph or behind a verse number.
 		body = collapse_spaces("".join(self.parts))
 		body = re.sub(r'(<(?:p|h\d) class="\w+">) ', r"\1", body)
 		body = re.sub(r" ((?:</span>)?</(?:p|h\d)>)", r"\1", body)
+		body = re.sub(r"(</sup>(?:<(?!a )[^/>]*>)+) ", r"\1", body)
 
 		notes = [
 			f'<p id="n{number}">{html.escape(note, quote=False)}</p>'

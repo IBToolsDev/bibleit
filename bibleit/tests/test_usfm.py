@@ -124,6 +124,12 @@ class TestConverter(UnitTestCase):
 		self.assertIn("<i>one </i></span><span", convert_chapter("\\p\n\\v 1 \\add one\n\\v 2 two")[1])
 		self.assert_html("\\p one\\add* two", '<p class="p">one two</p>')
 
+	def test_no_space_stands_between_a_verse_number_and_its_words(self):
+		self.assertIn("<sup>1</sup><i>one</i>", convert_chapter("\\p\n\\v 1 \\add  one\\add*")[1])
+		self.assertIn(
+			"a</sup></a> <i>two", convert_chapter("\\p\n\\v 1 one\\f + \\ft b\\f* \\add two\\add*")[1]
+		)
+
 	def test_plain_markers_keep_only_their_words(self):
 		for name in sorted(usfm.PLAIN):
 			with self.subTest(name=name):

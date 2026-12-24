@@ -1,0 +1,13 @@
+[
+	{
+		"code": "kjv",
+		"title": "King James Version, 1769 text",
+		"short_title": "KJV",
+		"language": "en",
+		"direction": "ltr",
+		"source": "eBible.org",
+		"source_id": "eng-kjv2006",
+		"license": "Public Domain",
+		"credit": "Public domain. In the United Kingdom the Crown holds the right to print it."
+	}
+]

@@ -1,0 +1,90 @@
+# This source code is freely given for the sake of the gospel (Matthew 10:8)
+# and is licensed under MIT No Attribution (MIT-0).
+
+"""Load the text of a Bible into the database, in one step or not at all."""
+
+import zipfile
+from pathlib import Path
+
+import frappe
+from frappe import _
+from frappe.model.document import Document
+from frappe.utils import now
+
+from bibleit.library.catalog import get_file
+from bibleit.library.search import get_search_text
+from bibleit.library.usfm import Book, convert
+from bibleit.library.words import get_verses
+
+
+def load_work(work: str) -> None:
+	"""Background job: put the text from the file in the place of the old one. A second run gives the same rows."""
+	if not frappe.db.exists("Bit Work", work):
+		return
+
+	bible = frappe.get_doc("Bit Work", work)
+	bible.db_set({"status": "Getting", "reason": None}, notify=True, commit=True)
+	try:
+		store(bible, read_books(get_file(bible.source_id)))
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(
+			"The text of a Bible could not be loaded", reference_doctype="Bit Work", reference_name=work
+		)
+		reason = _("Something went wrong while the text was loaded. The Error Log says what it was.")
+		bible.db_set({"status": "Failed", "reason": reason}, notify=True, commit=True)
+
+
+def read_books(path: Path) -> list[Book]:
+	"""The books in the order of the file. Front matter has no chapter and is left out."""
+	with zipfile.ZipFile(path) as file:
+		names = sorted(name for name in file.namelist() if name.endswith(".usfm"))
+		books = [convert(file.read(name)) for name in names]
+
+	books = [book for book in books if book.chapters]
+	if not books:
+		raise ValueError(f"{path.name} has no chapter.")
+	return books
+
+
+def store(bible: Document, books: list[Book]) -> None:
+	"""One transaction: until its end everyone reads the old text."""
+	# The lock lets a second load of the same Bible wait, and finds out whether somebody has deleted it.
+	version = frappe.db.get_value("Bit Work", bible.name, "version", for_update=True)
+	if version is None:
+		return
+
+	parts = [(f"{book.code}.{number}", html) for book in books for number, html in book.chapters.items()]
+	table = [describe_book(book) for book in books]
+	fields = ["name", "work", "position", "content", "search_text"]
+	fields += ["owner", "modified_by", "creation", "modified"]
+	stamp = (frappe.session.user, frappe.session.user, now(), now())
+
+	frappe.db.delete("Bit Part", {"work": bible.name})
+	rows = (
+		(f"{bible.name}/{passage}", bible.name, position, html, get_search_text(html), *stamp)
+		for position, (passage, html) in enumerate(parts, start=1)
+	)
+	# 1,000 rows at once, Frappe's default, can be more than MariaDB takes in one packet.
+	frappe.db.bulk_insert("Bit Part", fields, rows, chunk_size=200)
+
+	verses = sum(sum(book["last_verses"].values()) for book in table)
+	report = _("Books: {0}, chapters: {1}, verses: {2}").format(len(books), f"{len(parts):,}", f"{verses:,}")
+	values = {"status": "Ready", "version": version + 1, "books": frappe.as_json(table, indent=None)}
+	bible.db_set({**values, "report": report}, notify=True, commit=True)
+
+
+def describe_book(book: Book) -> dict:
+	"""What a reader needs to know about a book before it opens a chapter."""
+	last_verses = {}
+	for number, html in book.chapters.items():
+		# The last one can be a joined verse, such as "29-30".
+		last_verses[number] = max(int(verse.split("-")[-1]) for verse in get_verses(html))
+
+	return {
+		"code": book.code,
+		"name": book.name,
+		"short_name": book.short_name,
+		"chapter_label": book.chapter_label,
+		"last_verses": last_verses,
+	}

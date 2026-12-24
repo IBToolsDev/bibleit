@@ -25,10 +25,7 @@
   "kind",
   "source",
   "source_id",
-  "source_file",
-  "text_date",
   "column_break_numbering",
-  "numbering",
   "version",
   "books"
  ],
@@ -159,31 +156,8 @@
    "read_only": 1
   },
   {
-   "fieldname": "source_file",
-   "fieldtype": "Attach",
-   "label": "File from the Source",
-   "no_copy": 1,
-   "read_only": 1
-  },
-  {
-   "fieldname": "text_date",
-   "fieldtype": "Date",
-   "label": "Date of the Text",
-   "no_copy": 1,
-   "read_only": 1
-  },
-  {
    "fieldname": "column_break_numbering",
    "fieldtype": "Column Break"
-  },
-  {
-   "default": "English",
-   "description": "Bibles count some verses differently, above all in the Psalms.",
-   "fieldname": "numbering",
-   "fieldtype": "Select",
-   "label": "Numbering of the Verses",
-   "options": "English\nHebrew\nRussian\nVulgate\nGreek",
-   "read_only": 1
   },
   {
    "default": "0",
@@ -205,7 +179,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-24 00:07:12.000000",
+ "modified": "2026-12-24 00:29:46.000000",
  "modified_by": "Administrator",
  "module": "Bibleit",
  "name": "Bit Work",
