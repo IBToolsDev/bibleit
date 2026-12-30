@@ -25,7 +25,7 @@ a site manager adds the KJV and the cross-references, and everyone reads at `/re
 | `bibleit/__init__.py` | The version, and `MANUAL_URL`, the address of the manual. |
 | `bibleit/api/` | `permission.py`: who has the tile on the Apps screen. `boot.py`: what the app needs to start. `library.py`: the chapters for the app, and what the window Add Bibles calls. `member.py`: whose session this is, where the person stopped, and the hour of their reminder. `mine.py`: what changed in a person's own records. `plans.py`: the plans, and how far the person is in each. |
 | `bibleit/private.py`, `frontend/src/data/phone.ts` | The records that only their owner gets, and their copy on the phone. See [Private records](#private-records). |
-| `bibleit/setup/uninstall.py` | Removes what Frappe's uninstall leaves behind. |
+| `bibleit/setup/` | `sample_data.py` makes a family, a class and a reader who are all made up, and removes them again. `uninstall.py` removes what Frappe's uninstall leaves behind. |
 | `bibleit/tests/` | `test_files.py` checks every file of the repository, and `test_manual.py` checks `manual/`. |
 | `manual/` | The user manual, in the format that Frappe Wiki syncs from a repository. |
 | `scripts/` | Commands for developers. |
