@@ -29,6 +29,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		<ul class="text-p-lg text-ink-gray-9">
 			<li v-if="guestCount">{{ guestCount === 1 ? __("1 note or highlight") : __("{0} notes and highlights", [guestCount]) }}</li>
 			<li v-if="guestPlanCount">{{ guestPlanCount === 1 ? __("1 reading plan") : __("{0} reading plans", [guestPlanCount]) }}</li>
+			<li v-if="guestVerseCount">{{ guestVerseCount === 1 ? __("1 memory verse") : __("{0} memory verses", [guestVerseCount]) }}</li>
 		</ul>
 		<p class="mt-2 text-p-lg text-ink-gray-8">{{ isPhone ? __("Made on this phone before you signed in.") : __("Made on this device before you signed in.") }}</p>
 		<p class="mt-2 text-p-base text-ink-gray-7">{{ __("With “Not mine”, nothing is sent. It stays here for whoever uses the app without an account.") }}</p>
@@ -45,7 +46,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			{{ waiting === 1 ? __("1 change is not sent yet.") : __("{0} changes are not sent yet.", [waiting]) }}
 			{{ isPhone ? __("What you wrote stays on this phone until you sign in again.") : __("What you wrote stays on this device until you sign in again.") }}
 		</p>
-		<p v-else class="text-p-lg text-ink-gray-8">{{ isPhone ? __("Your notes and plans go from this phone and stay in your account.") : __("Your notes and plans go from this device and stay in your account.") }}</p>
+		<p v-else class="text-p-lg text-ink-gray-8">{{ isPhone ? __("Your notes, plans and memory verses go from this phone and stay in your account.") : __("Your notes, plans and memory verses go from this device and stay in your account.") }}</p>
 		<ErrorMessage class="mt-3" :message="error" />
 		<template #actions>
 			<Button size="lg" variant="solid" class="big w-full" :label="__('Sign out')" :loading="isBusy" @click="leave()" />
@@ -59,6 +60,7 @@ import { ref, watch } from "vue";
 
 import { ApiError } from "@/data/api";
 import { boot } from "@/data/boot";
+import { guestVerseCount } from "@/data/memory";
 import { addGuest, declineGuest, forgetMine, waitingCount as waiting } from "@/data/mine";
 import { guestCount } from "@/data/notes";
 import { guestPlanCount } from "@/data/plans";

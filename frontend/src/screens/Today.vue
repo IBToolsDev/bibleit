@@ -4,7 +4,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 <template>
 	<TopBar :title="__('Today')" />
 	<div class="mx-auto w-full max-w-[40rem] px-6 pb-28 pt-6 lg:pb-14 lg:pt-10">
-		<KeptHere v-if="running.length" class="mb-6" />
+		<KeptHere v-if="running.length || verses.length" class="mb-6" />
 
 		<section v-for="({ name, plan, next }, place) in cards" :key="name" class="border-b border-outline-gray-1 py-7 first-of-type:pt-0">
 			<template v-if="!plan">
@@ -25,7 +25,15 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			</template>
 		</section>
 
-		<section v-if="bible && !cards.length && passage" :aria-label="__('A short passage for today')">
+		<section v-if="dueVerses.length" class="border-b border-outline-gray-1 py-7 first-of-type:pt-0">
+			<h2 class="text-base text-ink-gray-7">{{ __("Memory verses") }}</h2>
+			<ul class="mt-1.5 text-xl-medium leading-relaxed text-ink-gray-9">
+				<li v-for="verse in dueVerses" :key="verse.key"><bdi>{{ getVerseName(verse) }}</bdi></li>
+			</ul>
+			<Button size="lg" variant="subtle" class="big mt-3 px-6" :label="__('Learn')" @click="router.push('/learn')" />
+		</section>
+
+		<section v-if="bible && !cards.length && !dueVerses.length && passage" :aria-label="__('A short passage for today')">
 			<h2 class="text-lg-medium text-ink-gray-6">{{ __("A short passage for today") }}</h2>
 			<RouterLink :to="`/${bible.name}/${passage}`" class="quote mt-1 block py-0.5 text-[2rem] leading-tight text-ink-gray-9" v-bind="language"><bdi>{{ getName(passage) }}</bdi></RouterLink>
 			<p v-if="words" class="quote mt-4 leading-[1.65] text-ink-gray-9 [font-size:var(--size)]" v-bind="language">{{ words }}</p>
@@ -34,6 +42,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 		<div class="mt-7">
 			<Row icon="lucide-list-checks" :label="__('Start a plan')" @click="openSheet('startplan')" />
+			<Row icon="lucide-brain" :label="verses.length ? __('Memory verses') : __('Learn a verse')" @click="verses.length ? router.push('/learn') : openSheet('learnverse')" />
 		</div>
 	</div>
 </template>
@@ -46,6 +55,7 @@ import { useRouter } from "vue-router";
 import { getChapter } from "@/data/bible";
 import { getOwnBible } from "@/data/boot";
 import { getKeptWords, loadChapter } from "@/data/library";
+import { dueVerses, getVerseName, verses } from "@/data/memory";
 import { choose, getPassageOfToday, getPlan, hasReadToday, isGone, loadOffered, loadPlan, offered, running, stopPlan } from "@/data/plans";
 import { type Plan, getName as getPassageName, getPassages } from "@/data/readings";
 import { __ } from "@/data/translate";
@@ -83,7 +93,7 @@ const passage = computed(() => {
 });
 const words = ref("");
 watch(
-	() => bible.value && !cards.value.length && passage.value,
+	() => bible.value && !cards.value.length && !dueVerses.value.length && passage.value,
 	async (asked) => {
 		words.value = "";
 		if (!asked) return;

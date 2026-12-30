@@ -113,7 +113,7 @@ class TestAddresses(ReadTestCase):
 		self.assertIn('<a href="/read/one/JHN.3">Open it in the ONE</a>', page)
 
 	def test_a_word_of_ours_is_no_bible_and_no_book(self):
-		for word in (word for word in OUR_WORDS if word not in ("search", "notes", "today", "plan")):
+		for word in (word for word in OUR_WORDS if word not in ("search", "notes", "today", "learn", "plan")):
 			with self.subTest(word=word):
 				self.assert_shows(f"read/{word}", "John 1", 404)
 

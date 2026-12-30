@@ -10,7 +10,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 	>
 		<span v-if="icon" :class="icon" class="size-5 shrink-0 text-ink-gray-6" aria-hidden="true" />
 		<span class="min-w-0 flex-1">
-			<span class="block break-words text-lg leading-snug" :class="danger ? 'text-ink-red-7' : 'text-ink-gray-9'"><bdi>{{ label }}</bdi></span>
+			<span class="block break-words text-lg leading-snug" :class="danger ? 'text-ink-red-7' : 'text-ink-gray-9'"><bdi>{{ label }}</bdi> <bdi v-if="aside" class="text-base text-ink-gray-6">{{ aside }}</bdi></span>
 			<span v-if="about" class="mt-0.5 block break-words text-p-base text-ink-gray-6"><bdi>{{ about }}</bdi></span>
 		</span>
 		<span v-if="value" class="max-w-[45%] text-end text-base text-ink-gray-6">{{ value }}</span>
@@ -18,5 +18,5 @@ and is licensed under MIT No Attribution (MIT-0). -->
 </template>
 
 <script setup lang="ts">
-defineProps<{ label: string; icon?: string; about?: string; value?: string; href?: string; danger?: boolean }>();
+defineProps<{ label: string; aside?: string; icon?: string; about?: string; value?: string; href?: string; danger?: boolean }>();
 </script>

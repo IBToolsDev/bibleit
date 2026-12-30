@@ -1,7 +1,7 @@
 ---
 title: Search for Words
 emoji: 🕵️
-sidebar_position: 3
+sidebar_position: 4
 ---
 You can find every verse with a word or a phrase in it.
 

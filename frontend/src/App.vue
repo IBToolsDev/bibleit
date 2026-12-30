@@ -23,6 +23,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		<NoteSheet />
 		<RelatedSheet />
 		<PlanSheets />
+		<MemorySheets />
 		<SignInSheets />
 	</FrappeUIProvider>
 </template>
@@ -35,6 +36,7 @@ import { useRoute, useRouter } from "vue-router";
 import { person } from "@/data/person";
 import { __ } from "@/data/translate";
 import Mark from "@/parts/Mark.vue";
+import MemorySheets from "@/sheets/MemorySheets.vue";
 import NoteSheet from "@/sheets/NoteSheet.vue";
 import PlanSheets from "@/sheets/PlanSheets.vue";
 import ReadSheets from "@/sheets/ReadSheets.vue";
@@ -47,7 +49,7 @@ const route = useRoute();
 const router = useRouter();
 const places = computed(() => {
 	const isNotes = route.path === "/notes";
-	const isToday = route.path === "/today" || route.path.startsWith("/plan/");
+	const isToday = ["/today", "/learn"].includes(route.path) || route.path.startsWith("/plan/");
 	return [
 		{ route: "/", label: __("Read"), icon: "lucide-book-open", isActive: !isNotes && !isToday },
 		{ route: "/today", label: __("Today"), icon: "lucide-sun", isActive: isToday },

@@ -50,6 +50,12 @@ async function readChapter(key: string): Promise<Chapter | undefined> {
 	return chapters.get(key) ?? (await read<Chapter>(key, store).catch(() => undefined));
 }
 
+/** Get the newest text of one chapter, without the rest of its book. */
+export async function keepChapter(bible: Work, chapter: string): Promise<void> {
+	const kept = await readChapter(`${bible.name}/${chapter}`);
+	if (kept?.version !== bible.version) await loadPassage(bible, chapter, 20);
+}
+
 /** The HTML of a chapter such as "JHN.3": from this phone, else from the server. Its book then comes behind it. */
 export async function loadChapter(bible: Work, chapter: string): Promise<string> {
 	const key = `${bible.name}/${chapter}`;

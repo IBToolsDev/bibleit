@@ -21,9 +21,9 @@ export const isMobile = media("(max-width: 1023.98px)");
 /** What the words call it: this phone, and on a tablet or a computer this device. */
 export const isPhone = media("(max-width: 639.98px)");
 
-export type SheetName = "" | "goto" | "text" | "credit" | "share" | "you" | "device" | "erase" | "note" | "related" | "signin" | "mine" | "signout" | "sees" | "startplan" | "makeplan" | "goon" | "shareplan" | "reminder";
+export type SheetName = "" | "goto" | "text" | "credit" | "share" | "you" | "device" | "erase" | "note" | "related" | "signin" | "mine" | "signout" | "sees" | "startplan" | "makeplan" | "goon" | "shareplan" | "reminder" | "learnverse" | "verse";
 
-/** The open sheet and what it is about. *name* is that of a note or of a plan. One is open at a time. */
+/** The open sheet and what it is about. *name* is that of a note or of a plan, or the key of a memory verse. One is open at a time. */
 export const sheet = reactive({ open: "" as SheetName, bible: null as Bible | null, passage: "", words: "", name: "" });
 
 export function openSheet(name: SheetName, about: Partial<Omit<typeof sheet, "open">> = {}): void {

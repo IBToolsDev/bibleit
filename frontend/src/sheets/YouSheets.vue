@@ -46,7 +46,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			{{ isPhone ? __("This erases the kept Bibles, the settings and your place on this phone.") : __("This erases the kept Bibles, the settings and your place on this device.") }}
 		</p>
 		<p v-if="onlyHereCount" class="mt-3 text-p-lg text-ink-red-7">
-			{{ onlyHereCount === 1 ? __("1 note or plan is only here. It is gone for good.") : __("{0} notes and plans are only here. They are gone for good.", [onlyHereCount]) }}
+			{{ onlyHereCount === 1 ? __("1 note, plan or memory verse is only here. It is gone for good.") : __("{0} notes, plans and memory verses are only here. They are gone for good.", [onlyHereCount]) }}
 		</p>
 		<p v-if="!isGuest" class="mt-3 text-p-lg text-ink-gray-8">{{ isOffline ? __("There is no signal, so your sign-in stays.") : __("It also signs you out.") }}</p>
 		<p class="mt-3 text-p-base text-ink-gray-7">{{ __("It cannot clear the history of the browser.") }}</p>
@@ -81,8 +81,8 @@ const deviceLabel = computed(() => (isPhone.value ? __("On this phone") : __("On
 
 const sees = computed(() => [
 	isGuest.value
-		? __("You are not signed in, so your notes and what you read are not sent anywhere.")
-		: __("Other people who use this site cannot see your notes or what you read. The person who manages this website sees the plans that you make, with your name, and could look in the database for the rest."),
+		? __("You are not signed in, so your notes, what you read and what you learn are not sent anywhere.")
+		: __("Other people who use this site cannot see your notes, what you read or what you learn. The person who manages this website sees the plans that you make, with your name, and could look in the database for the rest."),
 	isPhone.value
 		? __("Whoever holds this phone can open the app and read your notes. So use the lock of the phone.")
 		: __("Whoever uses this device can open the app and read your notes. Sign out on a device that others use."),

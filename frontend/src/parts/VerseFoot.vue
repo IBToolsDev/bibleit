@@ -18,7 +18,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 					<span class="flex size-9 items-center justify-center rounded-full border border-outline-gray-3" :class="`is-${value}`"><span v-if="own?.color === value" class="lucide-check size-5 text-ink-gray-9" aria-hidden="true" /></span>
 				</button>
 			</div>
-			<div class="-mx-2 flex justify-around" :class="boot.cross_references ? 'grow sm:grow-0' : ''">
+			<div class="-mx-2 flex grow justify-around sm:grow-0">
 				<button type="button" class="flex min-h-14 min-w-14 min-[360px]:min-w-16 flex-col items-center justify-center gap-1.5 rounded-5 px-2 py-1.5 text-[13px] text-ink-gray-8 hover:bg-surface-gray-2" @click="openSheet('note', { bible, passage: shown, name: own?.name ?? '' })">
 					<span class="lucide-pencil-line size-5 text-ink-gray-7" aria-hidden="true" />{{ __("Note") }}
 				</button>
@@ -28,6 +28,9 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				<button type="button" class="flex min-h-14 min-w-14 min-[360px]:min-w-16 flex-col items-center justify-center gap-1.5 rounded-5 px-2 py-1.5 text-[13px] text-ink-gray-8 hover:bg-surface-gray-2" @click="emit('share')">
 					<span class="lucide-share size-5 text-ink-gray-7" aria-hidden="true" />{{ __("Share") }}
 				</button>
+				<button type="button" class="flex min-h-14 min-w-14 min-[360px]:min-w-16 flex-col items-center justify-center gap-1.5 rounded-5 px-2 py-1.5 text-[13px] text-ink-gray-8 hover:bg-surface-gray-2" @click="router.push(getLearnRoute(learn(bible.name, shown)))">
+					<span class="lucide-brain size-5 text-ink-gray-7" aria-hidden="true" />{{ __("Learn") }}
+				</button>
 			</div>
 		</div>
 		<KeptHere v-if="marks.length" class="mt-1 border-t border-outline-gray-1 pt-1" />
@@ -36,18 +39,22 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import { useRouter } from "vue-router";
 
 import { type Bible, getChapter, getReference } from "@/data/bible";
 import { boot } from "@/data/boot";
+import { learn } from "@/data/memory";
 import { getText } from "@/data/note";
 import { findMark, marks, secondNotes, tapColor } from "@/data/notes";
 import { readPassage } from "@/data/passages";
 import Foot from "@/parts/Foot.vue";
 import KeptHere from "@/parts/KeptHere.vue";
+import { getLearnRoute } from "@/learn";
 import { colors, isPhone, openSheet, showError } from "@/ui";
 
 const props = defineProps<{ bible: Bible; passage: string }>();
 const emit = defineEmits<{ close: []; share: [] }>();
+const router = useRouter();
 const foot = ref<InstanceType<typeof Foot>>();
 defineExpose({ getBox: () => foot.value?.box });
 

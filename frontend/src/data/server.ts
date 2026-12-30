@@ -7,7 +7,7 @@ import { ApiError, getSessionUser, send } from "./api";
 import { getToken, hasSession, person } from "./person";
 import { type Answer, GUEST } from "./phone";
 
-// What the records of the person need to talk with the server: notes.ts and plans.ts.
+// What the records of the person need to talk with the server: notes.ts, plans.ts and memory.ts.
 
 /** The session of the person ended, so nothing is sent until they sign in again. */
 export const isEnded = ref(false);

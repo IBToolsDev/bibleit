@@ -3,19 +3,20 @@
 
 import { computed } from "vue";
 
+import * as memory from "./memory";
 import * as notes from "./notes";
 import * as plans from "./plans";
 
-// Everything that belongs to the person: notes, highlights and plans.
+// Everything that belongs to the person: notes and highlights, plans, and memory verses.
 
 /** Changes that wait for a signal. */
-export const waitingCount = computed(() => notes.waitingCount.value + plans.waitingPlanCount.value);
+export const waitingCount = computed(() => notes.waitingCount.value + plans.waitingPlanCount.value + memory.waitingVerseCount.value);
 /** What another person left here when they signed out. It waits until they sign in. */
-export const otherCount = computed(() => notes.otherCount.value + plans.otherPlanCount.value);
+export const otherCount = computed(() => notes.otherCount.value + plans.otherPlanCount.value + memory.otherVerseCount.value);
 /** What is on no server: what a guest has here, and what still waits. */
 export const onlyHereCount = computed(() => {
-	const guest = notes.guestCount.value + plans.guestPlanCount.value;
-	const waiting = notes.isGuest.value ? 0 : notes.marks.value.filter((mark) => mark.isWaiting).length + plans.waitingPlanCount.value;
+	const guest = notes.guestCount.value + plans.guestPlanCount.value + memory.guestVerseCount.value;
+	const waiting = notes.isGuest.value ? 0 : notes.marks.value.filter((mark) => mark.isWaiting).length + plans.waitingPlanCount.value + memory.waitingVerseCount.value;
 	return guest + waiting + otherCount.value;
 });
 
@@ -23,17 +24,20 @@ export const onlyHereCount = computed(() => {
 export async function startMine(): Promise<boolean> {
 	await notes.startNotes();
 	plans.startPlans();
-	return (await notes.hasNewGuestMarks()) || plans.hasNewGuestPlans();
+	memory.startVerses();
+	return (await notes.hasNewGuestMarks()) || plans.hasNewGuestPlans() || memory.hasNewGuestVerses();
 }
 
 /** Make what a guest has here a part of the person's account. */
 export async function addGuest(): Promise<void> {
 	plans.addGuestPlans();
+	memory.addGuestVerses();
 	await notes.addGuestMarks();
 }
 
 export async function declineGuest(): Promise<void> {
 	plans.declineGuestPlans();
+	memory.declineGuestVerses();
 	await notes.declineGuestMarks();
 }
 
@@ -41,4 +45,5 @@ export async function declineGuest(): Promise<void> {
 export async function forgetMine(): Promise<void> {
 	await notes.forgetNotes();
 	plans.forgetPlans();
+	memory.forgetVerses();
 }

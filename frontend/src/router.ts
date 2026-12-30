@@ -3,6 +3,7 @@
 
 import { createRouter, createWebHistory } from "vue-router";
 
+import Learn from "./screens/Learn.vue";
 import Notes from "./screens/Notes.vue";
 import Plan from "./screens/Plan.vue";
 import Read from "./screens/Read.vue";
@@ -23,6 +24,7 @@ const router = createRouter({
 		{ path: "/search", component: Search },
 		{ path: "/notes", component: Notes },
 		{ path: "/today", component: Today },
+		{ path: "/learn", component: Learn },
 		{ path: "/plan/:name", component: Plan, props: true },
 		{ path: "/plan", redirect: "/today" },
 		{ path: "/:address(.*)*", component: Read },

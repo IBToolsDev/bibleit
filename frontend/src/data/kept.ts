@@ -7,7 +7,7 @@ import { person } from "./person";
 import { GUEST } from "./phone";
 import { keep, readKept } from "./settings";
 
-// Small records of the person in localStorage, by user. A change is stored there before the
+// Small records of the person in localStorage, by user: plans.ts and memory.ts. A change is stored there before the
 // finger is off the button.
 
 /** What the counts and questions need to know of a record. */
