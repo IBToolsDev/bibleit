@@ -12,10 +12,11 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import nowdate, set_request
 from frappe.website.serve import get_response
 
-from bibleit.api import groups
+from bibleit.api import groups, member
 from bibleit.library import importer
 from bibleit.library.usfm import convert
 from bibleit.passages import OUR_WORDS
+from bibleit.tests.users import make_user
 
 JOHN = "\\id JHN\n\\h John\n\\toc3 Jhn\n" + "".join(
 	f"\\c {chapter}\n\\p\n" + "".join(f"\\v {verse} Word {chapter}:{verse}\n" for verse in range(1, 21))
@@ -141,6 +142,37 @@ class TestSeveralBibles(ReadTestCase):
 		frappe.db.set_single_value("Bit Settings", "starting_bible", "two")
 		self.assert_shows("read", "1 John 1")
 		self.assert_shows("read/1JN.1", "1 John 1")
+
+	def test_the_bible_that_a_person_chose_opens(self):
+		frappe.db.set_single_value("Bit Settings", {"starting_bible": "one", "list_in_search_engines": 1})
+		noindex = '<meta name="robots" content="noindex">'
+		with self.set_user("Administrator"):
+			ruth = make_user("bit-website-user@example.com", "Ruth")
+
+		with self.set_user(ruth):
+			self.assert_shows("read", "John 1")
+			member.save_bible("two")
+			self.assert_shows("read", "1 John 1")
+			self.assert_shows("read/1JN.1", "1 John 1")
+			self.assert_shows("read/one/JHN.2", "John 2")
+			# What search engines may list does not change with the person who looks.
+			self.assertIn(noindex, self.get("read/two/1JN.1").get_data(as_text=True))
+			self.assertNotIn(noindex, self.get("read/one/JHN.2").get_data(as_text=True))
+		self.assert_shows("read", "John 1")
+
+		with self.set_user(ruth):
+			frappe.db.set_value("Bit Work", "two", "version", 0)
+			self.assert_shows("read", "John 1")
+
+	def test_a_person_whose_bible_has_left_the_site_chooses_again(self):
+		with self.set_user("Administrator"):
+			add_bible("three", JOHN)
+			ruth = make_user("bit-website-user@example.com", "Ruth")
+		with self.set_user(ruth):
+			member.save_bible("three")
+			self.assert_shows("read", "John 1")
+			frappe.delete_doc("Bit Work", "three", ignore_permissions=True)
+			self.assert_shows("read", "Which Bible do you read?")
 
 
 class TestChapter(ReadTestCase):

@@ -3,9 +3,9 @@
 
 """The page /read and every address under it, for anyone and with no JavaScript.
 
-/read/kjv/JHN.10.11-18 is a passage in one Bible, /read/JHN.10 is one in the Bible for new readers, /read/kjv lists
-the books, /read/plan/john-21 lists the readings of a plan, /read/join/<key> invites into a group, and /read alone
-begins with John 1.
+/read/kjv/JHN.10.11-18 is a passage in one Bible, /read/JHN.10 is one in the person's own Bible, /read/kjv lists the
+books, /read/plan/john-21 lists the readings of a plan, /read/join/<key> invites into a group, and /read alone begins
+with John 1. The own Bible is the one that a signed-in person chose, else the one for new readers.
 
 The build of the app (frontend/) writes read.html. Its page includes templates/read/head.html and body.html, so the
 words are there before the app is. /read?shell is the same page without words: the phone keeps it, and the app draws
@@ -58,10 +58,12 @@ def get_page(path: str) -> dict:
 			"can_add": frappe.has_permission("Bit Work", "create"),
 		}
 
-	starting_bible = frappe.db.get_single_value("Bit Settings", "starting_bible")
-	own = bibles.get(starting_bible) or next(iter(bibles.values()))
-	if not path and own["name"] != starting_bible and len(bibles) > 1:
+	chosen = bibles.get(frappe.defaults.get_user_default("bit_bible"))
+	for_new_readers = bibles.get(frappe.db.get_single_value("Bit Settings", "starting_bible"))
+	if not (path or chosen or for_new_readers) and len(bibles) > 1:
 		return get_question(bibles.values())
+	of_guests = for_new_readers or next(iter(bibles.values()))
+	own = chosen or of_guests
 
 	first, _slash, rest = path.partition("/")
 	if first == "plan":
@@ -77,7 +79,8 @@ def get_page(path: str) -> dict:
 	else:
 		page = get_start_page(own)
 
-	if page["view"] == "chapter" and page["bible"] == own and not page.get("message"):
+	# A search engine comes as a guest.
+	if page["view"] == "chapter" and page["bible"] == of_guests and not page.get("message"):
 		page["is_listed"] = frappe.db.get_single_value("Bit Settings", "list_in_search_engines")
 	return page
 

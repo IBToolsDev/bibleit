@@ -133,26 +133,45 @@ class TestPlace(ReadTestCase):
 		super().setUp()
 		with self.set_user("Administrator"):
 			add_bible("one", JOHN)
+			add_bible("two", JOHN)
 			self.people = [make_user(f"bit-{name}@example.com", name.title()) for name in ("ruth", "daniel")]
 
 	def test_a_person_finds_their_place_on_another_device(self):
 		ruth, daniel = self.people
 		with self.set_user(ruth):
-			self.assertIsNone(member.get_place())
+			self.assertEqual(member.get_place(), {"bible": None})
 			member.save_place("one", "JHN.1.4")
 			time = member.save_place("one", "JHN.2.5")
-			self.assertEqual(member.get_place(), {"work": "one", "passage": "JHN.2.5", "time": time})
+			place = {"work": "one", "passage": "JHN.2.5", "time": time}
+			self.assertEqual(member.get_place(), {**place, "bible": None})
+
+			member.save_bible("two")
+			self.assertEqual(member.get_place(), {**place, "bible": "two"})
 		with self.set_user(daniel):
-			self.assertIsNone(member.get_place())
+			self.assertEqual(member.get_place(), {"bible": None})
+			member.save_bible("one")
+			self.assertEqual(member.get_place(), {"bible": "one"})
+
+	def test_a_bible_that_has_left_the_site_is_not_the_own_one(self):
+		with self.set_user(self.people[0]):
+			member.save_bible("two")
+			frappe.db.set_value("Bit Work", "two", "version", 0)
+			self.assertEqual(member.get_place(), {"bible": None})
 
 	def test_only_a_verse_of_a_bible_of_the_site(self):
+		with self.set_user("Administrator"):
+			add_bible("lists", JOHN)
+			frappe.db.set_value("Bit Work", "lists", "kind", "Cross-references")
 		with self.set_user(self.people[0]):
-			for work, passage in (("two", "JHN.1.4"), ("one", "JHN.1"), ("one", "<script>")):
+			for work, passage in (("three", "JHN.1.4"), ("one", "JHN.1"), ("one", "<script>")):
 				with self.subTest(passage), self.assertRaises(frappe.ValidationError):
 					member.save_place(work, passage)
+			for work in ("three", "lists", "", "%"):
+				with self.subTest(work), self.assertRaises(frappe.ValidationError):
+					member.save_bible(work)
 
 	def test_a_guest_keeps_it_on_the_phone(self):
-		for method in (member.save_place, member.get_place):
+		for method in (member.save_place, member.save_bible, member.get_place):
 			with self.set_user("Guest"), self.assertRaises(frappe.PermissionError):
 				frappe.is_whitelisted(method)
 

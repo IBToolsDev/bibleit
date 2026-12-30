@@ -14,7 +14,7 @@ from frappe.utils import now
 
 from bibleit.api.boot import get_languages
 from bibleit.jobs.reminders import can_send_email, get_reminder_day
-from bibleit.library import can_read
+from bibleit.library import can_read, get_bibles
 from bibleit.passages import read_passage
 
 
@@ -54,10 +54,21 @@ def save_place(work: str, passage: str) -> str:
 	return time
 
 
+@frappe.whitelist(methods=["POST"])
+def save_bible(work: str) -> None:
+	"""Keep the Bible that the person chose, for their other devices and for the page without JavaScript."""
+	if work not in [bible["name"] for bible in get_bibles(frappe.session.user)]:
+		frappe.throw(_("This Bible is not on this site."))
+	frappe.defaults.set_user_default("bit_bible", work)
+
+
 @frappe.whitelist(methods=["GET"])
-def get_place() -> dict | None:
-	"""Where the person stopped last, on any device."""
-	return json.loads(frappe.defaults.get_user_default("bit_place") or "null")
+def get_place() -> dict[str, str | None]:
+	"""Where the person stopped last, on any device, and as `bible` the Bible that they chose. An older app that is
+	still open knows only the place, and takes an answer without a time as no place."""
+	place = json.loads(frappe.defaults.get_user_default("bit_place") or "{}")
+	bible = frappe.defaults.get_user_default("bit_bible")
+	return {**place, "bible": bible if bible and can_read(bible, frappe.session.user) else None}
 
 
 @frappe.whitelist(methods=["POST"])
