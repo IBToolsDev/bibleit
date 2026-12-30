@@ -32,8 +32,8 @@ type Loaded = [string, Chapter][];
 /** The chapters of this visit. They also serve a browser that refuses its storage. */
 const chapters = new Map<string, Chapter>();
 
-/** The books that came in this visit and that the browser has not taken yet, by code, book and version. */
-const waiting = new Map<string, Loaded>();
+/** The books that are on their way, or that came and the browser has not taken yet, by code, book and version. */
+const waiting = new Map<string, Promise<Loaded>>();
 
 type Books = Record<string, number>;
 const books = reactive<Books>({});
@@ -136,8 +136,12 @@ export async function loadBook(bible: Work, book: string): Promise<void> {
 	if (hasBook(bible, book)) return;
 	const key = `${bible.name}/${book}`;
 	const place = `${key}/${bible.version}`;
-	const loaded = waiting.get(place) ?? (await loadPassage(bible, book, 120));
-	waiting.set(place, loaded);
+	const coming = waiting.get(place) ?? loadPassage(bible, book, 120);
+	waiting.set(place, coming);
+	const loaded = await coming.catch((error) => {
+		if (waiting.get(place) === coming) waiting.delete(place);
+		throw error;
+	});
 	await setMany(loaded, store);
 	const [[, { version }]] = loaded;
 	// Another window can add a book at the same time.
