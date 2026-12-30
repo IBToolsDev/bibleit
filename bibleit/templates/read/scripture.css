@@ -8,9 +8,9 @@
 }
 .scripture { font: var(--size, 1.25rem)/1.68 var(--scripture); overflow-wrap: break-word; }
 .scripture p { margin: 0 0 .85em; }
-.scripture [class^="q"] { margin-bottom: 0; padding-inline-start: 1.6em; text-indent: -1.6em; }
-.scripture .q2, .scripture .q3 { padding-inline-start: 2.6em; text-indent: -1.2em; }
-.scripture [class^="q"] + :not([class^="q"]) { margin-top: .85em; }
+.scripture p[class^="q"], .scripture p[class^="li"] { margin-bottom: 0; padding-inline-start: 1.6em; text-indent: -1.6em; }
+.scripture p.q2, .scripture p.q3, .scripture p.li2 { padding-inline-start: 2.6em; text-indent: -1.2em; }
+.scripture p[class^="q"] + :not([class^="q"]), .scripture p[class^="li"] + :not([class^="li"]) { margin-top: .85em; }
 .scripture h2, .scripture h3, .scripture h4 { margin: 1.5em 0 .5em; font: 600 .86em/1.35 system-ui, sans-serif; }
 .scripture h5 { margin: 0 0 .9em; font: italic 400 .88em/1.5 var(--scripture); color: var(--quiet); }
 .scripture .i, .scripture i { font-style: italic; }
