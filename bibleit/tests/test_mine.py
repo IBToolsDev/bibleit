@@ -46,11 +46,16 @@ class TestMarks(PrivacyTestCase):
 			{"passage": "John 3:16"},
 			{"bible": "KJV!"},
 			{"color": "Purple"},
+			{"color": "Yellow Purple"},
 			{"note": "x" * (LONGEST_NOTE + 1)},
 		):
 			with self.subTest(str(fault)[:40]), self.assertRaises(frappe.ValidationError):
 				insert_mark(**fault)
 		insert_mark(note="x" * LONGEST_NOTE)
+
+	def test_a_mark_has_one_color_or_more(self):
+		for color in ("", "Yellow", "Yellow Blue", "Yellow Green Blue Pink"):
+			self.assertEqual(insert_mark(color=color).reload().color, color)
 
 	def test_a_second_try_with_the_same_name_makes_no_second_note(self):
 		name = str(uuid.uuid4())

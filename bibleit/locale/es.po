@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bibleit VERSION\n"
 "Report-Msgid-Bugs-To: church@meichthys.com\n"
-"POT-Creation-Date: 2026-12-30 03:45-0656\n"
-"PO-Revision-Date: 2026-12-30 03:13-1256\n"
+"POT-Creation-Date: 2026-12-30 11:19-0656\n"
+"PO-Revision-Date: 2026-12-30 03:13-1304\n"
 "Last-Translator: church@meichthys.com\n"
 "Language: es\n"
 "Language-Team: church@meichthys.com\n"
@@ -120,6 +120,10 @@ msgstr "Un grupo puede tener hasta {0} lecturas."
 msgid "A group needs a leader."
 msgstr "Un grupo necesita un líder."
 
+#: bibleit/bibleit/doctype/bit_mark/bit_mark.py:35
+msgid "A highlight is yellow, green, blue or pink."
+msgstr "Un resaltado es amarillo, verde, azul o rosa."
+
 #. Description of a DocType
 #: bibleit/bibleit/doctype/bit_mark/bit_mark.json:6
 msgid "A highlight, a note, or both, on verses of one chapter. Only its writer gets it."
@@ -165,11 +169,11 @@ msgstr "Un grupo nuevo necesita un UUID como nombre."
 msgid "A new plan needs a UUID as its name."
 msgstr "Un plan nuevo necesita un UUID como nombre."
 
-#: bibleit/bibleit/doctype/bit_mark/bit_mark.py:32
+#: bibleit/bibleit/doctype/bit_mark/bit_mark.py:33
 msgid "A note needs the code of its Bible, such as kjv."
 msgstr "Una nota necesita el código de su Biblia, como kjv."
 
-#: bibleit/bibleit/doctype/bit_mark/bit_mark.py:29
+#: bibleit/bibleit/doctype/bit_mark/bit_mark.py:30
 msgid "A note needs verses of one chapter, such as JHN.3.16-18."
 msgstr "Una nota necesita versículos de un solo capítulo, como JHN.3.16-18."
 
@@ -250,7 +254,7 @@ msgid "Administrator"
 msgstr "Administrador"
 
 #. Name of a role
-#: bibleit/bibleit/doctype/bit_mark/bit_mark.json:74
+#: bibleit/bibleit/doctype/bit_mark/bit_mark.json:73
 #: bibleit/bibleit/doctype/bit_memory_verse/bit_memory_verse.json:72
 #: bibleit/bibleit/doctype/bit_plan_progress/bit_plan_progress.json:56
 msgid "All"
@@ -349,7 +353,7 @@ msgid "Bit Group Verse"
 msgstr "Versículo del grupo"
 
 #. Name of a DocType
-#: bibleit/bibleit/doctype/bit_mark/bit_mark.json:61
+#: bibleit/bibleit/doctype/bit_mark/bit_mark.json:60
 msgid "Bit Mark"
 msgstr "Nota"
 
@@ -383,8 +387,7 @@ msgstr "Configuración"
 msgid "Bit Work"
 msgstr "Biblia"
 
-#. Option for the 'Color' (Select) field in DocType 'Bit Mark'
-#: bibleit/bibleit/doctype/bit_mark/bit_mark.json:35 frontend/src/ui.ts:92
+#: frontend/src/ui.ts:92
 msgid "Blue"
 msgstr "Azul"
 
@@ -450,7 +453,7 @@ msgstr "Cerrar"
 msgid "Close the invitation"
 msgstr "Cerrar la invitación"
 
-#. Label of the color (Select) field in DocType 'Bit Mark'
+#. Label of the color (Data) field in DocType 'Bit Mark'
 #: bibleit/bibleit/doctype/bit_mark/bit_mark.json:33
 msgid "Color"
 msgstr "Color"
@@ -567,7 +570,7 @@ msgid "Each week"
 msgstr "Cada semana"
 
 #. Label of the earlier (Small Text) field in DocType 'Bit Mark'
-#: bibleit/bibleit/doctype/bit_mark/bit_mark.json:52
+#: bibleit/bibleit/doctype/bit_mark/bit_mark.json:51
 msgid "Earlier Versions"
 msgstr "Versiones anteriores"
 
@@ -649,11 +652,11 @@ msgstr "De memoria"
 msgid "From the beginning"
 msgstr "Empezar de nuevo"
 
-#: frontend/src/parts/VerseFoot.vue:11 frontend/src/screens/Notes.vue:38
+#: frontend/src/parts/VerseFoot.vue:11 frontend/src/screens/Notes.vue:40
 msgid "From this device"
 msgstr "De este dispositivo"
 
-#: frontend/src/parts/VerseFoot.vue:11 frontend/src/screens/Notes.vue:38
+#: frontend/src/parts/VerseFoot.vue:11 frontend/src/screens/Notes.vue:40
 msgid "From this phone"
 msgstr "De este teléfono"
 
@@ -702,8 +705,7 @@ msgstr "Sube cada vez que se carga el texto. 0: nadie lo puede leer todavía."
 msgid "Goes up with each change of the title, the readings or the verses, so that no leader writes over another."
 msgstr "Sube con cada cambio del título, de las lecturas o de los versículos, para que ningún líder borre los cambios de otro."
 
-#. Option for the 'Color' (Select) field in DocType 'Bit Mark'
-#: bibleit/bibleit/doctype/bit_mark/bit_mark.json:35 frontend/src/ui.ts:91
+#: frontend/src/ui.ts:91
 msgid "Green"
 msgstr "Verde"
 
@@ -1008,7 +1010,7 @@ msgstr "Versículo para memorizar: {0}"
 msgid "Memory verses"
 msgstr "Versículos para memorizar"
 
-#: frontend/src/parts/AddVerse.vue:19 frontend/src/screens/Notes.vue:44
+#: frontend/src/parts/AddVerse.vue:19 frontend/src/screens/Notes.vue:46
 #: frontend/src/screens/Plan.vue:41 frontend/src/screens/Search.vue:54
 #: frontend/src/sheets/GroupListSheets.vue:37
 #: frontend/src/sheets/RelatedSheet.vue:21
@@ -1065,7 +1067,7 @@ msgstr "¿No tienes cuenta? Pídele una a {0} o a la persona que administra este
 msgid "No longer a leader"
 msgstr "Quitar como líder"
 
-#: frontend/src/screens/Notes.vue:43
+#: frontend/src/screens/Notes.vue:45
 msgid "No note is like this"
 msgstr "No hay ninguna nota así"
 
@@ -1127,7 +1129,7 @@ msgstr "Nadie más encuentra este plan. Quien ya lo empezó puede seguir."
 msgid "Not mine"
 msgstr "No es mío"
 
-#: frontend/src/screens/Notes.vue:39
+#: frontend/src/screens/Notes.vue:41
 msgid "Not saved on the server"
 msgstr "No se guardó en el servidor"
 
@@ -1149,7 +1151,7 @@ msgid "Not yet"
 msgstr "Todavía no"
 
 #. Label of the note (Long Text) field in DocType 'Bit Mark'
-#: bibleit/bibleit/doctype/bit_mark/bit_mark.json:40
+#: bibleit/bibleit/doctype/bit_mark/bit_mark.json:39
 #: frontend/src/parts/NoteEditor.vue:7 frontend/src/parts/VerseFoot.vue:23
 msgid "Note"
 msgstr "Nota"
@@ -1159,7 +1161,7 @@ msgid "Note deleted"
 msgstr "Nota eliminada"
 
 #: frontend/src/App.vue:62 frontend/src/screens/Notes.vue:5
-#: frontend/src/screens/Notes.vue:134 frontend/src/screens/Notes.vue:142
+#: frontend/src/screens/Notes.vue:139 frontend/src/screens/Notes.vue:147
 msgid "Notes"
 msgstr "Notas"
 
@@ -1351,8 +1353,7 @@ msgstr "Personas que leen juntas y memorizan versículos. Solo lo reciben las pe
 msgid "People's Accounts"
 msgstr "Cuentas de las personas"
 
-#. Option for the 'Color' (Select) field in DocType 'Bit Mark'
-#: bibleit/bibleit/doctype/bit_mark/bit_mark.json:35 frontend/src/ui.ts:93
+#: frontend/src/ui.ts:93
 msgid "Pink"
 msgstr "Rosa"
 
@@ -1513,7 +1514,7 @@ msgstr "Romanos a Filemón"
 msgid "Save"
 msgstr "Guardar"
 
-#: frontend/src/screens/Notes.vue:45
+#: frontend/src/screens/Notes.vue:47
 msgid "Save all as a text file"
 msgstr "Guardar todo como archivo de texto"
 
@@ -1660,7 +1661,7 @@ msgstr "Algo salió mal al cargar el texto. El Registro de Errores dice qué fue
 
 #: frontend/src/group.ts:99 frontend/src/screens/Search.vue:139
 #: frontend/src/sheets/PlanSheets.vue:214
-#: frontend/src/sheets/SignInSheets.vue:88 frontend/src/ui.ts:132
+#: frontend/src/sheets/SignInSheets.vue:88 frontend/src/ui.ts:138
 msgid "Something went wrong. Please try again."
 msgstr "Algo salió mal. Por favor, inténtalo de nuevo."
 
@@ -1752,7 +1753,7 @@ msgstr "Quitarlo de esta página"
 #. Label of the removed (Check) field in DocType 'Bit Mark'
 #. Label of the removed (Check) field in DocType 'Bit Memory Verse'
 #. Label of the removed (Check) field in DocType 'Bit Plan Progress'
-#: bibleit/bibleit/doctype/bit_mark/bit_mark.json:46
+#: bibleit/bibleit/doctype/bit_mark/bit_mark.json:45
 #: bibleit/bibleit/doctype/bit_memory_verse/bit_memory_verse.json:53
 #: bibleit/bibleit/doctype/bit_plan_progress/bit_plan_progress.json:36
 msgid "Taken Away"
@@ -2069,11 +2070,11 @@ msgstr "Este enlace es para la {0}, que no está en este sitio."
 #: frontend/src/group.ts:102 frontend/src/screens/Learn.vue:16
 #: frontend/src/sheets/NoteSheet.vue:59 frontend/src/sheets/PlanSheets.vue:214
 #: frontend/src/sheets/RelatedSheet.vue:9
-#: frontend/src/sheets/SignInSheets.vue:89 frontend/src/ui.ts:132
+#: frontend/src/sheets/SignInSheets.vue:89 frontend/src/ui.ts:138
 msgid "This needs a signal."
 msgstr "Para esto hace falta señal."
 
-#: bibleit/bibleit/doctype/bit_mark/bit_mark.py:34
+#: bibleit/bibleit/doctype/bit_mark/bit_mark.py:37
 msgid "This note is too long. Please make two notes of it."
 msgstr "Esta nota es demasiado larga. Divídela en dos notas, por favor."
 
@@ -2327,8 +2328,7 @@ msgstr "Palabras de Jesús en rojo"
 msgid "Write the readings yourself"
 msgstr "Escribir tus propias lecturas"
 
-#. Option for the 'Color' (Select) field in DocType 'Bit Mark'
-#: bibleit/bibleit/doctype/bit_mark/bit_mark.json:35 frontend/src/ui.ts:90
+#: frontend/src/ui.ts:90
 msgid "Yellow"
 msgstr "Amarillo"
 

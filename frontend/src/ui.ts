@@ -93,6 +93,12 @@ export const colors = computed(() => [
 	{ value: "Pink", label: __("Pink") },
 ]);
 
+/** Several colors on one verse: a stripe of each along every line. */
+export function getStripes(colors: string[]): string {
+	const stripes = colors.map((color, place) => `var(--${color.toLowerCase()}) ${(place * 100) / colors.length}% ${((place + 1) * 100) / colors.length}%`);
+	return `linear-gradient(${stripes.join(", ")})`;
+}
+
 /** The keys of an iPhone lie over the page and do not make it smaller, so a sheet with a box makes room for them. */
 const view = window.visualViewport;
 const onKeys = () => document.documentElement.style.setProperty("--keys", `${Math.max(0, Math.round(window.innerHeight - view!.height - view!.offsetTop))}px`);

@@ -29,7 +29,9 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				<li v-for="mark in found.slice(0, limit)" :key="mark.name">
 					<RouterLink :to="`/${mark.bible}/${mark.passage}`" class="-mx-3 block rounded-5 px-3 py-4 hover:bg-surface-gray-2">
 						<span class="flex items-center gap-2 text-lg-semibold text-ink-gray-9">
-							<span v-if="mark.color" class="size-3.5 shrink-0 rounded-full border border-outline-gray-3" :class="`is-${mark.color}`" role="img" :aria-label="colors.find((one) => one.value === mark.color)?.label" />
+							<span v-if="mark.color" class="flex shrink-0 gap-1">
+								<span v-for="{ value, label } in getColors(mark)" :key="value" class="size-3.5 rounded-full border border-outline-gray-3" :class="`is-${value}`" role="img" :aria-label="label" />
+							</span>
 							<bdi class="min-w-0 flex-1">{{ getTitle(mark) }}</bdi>
 							<time class="shrink-0 text-base text-ink-gray-6" :datetime="mark.changed">{{ writeDay(mark.changed) }}</time>
 						</span>
@@ -64,6 +66,7 @@ import { onBeforeRouteLeave } from "vue-router";
 
 import { type Bible, getReference } from "@/data/bible";
 import { boot } from "@/data/boot";
+import { hasColor } from "@/data/colors";
 import { getKeptWords } from "@/data/library";
 import { getText } from "@/data/note";
 import { isGuest, marks, secondNotes } from "@/data/notes";
@@ -84,6 +87,8 @@ function getTitle(mark: Mark): string {
 	return bible?.books.some((book) => book.code === passage.book) ? getReference(bible, passage) : mark.passage;
 }
 
+const getColors = (mark: Mark) => colors.value.filter(({ value }) => hasColor(mark, value));
+
 const ORDER = [...BOOKS, ...EXTRA_BOOKS];
 const getPlace = ({ passage }: Mark) => {
 	const { book, chapter, verse } = readPassage(passage)!;
@@ -95,7 +100,7 @@ const texts = computed(() => new Map(marks.value.map((mark) => [mark.name, getTe
 const folded = computed(() => new Map(marks.value.map((mark) => [mark.name, fold(`${getTitle(mark)} ${texts.value.get(mark.name)}`)])));
 const found = computed(() => {
 	const wanted = fold(question.value);
-	const list = marks.value.filter((mark) => (!color.value || mark.color === color.value) && (!wanted || folded.value.get(mark.name)!.includes(wanted)));
+	const list = marks.value.filter((mark) => (!color.value || hasColor(mark, color.value)) && (!wanted || folded.value.get(mark.name)!.includes(wanted)));
 	return isInOrder.value ? list.sort((a, b) => getPlace(a) - getPlace(b)) : list;
 });
 watch([question, color, isInOrder], () => (limit.value = PAGE));
@@ -125,7 +130,7 @@ async function saveAll(): Promise<void> {
 	try {
 		const parts = await Promise.all(
 			marks.value.map(async (mark) => {
-				const label = colors.value.find((one) => one.value === mark.color)?.label;
+				const label = getColors(mark).map((one) => one.label).join(", ");
 				return [`${getTitle(mark)}, ${getBible(mark)?.title ?? mark.bible}`, label, await getWords(mark), texts.value.get(mark.name)].filter(Boolean).join("\n");
 			}),
 		);

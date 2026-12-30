@@ -71,6 +71,10 @@ body {
 :is(.is-Yellow, .is-Green, .is-Blue, .is-Pink) .number {
 	color: inherit;
 }
+/* A verse on its own line is one box, so its stripes begin again on each line of the text. */
+.scripture.lines [data-v] {
+	background-size: 100% 1lh;
+}
 /* A small dot beside the number of a verse with a note. */
 .has-note .number::after {
 	content: "";

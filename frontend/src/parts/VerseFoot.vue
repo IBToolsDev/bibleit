@@ -14,8 +14,8 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		</ul>
 		<div class="flex flex-wrap items-center justify-between gap-x-1 py-1">
 			<div class="-ms-1.5 flex flex-wrap min-[360px]:gap-1" role="group" :aria-label="__('Highlight')">
-				<button v-for="{ value, label } in colors" :key="value" type="button" class="flex size-12 items-center max-[359px]:w-11 justify-center rounded-full" :aria-label="label" :aria-pressed="own?.color === value" @click="tapColor({ passage: shown, bible: bible.name }, value).catch(showError)">
-					<span class="flex size-9 items-center justify-center rounded-full border border-outline-gray-3" :class="`is-${value}`"><span v-if="own?.color === value" class="lucide-check size-5 text-ink-gray-9" aria-hidden="true" /></span>
+				<button v-for="{ value, label } in colors" :key="value" type="button" class="flex size-12 items-center max-[359px]:w-11 justify-center rounded-full" :aria-label="label" :aria-pressed="isOn(value)" @click="tapColor({ passage: shown, bible: bible.name }, value).catch(showError)">
+					<span class="flex size-9 items-center justify-center rounded-full border border-outline-gray-3" :class="`is-${value}`"><span v-if="isOn(value)" class="lucide-check size-5 text-ink-gray-9" aria-hidden="true" /></span>
 				</button>
 			</div>
 			<div class="-mx-2 flex grow flex-wrap justify-around sm:grow-0">
@@ -43,6 +43,7 @@ import { useRouter } from "vue-router";
 
 import { type Bible, getChapter, getReference } from "@/data/bible";
 import { boot } from "@/data/boot";
+import { isColored } from "@/data/colors";
 import { learn } from "@/data/memory";
 import { getText } from "@/data/note";
 import { findMark, marks, secondNotes, tapColor } from "@/data/notes";
@@ -67,6 +68,8 @@ watch(
 );
 const reference = computed(() => (shown.value ? getReference(props.bible, readPassage(shown.value)!) : ""));
 const own = computed(() => findMark({ passage: shown.value, bible: props.bible.name }));
+/** As the page shows it: the color can come from a highlight on more verses, or on fewer. */
+const isOn = (color: string) => Boolean(shown.value) && isColored(marks.value, shown.value, color);
 
 /** The notes on any of these verses. */
 const notes = computed(() => {

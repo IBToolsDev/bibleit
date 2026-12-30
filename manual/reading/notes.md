@@ -10,7 +10,7 @@ Tap a verse, and the colors and the button **Note** show at the foot of the page
   <img src="../../bibleit/public/manual/reading/notes-light.webp" alt="Psalm 23 with two highlights. Verse 1 is tapped, and its note, the colors and the buttons show at the foot of the page" width="320">
 </picture>
 
-- **Highlight:** tap a color. Tap it again to take it away, or tap another one to change it.
+- **Highlight:** tap a color. A verse can have several. Tap a color again to take it away from the verses that you tapped.
 - **Write a note:** tap **Note**, write, and tap **Done**. Your words are kept while you type, so nothing is lost when the phone rings or its battery dies.
 
 ## Make your note easy to read

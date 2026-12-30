@@ -86,9 +86,10 @@ import { type Address, readAddress } from "@/data/address";
 import { ApiError } from "@/data/api";
 import { getChapter, getChapterTitle, getNeighbor, getReference } from "@/data/bible";
 import { boot, getOwnBible } from "@/data/boot";
+import { COLORS, hasColor } from "@/data/colors";
 import { dress, getSpan } from "@/data/dress";
 import { hasBook, keepRelated, loadChapter } from "@/data/library";
-import { COLORS, marks } from "@/data/notes";
+import { marks } from "@/data/notes";
 import { readPassage, writePassage } from "@/data/passages";
 import { choose, findReading, finished, open } from "@/data/plans";
 import { findChapter, getName } from "@/data/readings";
@@ -102,7 +103,7 @@ import ReadingEnd from "@/parts/ReadingEnd.vue";
 import Row from "@/parts/Row.vue";
 import VerseFoot from "@/parts/VerseFoot.vue";
 import YouButton from "@/parts/YouButton.vue";
-import { isBarHidden, isMobile, isPhone, moveTo, openSheet } from "@/ui";
+import { getStripes, isBarHidden, isMobile, isPhone, moveTo, openSheet } from "@/ui";
 
 const route = useRoute();
 const router = useRouter();
@@ -281,7 +282,6 @@ function onTap(event: MouseEvent): void {
 function paint(): void {
 	const asked = readPassage(address.value?.passage);
 	const chosen = readPassage(picked.value);
-	// Marks come newest first, so the newer color shows where two lie on one verse.
 	const own = marks.value.flatMap((mark) => (getChapter(mark.passage) === chapter.value ? [{ ...mark, at: readPassage(mark.passage) }] : []));
 	for (const node of getVerseNodes()) {
 		const [first, last] = getSpan(node.dataset.v!);
@@ -291,10 +291,11 @@ function paint(): void {
 			return last >= passage.verse && first <= end;
 		};
 		const here = own.filter((mark) => isIn(mark.at));
-		const color = here.find((mark) => mark.color)?.color;
-		for (const one of COLORS) node.classList.toggle(`is-${one}`, one === color);
+		const found = COLORS.filter((color) => here.some((mark) => hasColor(mark, color)));
+		for (const color of COLORS) node.classList.toggle(`is-${color}`, found.includes(color));
+		node.style.backgroundImage = found.length > 1 ? getStripes(found) : "";
 		node.classList.toggle("has-note", here.some((mark) => mark.note));
-		node.classList.toggle("is-passage", !color && Boolean(address.value?.isAsked) && isIn(asked));
+		node.classList.toggle("is-passage", !found.length && Boolean(address.value?.isAsked) && isIn(asked));
 		node.classList.toggle("is-picked", isIn(chosen));
 	}
 }

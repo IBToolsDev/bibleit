@@ -6,10 +6,13 @@
 // phone.test.ts plays thousands of stories, and shows for each rule here what is lost without it. So this file knows no
 // Vue, no IndexedDB and no network: notes.ts gives it all of them.
 
+import { addColor, dropColor, findColored, getRest, isColored } from "./colors.ts";
+
 export interface Fields {
 	passage: string;
 	/** The code of the Bible in which the person wrote it. */
 	bible: string;
+	/** One color or more, see colors.ts. */
 	color: string;
 	note: string;
 	removed: number;
@@ -168,19 +171,35 @@ export class Phone {
 
 	/* What the person does */
 
-	/** Give the verses this color, or take it away with a second tap. The answer is the name of the note, if any is left. */
+	/**
+	 * Give the verses this color, or take it away when all of them have it. The verses can lie in marks of other
+	 * verses too. The answer is the name of the mark, if it is left.
+	 */
 	tapColor(name: string | null, verses: Verses, color: string): Promise<string | null> {
 		return this.options.lock(async () => {
-			const mark = await this.getFields(name);
-			if (!name || !mark || mark.removed) return this.startMark(verses, { color });
-			if (mark.color !== color) {
-				await this.change(name, { color });
-				return name;
+			const marks = await this.getMarks();
+			// The person can tap twice before the screen knows the first mark.
+			const mark = marks.find((one) => (name ? one.name === name : one.passage === verses.passage && one.bible === verses.bible));
+			if (!isColored(marks, verses.passage, color)) {
+				if (!mark) return this.startMark(verses, { color });
+				await this.change(mark.name, { color: addColor(mark, color) });
+				return mark.name;
 			}
-			const isEmpty = !this.getNoteUnderColor(mark);
-			await this.change(name, isEmpty ? { color: "", removed: 1 } : { color: "" });
-			return isEmpty ? null : name;
+
+			const gone = new Set<string>();
+			for (const one of findColored(marks, verses.passage, color)) if (await this.takeColor(one, verses, color)) gone.add(one.name);
+			return mark && !gone.has(mark.name) ? mark.name : null;
 		});
+	}
+
+	/** Take a color from these verses of a mark. Its other verses keep it. The answer says whether the mark is gone. */
+	protected async takeColor(mark: Mark, verses: Verses, color: string): Promise<boolean> {
+		// First what stays, because the phone can stop here.
+		for (const passage of getRest(mark.passage, verses.passage)) await this.startMark({ passage, bible: mark.bible }, { color });
+		const left = dropColor(mark, color);
+		const isEmpty = !left && !this.getNoteUnderColor(mark);
+		await this.change(mark.name, isEmpty ? { color: "", removed: 1 } : { color: left });
+		return isEmpty;
 	}
 
 	/** The note of the phone's mark, and not of the box: the note of another device can have come in. */

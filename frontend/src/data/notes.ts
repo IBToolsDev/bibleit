@@ -12,7 +12,6 @@ import { keep, readKept } from "./settings";
 
 // The notes and highlights of the person: phone.ts with the stores of the browser, the server and Vue.
 
-export const COLORS = ["Yellow", "Green", "Blue", "Pink"];
 const PATH = "resource/Bit Mark";
 /** Words are sent when nothing was typed for this time. They are stored on the phone much sooner. */
 const QUIET = 10_000;

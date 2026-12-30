@@ -121,6 +121,8 @@ Notes and highlights (Bit Mark), how far a person is in a plan (Bit Plan Progres
   that editor, which takes only what it knows, or as plain words with `getText` of `data/note.ts`. Never use `v-html`.
   On the server, `sanitize_html(note, always_sanitize=True)` comes before anything else.
 - **A tool of the editor needs a button of 44px and must work with no signal.** So a note has no pictures and no files.
+- **`data/colors.ts` alone knows which colors lie on a verse.** A mark can have several, and marks can overlap, so the
+  page and the foot both ask it. A color goes only from the verses that were tapped, and the rest of the mark keeps it.
 - **A record is never deleted by the app.** `removed` marks it, so that the other devices learn of it, and empties the
   words of a note.
 - `data/phone.ts` knows no browser and no Vue. `phone.test.ts` plays random stories of lost answers, two windows and

@@ -13,6 +13,7 @@ from bibleit.private import PrivateDocument
 
 LONGEST_NOTE = 100_000
 MOST_VERSIONS = 20
+COLORS = {"Yellow", "Green", "Blue", "Pink"}
 CODE_OF_BIBLE = re.compile(r"[a-z0-9_-]{1,40}")
 
 
@@ -30,6 +31,8 @@ class BitMark(PrivateDocument):
 		# The Bible itself can be gone from the site. The note stays.
 		if not CODE_OF_BIBLE.fullmatch(cstr(self.bible)):
 			frappe.throw(_("A note needs the code of its Bible, such as kjv."))
+		if not set(cstr(self.color).split()) <= COLORS:
+			frappe.throw(_("A highlight is yellow, green, blue or pink."))
 		if len(cstr(self.note)) > LONGEST_NOTE:
 			frappe.throw(_("This note is too long. Please make two notes of it."))
 
