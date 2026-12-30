@@ -70,6 +70,8 @@ export const dueVerses = computed(() => verses.value.filter((verse) => verse.com
 export const getVerse = (key: string): Verse | undefined => verses.value.find((verse) => verse.key === key);
 /** The Bible of a verse, unless it is gone from the site. */
 export const getBible = (verse: Verse): Bible | undefined => findBible(verse.bible);
+/** Such as "KJV", also when it is gone. */
+export const getBibleName = (verse: Verse): string => getBible(verse)?.short_title ?? verse.bible.toUpperCase();
 /** Its name, from another Bible when its own is gone. */
 export const getVerseName = (verse: Verse): string => getName((getBible(verse) ?? getOwnBible())!, verse.passage);
 export const guestVerseCount = computed(() => Object.values(all.value[GUEST] ?? {}).filter(isLearned).length);

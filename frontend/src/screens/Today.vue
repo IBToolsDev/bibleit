@@ -30,7 +30,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		<section v-if="dueVerses.length" class="border-b border-outline-gray-1 py-7 first-of-type:pt-0">
 			<h2 class="text-base text-ink-gray-7">{{ __("Memory verses") }}</h2>
 			<ul class="mt-1.5 text-xl-medium leading-relaxed text-ink-gray-9">
-				<li v-for="verse in dueVerses" :key="verse.key"><bdi>{{ getVerseName(verse) }}</bdi></li>
+				<li v-for="verse in dueVerses" :key="verse.key"><bdi>{{ getVerseName(verse) }}</bdi> <bdi class="text-base text-ink-gray-6">{{ getBibleName(verse) }}</bdi></li>
 			</ul>
 			<Button size="lg" variant="subtle" class="big mt-3 px-6" :label="__('Learn')" @click="router.push('/learn')" />
 		</section>
@@ -58,7 +58,7 @@ import { useRouter } from "vue-router";
 import { getChapter } from "@/data/bible";
 import { getOwnBible } from "@/data/boot";
 import { getKeptWords, loadChapter } from "@/data/library";
-import { dueVerses, getVerseName, verses } from "@/data/memory";
+import { dueVerses, getBibleName, getVerseName, verses } from "@/data/memory";
 import { isGuest } from "@/data/notes";
 import { choose, getGroupNext, getPassageOfToday, getPlan, groups, hasReadToday, isGone, loadOffered, loadPlan, offered, running, stopPlan } from "@/data/plans";
 import { type Plan, getName as getPassageName, getPassages } from "@/data/readings";

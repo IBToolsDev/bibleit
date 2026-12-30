@@ -41,7 +41,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				<Button size="lg" variant="subtle" class="big mt-3 px-5" icon-left="lucide-plus" :label="__('Learn a verse')" @click="openSheet('learnverse')" />
 				<ul class="mt-3">
 					<li v-for="one in verses" :key="one.key">
-						<Row :label="getVerseName(one)" :aside="getBible(one)?.short_title ?? one.bible.toUpperCase()" :value="one.comes === today ? __('Today') : __('Comes {0}', [getDayText(one.comes)])" @click="openSheet('verse', { name: one.key })" />
+						<Row :label="getVerseName(one)" :aside="getBibleName(one)" :value="one.comes === today ? __('Today') : __('Comes {0}', [getDayText(one.comes)])" @click="openSheet('verse', { name: one.key })" />
 					</li>
 				</ul>
 			</template>
@@ -59,7 +59,7 @@ import { getChapter, hasPassage } from "@/data/bible";
 import { boot, getOwnBible } from "@/data/boot";
 import { getFirstLetters } from "@/data/letters";
 import { getKeptWords, loadChapter } from "@/data/library";
-import { dueVerses, getBible, getVerse, getVerseName, learn, moveVerse, sayVerse, today, verses } from "@/data/memory";
+import { dueVerses, getBible, getBibleName, getVerse, getVerseName, learn, moveVerse, sayVerse, today, verses } from "@/data/memory";
 import { readPassage } from "@/data/passages";
 import { __ } from "@/data/translate";
 import { getDayText, getLearnRoute, openings } from "@/learn";
