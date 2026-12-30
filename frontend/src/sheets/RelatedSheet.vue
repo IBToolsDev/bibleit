@@ -11,7 +11,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 					<Button size="lg" class="big mt-3" :label="__('Try again')" @click="again()" />
 				</div>
 				<p v-else-if="passages && !passages.length" class="py-4 text-p-lg text-ink-gray-8" role="status">{{ __("No related passages for this verse") }}</p>
-				<ul v-else class="mt-1 divide-y divide-outline-gray-1" :lang="sheet.bible.language" :dir="sheet.bible.direction">
+				<ul v-else class="mt-1 divide-y divide-outline-gray-1" :lang="sheet.bible.language" :dir="sheet.bible.direction" @keydown.enter="$event.repeat && $event.preventDefault()">
 					<li v-for="passage in passages?.slice(0, limit)" :key="passage">
 						<button type="button" class="-mx-2 block min-h-14 w-[calc(100%+1rem)] rounded-5 px-2 py-3.5 text-start hover:bg-surface-gray-2" @click="go(passage)">
 							<bdi class="text-lg-semibold text-ink-gray-9">{{ getReference(sheet.bible, readPassage(passage)!) }}</bdi>
@@ -75,7 +75,8 @@ async function load(): Promise<void> {
 	}
 }
 
-/* The button that was tapped goes, so the words or the first new row get the focus. */
+/* The button that was tapped goes, so the words or the first new row get the focus. An Enter that is still held down from
+ * "More" does not open that row. */
 function again(): void {
 	load();
 	box.value?.focus({ preventScroll: true });
