@@ -9,7 +9,10 @@ from frappe.rate_limiter import rate_limit
 
 from bibleit.library import can_read, catalog
 from bibleit.library.search import search_bible
-from bibleit.passages import BOOKS, EXTRA_BOOKS
+from bibleit.library.words import get_words
+from bibleit.passages import BOOKS, EXTRA_BOOKS, read_passage
+
+MOST_PASSAGES = 20
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
@@ -35,6 +38,30 @@ def get_chapters(work: str, passage: str) -> dict:
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
+@rate_limit(limit=600, seconds=60)
+def get_passages(work: str, passages: str) -> dict[str, str]:
+	"""The words of up to 20 passages of verses, with a space between two of them. One that the Bible does not have
+	is left out."""
+	check_can_read(work)
+
+	asked = {text: read_passage(text) for text in passages.split()[:MOST_PASSAGES]}
+	asked = {text: passage for text, passage in asked.items() if passage and passage.verse}
+	names = {
+		f"{work}/{passage.book}.{chapter}"
+		for passage in asked.values()
+		for chapter in range(passage.chapter, passage.last_chapter + 1)
+	}
+	parts = frappe.get_all("Bit Part", {"work": work, "name": ["in", list(names)]}, ["name", "content"])
+
+	chapters = {}
+	for part in parts:
+		book, _dot, number = part.name.partition("/")[2].partition(".")
+		chapters.setdefault(book, {})[int(number)] = part.content
+	words = {text: get_words(chapters.get(passage.book, {}), passage) for text, passage in asked.items()}
+	return {text: found for text, found in words.items() if found}
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=120, seconds=60)
 def search(
 	work: str, question: str, together: bool | None = None, book: str | None = None, offset: int = 0
@@ -51,7 +78,7 @@ def check_can_read(work: str) -> None:
 
 @frappe.whitelist(methods=["GET"])
 def get_catalog() -> list[dict]:
-	"""Every Bible that the site can get, with `is_here` on those that it has."""
+	"""Everything that the site can get, with `is_here` on those that it has."""
 	frappe.has_permission("Bit Work", "create", throw=True)
 
 	here = set(frappe.get_all("Bit Work", pluck="name"))
@@ -60,7 +87,7 @@ def get_catalog() -> list[dict]:
 
 @frappe.whitelist(methods=["POST"])
 def add_works(codes: str | list[str]) -> None:
-	"""Add Bibles of the catalog. One that is here already stays as it is, so a second tap does nothing."""
+	"""Add Bibles or the cross-references, from the catalog. One that is here already stays as it is, so a second tap does nothing."""
 	frappe.has_permission("Bit Work", "create", throw=True)
 
 	bibles = {bible.pop("code"): bible for bible in catalog.get_catalog()}

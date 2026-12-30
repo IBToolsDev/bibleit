@@ -3,6 +3,8 @@
 
 // The twin of `bibleit/library/words.py`: reads the words of each verse from the HTML of a chapter, only from our own.
 
+import type { Passage } from "./passages.ts";
+
 const TAG = /(<[^>]*>)/;
 const VERSE = /data-v="([^"]+)"/;
 const ESCAPED: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#x27;": "'" };
@@ -31,6 +33,18 @@ export function getVerses(chapterHtml: string): Map<string, string> {
 
 	for (const [number, words] of verses) verses.set(number, words.replace(/\s+/g, " ").trim());
 	return verses;
+}
+
+/** The words of a passage of verses, from the HTML of its chapters. A joined verse counts for each of its numbers. */
+export function getWords(chapters: Map<number, string>, { chapter, verse, lastChapter, lastVerse }: Passage): string {
+	const words: string[] = [];
+	for (let number = chapter; number <= lastChapter; number++) {
+		for (const [label, text] of getVerses(chapters.get(number) ?? "")) {
+			const [first, last = first] = label.split("-").map(Number);
+			if ((number > chapter || last >= verse!) && (number < lastChapter || first <= lastVerse!)) words.push(text);
+		}
+	}
+	return words.join(" ");
 }
 
 /** Words to show or share outside their chapter. The sign of a new paragraph belongs to the printed page. */

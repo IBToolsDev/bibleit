@@ -7,7 +7,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { dress, getSpan, undress } from "./dress.ts";
-import { getVerses } from "./words.ts";
+import { readPassage } from "./passages.ts";
+import { getVerses, getWords } from "./words.ts";
+import cases from "../../../bibleit/tests/cases/words.json" with { type: "json" };
 
 const CHAPTER =
 	'<h3 class="s1">A title</h3><p class="p"><span data-v="1"><sup>1</sup>In the <i>LORD\u2019s</i> &lt;day&gt;<a class="n" href="#n1"><sup>a</sup></a></span></p>' +
@@ -37,4 +39,9 @@ test("the page of the server without its marks is the stored chapter", () => {
 
 test("a joined verse", () => {
 	assert.deepEqual([getSpan("3"), getSpan("29-30")], [[3, 3], [29, 30]]);
+});
+
+test("the words of a passage", () => {
+	const chapters = new Map(Object.entries(cases.chapters).map(([number, html]) => [Number(number), html]));
+	for (const [passage, words] of Object.entries(cases.words)) assert.equal(getWords(chapters, readPassage(passage)!), words, passage);
 });

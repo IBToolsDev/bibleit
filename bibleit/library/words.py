@@ -10,6 +10,8 @@ reads only our own HTML, so it is no reader for HTML from elsewhere.
 import html
 import re
 
+from bibleit.passages import Passage
+
 TAG = re.compile(r"(<[^>]*>)")
 VERSE = re.compile(r'data-v="([^"]+)"')
 
@@ -33,3 +35,15 @@ def get_verses(chapter_html: str) -> dict[str, str]:
 			verses[verse].append(html.unescape(piece))
 
 	return {verse: " ".join("".join(words).split()) for verse, words in verses.items()}
+
+
+def get_words(chapters: dict[int, str], passage: Passage) -> str:
+	"""The words of a passage of verses, from the HTML of its chapters. A joined verse counts for each of its numbers."""
+	start, end = (passage.chapter, passage.verse), (passage.last_chapter, passage.last_verse)
+	words = []
+	for chapter in range(passage.chapter, passage.last_chapter + 1):
+		for verse, text in get_verses(chapters.get(chapter, "")).items():
+			first, _dash, last = verse.partition("-")
+			if (chapter, int(last or first)) >= start and (chapter, int(first)) <= end:
+				words.append(text)
+	return " ".join(words)

@@ -14,10 +14,16 @@ export interface Book {
 	last_verses: Record<string, number>;
 }
 
-/** A Bible of the site, as `library.get_bibles` gives it. */
-export interface Bible {
+/** A Bible or the cross-references: what the phone keeps chapter by chapter. */
+export interface Work {
 	/** Its code, which is a part of every address. */
 	name: string;
+	/** Grows with each load of the text. */
+	version: number;
+}
+
+/** A Bible of the site, as `library.get_bibles` gives it. */
+export interface Bible extends Work {
 	title: string;
 	short_title: string;
 	language: string;
@@ -25,8 +31,6 @@ export interface Bible {
 	license: string;
 	credit: string;
 	source: string;
-	/** Grows with each load of the text. */
-	version: number;
 	books: Book[];
 }
 

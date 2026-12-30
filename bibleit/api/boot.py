@@ -12,7 +12,7 @@ from frappe.utils.jinja_globals import is_rtl
 from frappe.website.utils import is_signup_disabled
 
 from bibleit import MANUAL_URL
-from bibleit.library import get_bibles
+from bibleit.library import get_bibles, get_cross_references
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
@@ -21,6 +21,7 @@ def get_boot() -> dict:
 	lang = frappe.local.lang or "en"
 	return {
 		"bibles": get_bibles(frappe.session.user),
+		"cross_references": get_cross_references(frappe.session.user),
 		"starting_bible": frappe.db.get_single_value("Bit Settings", "starting_bible"),
 		"can_add_bibles": frappe.has_permission("Bit Work", "create"),
 		"can_sign_up": not is_signup_disabled() and bool(EmailAccount.find_default_outgoing()),

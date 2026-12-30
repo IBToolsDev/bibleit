@@ -6,16 +6,16 @@ you add a doctype, a field, a hook, an endpoint or a page.
 
 Bibleit is a [Frappe](https://frappe.io/framework) app for reading, studying and learning the Bible. The
 Python package is `bibleit`, and the name of every doctype starts with "Bit ". Work on it has just started:
-a site manager adds the KJV, and everyone reads it at `/read`.
+a site manager adds the KJV and the cross-references, and everyone reads at `/read`.
 
 ## Where things are
 
 | Path | What it holds |
 | --- | --- |
-| `bibleit/bibleit/doctype/` | The doctypes. Bit Work is a Bible, Bit Part one chapter of it, and Bit Settings has the choices for the whole site. |
+| `bibleit/bibleit/doctype/` | The doctypes. Bit Work is a Bible or the cross-references, Bit Part one chapter of it, and Bit Settings has the choices for the whole site. |
 | `bibleit/passages.py`, `frontend/src/data/passages.ts` | Read and write a passage. See [Passages](#passages). |
-| `bibleit/library/` | The Bibles: `can_read` says who may read one. `usfm.py` makes the HTML of each chapter from a Bible file, `words.py` reads the words of a verse out of it, and `search.py` finds them. `importer.py` loads a Bible in a background job, and `names.py` finds the passage that a person types. |
-| `bibleit/library/catalog.json`, `bibleit/library/texts/` | The Bibles that a site can add, and their files, unchanged and with a notice. So far the KJV. |
+| `bibleit/library/` | The Bibles: `can_read` says who may read one. `usfm.py` makes the HTML of each chapter from a Bible file, `words.py` reads the words of a verse out of it, and `search.py` finds them. `cross_references.py` reads the lists of related passages. `importer.py` loads a Bible or these lists in a background job, and `names.py` finds the passage that a person types. |
+| `bibleit/library/catalog.json`, `bibleit/library/texts/` | What a site can add, and the files, unchanged and with a notice. So far the KJV and the cross-references of openbible.info. |
 | `bibleit/www/read.py`, `bibleit/templates/read/` | The page `/read` and every address under it, with the words in it, also for whoever has no JavaScript. |
 | `frontend/` | The app that takes over that page: Vue and Frappe UI. See [The app](#the-app). |
 | `bibleit/translations/en.csv` | The plain name of each doctype, because nobody knows what a Bit Work is. |

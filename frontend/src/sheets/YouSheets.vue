@@ -100,7 +100,7 @@ async function erase(): Promise<void> {
 
 function getState(bible: Bible): string {
 	const count = bible.books.filter((book) => hasBook(bible, book.code)).length;
-	if (!wanted.has(bible.name)) return __("About 2 MB");
+	if (!wanted.has(bible.name)) return boot.cross_references ? __("About 3 MB, with the related passages") : __("About 2 MB");
 	if (count === bible.books.length) return __("The whole Bible is here");
 	const progress = __("{0} of {1} books", [count, bible.books.length]);
 	return isLoading.value ? progress : __("{0}. It goes on when there is a signal.", [progress]);

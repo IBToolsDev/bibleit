@@ -3,14 +3,14 @@ title: Add a Bible
 emoji: 📚
 sidebar_position: 2
 ---
-A new website has no Bible yet. The King James Version, in the text of 1769, comes with Bibleit, so you can add it without the internet. More Bibles will follow.
+A new website has no Bible yet. The King James Version, in the text of 1769, comes with Bibleit, so you can add it without the internet. The same is true of the cross-references, the lists of related passages for each verse. More Bibles will follow.
 
 1. Sign in with the account that manages the website, and open **Bibles** on the left.
-2. Tap **Add Bible** at the top right. The window **Add Bibles** opens, and the King James Version has a tick.
-3. Tap **Get 1 Bible**.
+2. Tap **Add Bible** at the top right. The window **Add Bibles** opens, and the King James Version and the cross-references have a tick.
+3. Tap **Get**.
 4. Wait until the list says **Ready**. That takes less than a minute. When nothing changes, load the page again.
 
-Now everyone can read it at `/read`. See [Open a Passage](../reading/passages.md).
+Now everyone can read it at `/read`, and find [related passages](../reading/related.md). See [Open a Passage](../reading/passages.md).
 
 ## What the list says
 

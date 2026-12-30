@@ -24,7 +24,7 @@ async function add_bibles(listview) {
 				fieldtype: "HTML",
 				fieldname: "bibles",
 				options: `<p class="text-muted small">${__(
-					"The King James Version comes with Bibleit. More Bibles will follow."
+					"The King James Version comes with Bibleit, and so do the lists of related passages for each verse. More Bibles will follow."
 				)}</p>${bibles.map(get_bible_row).join("")}`,
 			},
 		],
@@ -47,15 +47,11 @@ async function add_bibles(listview) {
 			.get()
 			.map((box) => box.dataset.code);
 
-	function show_count() {
-		const count = get_ticked().length;
-		const label = count === 1 ? __("Get 1 Bible") : __("Get {0} Bibles", [count]);
-		dialog.get_primary_btn().prop("disabled", !count).text(count ? label : __("Get"));
-	}
+	const update_button = () => dialog.get_primary_btn().prop("disabled", !get_ticked().length);
 
-	$bibles.on("change", "input", show_count);
+	$bibles.on("change", "input", update_button);
 	dialog.show();
-	show_count();
+	update_button();
 }
 
 frappe.listview_settings["Bit Work"] = {

@@ -1,7 +1,7 @@
 ---
 title: Sign In
 emoji: 🔑
-sidebar_position: 7
+sidebar_position: 8
 ---
 You need no account to read, search or share. With one, your notes and highlights are safe and come to each device where you sign in.
 

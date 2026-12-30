@@ -1,7 +1,7 @@
 ---
 title: Read with No Signal
 emoji: 📶
-sidebar_position: 6
+sidebar_position: 7
 ---
 After your first visit, the page also opens with no signal, and so does every book that you have opened. To have the whole Bible with you, keep it on your phone.
 
@@ -9,7 +9,7 @@ After your first visit, the page also opens with no signal, and so does every bo
 
 1. Tap the round button at the top right. On a wide screen, tap **You** at the bottom left.
 2. Tap **On this phone**. On a computer or tablet it is called **On this device**.
-3. Turn on the Bible. It needs about 2 MB.
+3. Turn on the Bible. It needs about 3 MB with the related passages.
 4. Wait until **The whole Bible is here** stands under its name.
 
 When the signal goes away before that, the rest comes the next time that you open the page with a signal.

@@ -67,16 +67,14 @@ import { Button, TextInput } from "frappe-ui";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { onBeforeRouteLeave } from "vue-router";
 
-import { type Bible, getChapter, getReference } from "@/data/bible";
+import { type Bible, getReference } from "@/data/bible";
 import { boot } from "@/data/boot";
-import { getSpan } from "@/data/dress";
-import { getKeptChapter } from "@/data/library";
+import { getKeptWords } from "@/data/library";
 import { isGuest, marks, secondNotes } from "@/data/notes";
 import { BOOKS, EXTRA_BOOKS, readPassage } from "@/data/passages";
 import type { Mark } from "@/data/phone";
 import { fold } from "@/data/search";
 import { __ } from "@/data/translate";
-import { getQuote, getVerses } from "@/data/words";
 import Drawing from "@/parts/Drawing.vue";
 import KeptHere from "@/parts/KeptHere.vue";
 import YouButton from "@/parts/YouButton.vue";
@@ -109,11 +107,7 @@ watch([question, color, isInOrder], () => (limit.value = PAGE));
 const words = ref<Record<string, string>>({});
 async function getWords(mark: Mark): Promise<string> {
 	const bible = getBible(mark);
-	const html = bible && (await getKeptChapter(bible, getChapter(mark.passage)));
-	if (!html) return "";
-	const { verse, lastVerse } = readPassage(mark.passage)!;
-	const chosen = Array.from(getVerses(html)).filter(([label]) => getSpan(label)[1] >= verse! && getSpan(label)[0] <= lastVerse!);
-	return getQuote(chosen.map(([, text]) => text).join(" "));
+	return (bible && (await getKeptWords(bible, mark.passage))) ?? "";
 }
 watch(
 	() => found.value.slice(0, limit.value).filter((mark) => !(mark.name in words.value)),

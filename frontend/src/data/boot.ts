@@ -4,13 +4,15 @@
 import { reactive } from "vue";
 
 import { get } from "./api";
-import type { Bible } from "./bible";
+import type { Bible, Work } from "./bible";
 import { keep, readKept } from "./settings";
 import { setTranslations } from "./translate";
 
 /** What `bibleit.api.boot.get_boot` answers. Nothing private is in it, so the phone keeps a copy. */
 export interface Boot {
 	bibles: Bible[];
+	/** The lists of related passages, when the site has them. A kept copy from before them has no such field. */
+	cross_references?: (Work & { credit: string }) | null;
 	/** The code of the Bible for new readers, when the site has chosen one. */
 	starting_bible: string | null;
 	can_add_bibles: boolean;

@@ -1,20 +1,31 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Load the text of a Bible into the database, in one step or not at all."""
+"""Load a Bible or the cross-references into the database, in one step or not at all."""
 
 import zipfile
+from collections.abc import Iterable
 from pathlib import Path
+from typing import NamedTuple
 
 import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import now
 
+from bibleit.library import cross_references
 from bibleit.library.catalog import get_file
 from bibleit.library.search import get_search_text
 from bibleit.library.usfm import Book, convert
 from bibleit.library.words import get_verses
+
+
+class Text(NamedTuple):
+	"""What a file holds: a row of passage, content and words for the search for each chapter."""
+
+	parts: Iterable[tuple[str, str, str]]
+	books: list[dict]
+	report: str
 
 
 def load_work(work: str) -> None:
@@ -22,17 +33,30 @@ def load_work(work: str) -> None:
 	if not frappe.db.exists("Bit Work", work):
 		return
 
-	bible = frappe.get_doc("Bit Work", work)
-	bible.db_set({"status": "Getting", "reason": None}, notify=True, commit=True)
+	doc = frappe.get_doc("Bit Work", work)
+	doc.db_set({"status": "Getting", "reason": None}, notify=True, commit=True)
+	read = read_cross_references if doc.kind == "Cross-references" else read_bible
 	try:
-		store(bible, read_books(get_file(bible.source_id)))
+		store(doc, read(get_file(doc.source_id)))
 	except Exception:
 		frappe.db.rollback()
 		frappe.log_error(
 			"The text of a Bible could not be loaded", reference_doctype="Bit Work", reference_name=work
 		)
 		reason = _("Something went wrong while the text was loaded. The Error Log says what it was.")
-		bible.db_set({"status": "Failed", "reason": reason}, notify=True, commit=True)
+		doc.db_set({"status": "Failed", "reason": reason}, notify=True, commit=True)
+
+
+def read_cross_references(path: Path) -> Text:
+	chapters, counts = cross_references.convert(path)
+	report = _("Related passages: {0}, left out: {1}").format(
+		f"{counts['kept']:,}", f"{counts['left out']:,}"
+	)
+	return Text([(passage, content, "") for passage, content in chapters.items()], [], report)
+
+
+def read_bible(path: Path) -> Text:
+	return get_text(read_books(path))
 
 
 def read_books(path: Path) -> list[Book]:
@@ -47,31 +71,37 @@ def read_books(path: Path) -> list[Book]:
 	return books
 
 
-def store(bible: Document, books: list[Book]) -> None:
+def get_text(books: list[Book]) -> Text:
+	table = [describe_book(book) for book in books]
+	chapters = [(f"{book.code}.{number}", html) for book in books for number, html in book.chapters.items()]
+	verses = sum(sum(book["last_verses"].values()) for book in table)
+	report = _("Books: {0}, chapters: {1}, verses: {2}").format(
+		len(books), f"{len(chapters):,}", f"{verses:,}"
+	)
+	return Text(((passage, html, get_search_text(html)) for passage, html in chapters), table, report)
+
+
+def store(work: Document, text: Text) -> None:
 	"""One transaction: until its end everyone reads the old text."""
-	# The lock lets a second load of the same Bible wait, and finds out whether somebody has deleted it.
-	version = frappe.db.get_value("Bit Work", bible.name, "version", for_update=True)
+	# The lock lets a second load of the same work wait, and finds out whether somebody has deleted it.
+	version = frappe.db.get_value("Bit Work", work.name, "version", for_update=True)
 	if version is None:
 		return
 
-	parts = [(f"{book.code}.{number}", html) for book in books for number, html in book.chapters.items()]
-	table = [describe_book(book) for book in books]
 	fields = ["name", "work", "position", "content", "search_text"]
 	fields += ["owner", "modified_by", "creation", "modified"]
 	stamp = (frappe.session.user, frappe.session.user, now(), now())
 
-	frappe.db.delete("Bit Part", {"work": bible.name})
+	frappe.db.delete("Bit Part", {"work": work.name})
 	rows = (
-		(f"{bible.name}/{passage}", bible.name, position, html, get_search_text(html), *stamp)
-		for position, (passage, html) in enumerate(parts, start=1)
+		(f"{work.name}/{passage}", work.name, position, content, words, *stamp)
+		for position, (passage, content, words) in enumerate(text.parts, start=1)
 	)
 	# 1,000 rows at once, Frappe's default, can be more than MariaDB takes in one packet.
 	frappe.db.bulk_insert("Bit Part", fields, rows, chunk_size=200)
 
-	verses = sum(sum(book["last_verses"].values()) for book in table)
-	report = _("Books: {0}, chapters: {1}, verses: {2}").format(len(books), f"{len(parts):,}", f"{verses:,}")
-	values = {"status": "Ready", "version": version + 1, "books": frappe.as_json(table, indent=None)}
-	bible.db_set({**values, "report": report}, notify=True, commit=True)
+	values = {"status": "Ready", "version": version + 1, "books": frappe.as_json(text.books, indent=None)}
+	work.db_set({**values, "report": text.report}, notify=True, commit=True)
 
 
 def describe_book(book: Book) -> dict:

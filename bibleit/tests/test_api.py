@@ -33,6 +33,7 @@ class TestBoot(ReadTestCase):
 					set(boot),
 					{
 						"bibles",
+						"cross_references",
 						"starting_bible",
 						"can_add_bibles",
 						"can_sign_up",

@@ -18,9 +18,12 @@ and is licensed under MIT No Attribution (MIT-0). -->
 					<span class="flex size-9 items-center justify-center rounded-full border border-outline-gray-3" :class="`is-${value}`"><span v-if="own?.color === value" class="lucide-check size-5 text-ink-gray-9" aria-hidden="true" /></span>
 				</button>
 			</div>
-			<div class="-me-2 flex">
+			<div class="-mx-2 flex justify-around" :class="boot.cross_references ? 'grow sm:grow-0' : ''">
 				<button type="button" class="flex min-h-14 min-w-14 min-[360px]:min-w-16 flex-col items-center justify-center gap-1.5 rounded-5 px-2 py-1.5 text-[13px] text-ink-gray-8 hover:bg-surface-gray-2" @click="openSheet('note', { bible, passage: shown, name: own?.name ?? '' })">
 					<span class="lucide-pencil-line size-5 text-ink-gray-7" aria-hidden="true" />{{ __("Note") }}
+				</button>
+				<button v-if="boot.cross_references" type="button" class="flex min-h-14 min-w-14 min-[360px]:min-w-16 flex-col items-center justify-center gap-1.5 rounded-5 px-2 py-1.5 text-[13px] text-ink-gray-8 hover:bg-surface-gray-2" @click="openSheet('related', { bible, passage: shown })">
+					<span class="lucide-link-2 size-5 text-ink-gray-7" aria-hidden="true" />{{ __("Related") }}
 				</button>
 				<button type="button" class="flex min-h-14 min-w-14 min-[360px]:min-w-16 flex-col items-center justify-center gap-1.5 rounded-5 px-2 py-1.5 text-[13px] text-ink-gray-8 hover:bg-surface-gray-2" @click="emit('share')">
 					<span class="lucide-share size-5 text-ink-gray-7" aria-hidden="true" />{{ __("Share") }}
@@ -35,6 +38,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 import { computed, ref, watch } from "vue";
 
 import { type Bible, getChapter, getReference } from "@/data/bible";
+import { boot } from "@/data/boot";
 import { findMark, marks, secondNotes, tapColor } from "@/data/notes";
 import { readPassage } from "@/data/passages";
 import Foot from "@/parts/Foot.vue";

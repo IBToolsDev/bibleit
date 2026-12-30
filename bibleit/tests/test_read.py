@@ -28,7 +28,7 @@ def add_bible(code: str, *books: str):
 	bible.insert(set_name=code)
 	# Without its commit, so that the test can roll back.
 	with patch.object(frappe.db, "commit"):
-		importer.store(bible, [convert(book) for book in books])
+		importer.store(bible, importer.get_text([convert(book) for book in books]))
 
 
 class ReadTestCase(IntegrationTestCase):

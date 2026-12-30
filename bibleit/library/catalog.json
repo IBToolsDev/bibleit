@@ -1,6 +1,7 @@
 [
 	{
 		"code": "kjv",
+		"kind": "Bible",
 		"title": "King James Version, 1769 text",
 		"short_title": "KJV",
 		"language": "en",
@@ -9,5 +10,17 @@
 		"source_id": "eng-kjv2006",
 		"license": "Public Domain",
 		"credit": "Public domain. In the United Kingdom the Crown holds the right to print it."
+	},
+	{
+		"code": "openbible-references",
+		"kind": "Cross-references",
+		"title": "Cross-references",
+		"short_title": "Related passages",
+		"language": "en",
+		"direction": "ltr",
+		"source": "openbible.info",
+		"source_id": "cross-references",
+		"license": "CC BY",
+		"credit": "Cross-references: openbible.info, CC BY 4.0, shortened."
 	}
 ]

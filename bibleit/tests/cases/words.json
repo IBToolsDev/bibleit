@@ -1,0 +1,18 @@
+{
+	"about": "The words of passages. bibleit/tests/test_words.py and frontend/src/data/words.test.ts read this file.",
+	"chapters": {
+		"1": "<p class=\"p\"><span data-v=\"1\"><sup>1</sup>one</span></p><p class=\"q1\"><span data-v=\"1\">goes on</span> <span data-v=\"2\"><sup>2</sup>two<a class=\"n\" href=\"#n1\"><sup>a</sup></a></span></p>",
+		"2": "<p class=\"p\"><span data-v=\"18\"><sup>18</sup>eighteen</span> <span data-v=\"19-20\"><sup>19-20</sup>nineteen</span></p>",
+		"3": "<p class=\"p\"><span data-v=\"1\"><sup>1</sup>first &amp; new</span> <span data-v=\"2\"><sup>2</sup>second</span></p><aside><p id=\"n1\">Or, <i>time</i></p></aside>"
+	},
+	"words": {
+		"JHN.1.1": "one goes on",
+		"JHN.1.1-2": "one goes on two",
+		"JHN.1.3": "",
+		"JHN.2.20": "nineteen",
+		"JHN.2.18-19": "eighteen nineteen",
+		"JHN.2.19-3.1": "nineteen first & new",
+		"JHN.1.2-3.1": "two eighteen nineteen first & new",
+		"JHN.3.2-9": "second"
+	}
+}

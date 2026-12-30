@@ -21,6 +21,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		<ReadSheets />
 		<YouSheets />
 		<NoteSheet />
+		<RelatedSheet />
 		<SignInSheets />
 	</FrappeUIProvider>
 </template>
@@ -35,6 +36,7 @@ import { __ } from "@/data/translate";
 import Mark from "@/parts/Mark.vue";
 import NoteSheet from "@/sheets/NoteSheet.vue";
 import ReadSheets from "@/sheets/ReadSheets.vue";
+import RelatedSheet from "@/sheets/RelatedSheet.vue";
 import SignInSheets from "@/sheets/SignInSheets.vue";
 import YouSheets from "@/sheets/YouSheets.vue";
 import { isBarHidden, isMobile, openSheet } from "@/ui";

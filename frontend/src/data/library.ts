@@ -5,11 +5,13 @@ import { type UseStore, clear, createStore, delMany, get as read, getMany, keys,
 import { reactive, ref, watch } from "vue";
 
 import { get, isOffline } from "./api";
-import type { Bible } from "./bible";
+import { type Bible, type Work, getChapter } from "./bible";
 import { boot } from "./boot";
 import { undress } from "./dress";
+import { BOOKS, readPassage } from "./passages";
 import { type Found, getSearchText, searchBible } from "./search";
 import { keep, readKept } from "./settings";
+import { getQuote, getWords } from "./words";
 
 /**
  * The words of the Bibles on this phone, in IndexedDB. A key such as "kjv/JHN.3" holds a chapter with the version of
@@ -35,7 +37,7 @@ export const wanted = reactive(new Set<string>(readKept<string[]>("bibleit-wante
 watch(wanted, () => keep("bibleit-wanted", [...wanted]));
 
 /** Whether the whole book is on this phone, with the newest text. */
-export function hasBook(bible: Bible, book: string): boolean {
+export function hasBook(bible: Work, book: string): boolean {
 	return books[`${bible.name}/${book}`] === bible.version;
 }
 
@@ -44,7 +46,7 @@ export function hasWholeBible(bible: Bible): boolean {
 }
 
 /** The HTML of a chapter such as "JHN.3": from this phone, else from the server. Its book then comes behind it. */
-export async function loadChapter(bible: Bible, chapter: string): Promise<string> {
+export async function loadChapter(bible: Work, chapter: string): Promise<string> {
 	const key = `${bible.name}/${chapter}`;
 	const kept = chapters.get(key) ?? (await read<Chapter>(key, store).catch(() => undefined));
 	const book = chapter.split(".")[0];
@@ -64,13 +66,45 @@ export async function loadChapter(bible: Bible, chapter: string): Promise<string
 	return chapters.get(key)!.html;
 }
 
-/** The HTML of a chapter that is on this phone, without a request. */
-export async function getKeptChapter(bible: Bible, chapter: string): Promise<string | undefined> {
-	const key = `${bible.name}/${chapter}`;
-	return (chapters.get(key) ?? (await read<Chapter>(key, store).catch(() => undefined)))?.html;
+/** The words of a passage of verses, when all its chapters are on this phone. */
+export async function getKeptWords(bible: Bible, passage: string): Promise<string | undefined> {
+	const asked = readPassage(passage)!;
+	const pages = new Map<number, string>();
+	for (let number = asked.chapter; number <= asked.lastChapter; number++) {
+		const key = `${bible.name}/${asked.book}.${number}`;
+		const kept = chapters.get(key) ?? (await read<Chapter>(key, store).catch(() => undefined));
+		if (!kept) return undefined;
+		pages.set(number, kept.html);
+	}
+	return getQuote(getWords(pages, asked));
 }
 
-async function loadBook(bible: Bible, book: string): Promise<void> {
+/** The words of passages: from this phone, and the rest from the server. What no answer came for is left out. */
+export async function loadWords(bible: Bible, passages: string[]): Promise<Record<string, string>> {
+	const kept = await Promise.all(passages.map(async (passage) => [passage, await getKeptWords(bible, passage)] as const));
+	const missing = kept.filter(([, words]) => words === undefined).map(([passage]) => passage);
+	const words = Object.fromEntries(kept.filter(([, found]) => found)) as Record<string, string>;
+	if (missing.length) {
+		const params = { work: bible.name, passages: missing.join(" ") };
+		const answer = await get<Record<string, string>>("library.get_passages", params).catch(() => ({}));
+		for (const [passage, found] of Object.entries(answer)) words[passage] = getQuote(found);
+	}
+	return words;
+}
+
+/** The passages that shed light on the first verse of this one, the best first. */
+export async function loadRelated(passage: string): Promise<string[]> {
+	const lists: Record<string, string> = JSON.parse(await loadChapter(boot.cross_references!, getChapter(passage)));
+	return lists[readPassage(passage)!.verse!]?.split(" ") ?? [];
+}
+
+/** Get the related passages of a book behind the chapter that somebody reads, so that they are there with no signal. */
+export async function keepRelated(chapter: string): Promise<void> {
+	const book = chapter.split(".")[0];
+	if (boot.cross_references && BOOKS.includes(book)) await loadBook(boot.cross_references, book);
+}
+
+async function loadBook(bible: Work, book: string): Promise<void> {
 	if (hasBook(bible, book)) return;
 	const key = `${bible.name}/${book}`;
 	const version = await loadPassage(bible, book, 120);
@@ -80,7 +114,7 @@ async function loadBook(bible: Bible, book: string): Promise<void> {
 }
 
 /** Get a chapter or a book from the server, and keep it. The answer is the version of the text. */
-async function loadPassage(bible: Bible, passage: string, seconds: number): Promise<number> {
+async function loadPassage(bible: Work, passage: string, seconds: number): Promise<number> {
 	const params = { work: bible.name, passage };
 	const answer = await get<{ version: number; chapters: Record<string, string> }>("library.get_chapters", params, seconds);
 	const loaded = Object.entries(answer.chapters).map(([chapter, html]): [string, Chapter] => [
@@ -105,6 +139,7 @@ export async function loadWanted(): Promise<void> {
 				if (wanted.has(bible.name)) await loadBook(bible, book.code);
 			}
 		}
+		if (wanted.size) for (const book of BOOKS) await keepRelated(book);
 	} finally {
 		isLoading.value = false;
 	}
@@ -170,12 +205,12 @@ export async function startLibrary(): Promise<void> {
 	}
 
 	Object.assign(books, await read<Books>("books", store).catch(() => undefined));
-	watch(() => boot.bibles, deleteGone, { immediate: true });
+	watch(() => [boot.bibles, boot.cross_references], deleteGone, { immediate: true });
 }
 
-/** A Bible that is no longer on the site goes from the phone too. */
+/** What is no longer on the site goes from the phone too. */
 function deleteGone(): void {
-	const here = boot.bibles.map((bible) => bible.name);
+	const here = [...boot.bibles.map((bible) => bible.name), boot.cross_references?.name];
 	const kept = new Set(Object.keys(books).map((key) => key.split("/")[0]));
 	for (const code of kept) if (!here.includes(code)) deleteBible(code).catch(() => {});
 }

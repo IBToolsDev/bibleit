@@ -82,7 +82,7 @@ import { ApiError } from "@/data/api";
 import { getChapter, getChapterTitle, getNeighbor, getReference } from "@/data/bible";
 import { boot, getOwnBible } from "@/data/boot";
 import { dress, getSpan } from "@/data/dress";
-import { hasBook, loadChapter } from "@/data/library";
+import { hasBook, keepRelated, loadChapter } from "@/data/library";
 import { COLORS, marks } from "@/data/notes";
 import { readPassage, writePassage } from "@/data/passages";
 import { getStop, keepStop, place, text } from "@/data/settings";
@@ -152,6 +152,7 @@ async function load(): Promise<void> {
 		return;
 	}
 	if (asked === key.value) await arrive();
+	keepRelated(chapter.value!).catch(() => {});
 }
 watch(key, load, { immediate: true });
 watch(
