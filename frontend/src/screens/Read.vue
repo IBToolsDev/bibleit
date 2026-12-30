@@ -80,7 +80,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			</div>
 		</div>
 
-		<VerseFoot ref="verseFoot" :bible="tapped.bible" :passage="picked" @close="drop()" @share="sharePicked()" />
+		<VerseFoot ref="verseFoot" :bible="tapped.bible" :passage="picked" @close="drop()" @share="sharePicked()" @compare="compare()" />
 		<Foot ref="noteFoot" :open="note > 0" :title="__('Footnote {0}', [shownNote.letter])" :aside="second ? shownNote.bible?.short_title : ''" @close="note = 0">
 			<!-- eslint-disable-next-line vue/no-v-html -->
 			<p class="quote pb-3 pt-1 text-[18px] leading-relaxed text-ink-gray-9" :lang="shownNote.bible?.language" :dir="shownNote.bible?.direction" v-html="shownNote.words" />
@@ -96,7 +96,7 @@ import { useRoute, useRouter } from "vue-router";
 import { type Address, readAddress } from "@/data/address";
 import { ApiError } from "@/data/api";
 import { type Bible, getChapter, getChapterTitle, getNeighbor, getReference, hasStart } from "@/data/bible";
-import { boot, findBible, getOwnBible } from "@/data/boot";
+import { boot, findBible, getOwnBible, listBibles } from "@/data/boot";
 import { COLORS, hasColor } from "@/data/colors";
 import { dress, getSpan } from "@/data/dress";
 import { hasBook, hasChapter, keepRelated, loadChapter } from "@/data/library";
@@ -446,5 +446,14 @@ function sharePicked(): void {
 	const chosen = Array.from(getVerses(html)).filter(([label]) => isIn(label, passage));
 	const words = getQuote(chosen.map(([, words]) => words).join(" "));
 	openSheet("share", { bible, passage: picked.value, words });
+}
+
+/** The tapped verses in the other Bibles: in a sheet, or beside this one where there is room. */
+function compare(): void {
+	if (!isWide.value) return openSheet("compare", { bible: address.value!.bible, passage: picked.value });
+	const { bible } = address.value!;
+	const other = second.value ?? listBibles().find((one) => one.name !== bible.name)!;
+	router.push({ path: `/${bible.name}/${picked.value}`, query: { with: other.name } });
+	drop();
 }
 </script>

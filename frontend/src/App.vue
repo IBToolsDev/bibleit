@@ -22,6 +22,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		<YouSheets />
 		<NoteSheet />
 		<RelatedSheet />
+		<CompareSheet />
 		<PlanSheets />
 		<MemorySheets />
 		<GroupSheets />
@@ -38,6 +39,7 @@ import { useRoute, useRouter } from "vue-router";
 import { person } from "@/data/person";
 import { __ } from "@/data/translate";
 import Mark from "@/parts/Mark.vue";
+import CompareSheet from "@/sheets/CompareSheet.vue";
 import GroupListSheets from "@/sheets/GroupListSheets.vue";
 import GroupSheets from "@/sheets/GroupSheets.vue";
 import MemorySheets from "@/sheets/MemorySheets.vue";
