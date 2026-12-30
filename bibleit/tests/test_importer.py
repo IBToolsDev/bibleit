@@ -27,6 +27,7 @@ RUTH = r"""\id RUT
 \c 2
 \p
 \v 1 And Naomi had a kinsman
+\v 3 And she went
 """
 
 
@@ -71,10 +72,10 @@ class TestLoadWork(ImporterTestCase):
 
 		work = self.get_work()
 		self.assertEqual((work.status, work.version, work.reason), ("Ready", 1, None))
-		self.assertEqual(work.report, "Books: 1, chapters: 2, verses: 4")
+		self.assertEqual(work.report, "Books: 1, chapters: 2, verses: 5")
 		[book] = json.loads(work.books)
 		self.assertEqual((book["code"], book["name"]), ("RUT", "Ruth"))
-		self.assertEqual(book["last_verses"], {"1": 3, "2": 1})
+		self.assertEqual(book["last_verses"], {"1": 3, "2": 3})
 
 		parts = self.get_parts()
 		self.assertEqual([part[:2] for part in parts], [("test-import/RUT.1", 1), ("test-import/RUT.2", 2)])

@@ -74,7 +74,8 @@ def read_books(path: Path) -> list[Book]:
 def get_text(books: list[Book]) -> Text:
 	table = [describe_book(book) for book in books]
 	chapters = [(f"{book.code}.{number}", html) for book in books for number, html in book.chapters.items()]
-	verses = sum(sum(book["last_verses"].values()) for book in table)
+	# A Bible can leave out a number, so the last verses do not say how many there are.
+	verses = sum(last - first + 1 for _passage, html in chapters for first, last in get_spans(html))
 	report = _("Books: {0}, chapters: {1}, verses: {2}").format(
 		len(books), f"{len(chapters):,}", f"{verses:,}"
 	)
@@ -106,15 +107,18 @@ def store(work: Document, text: Text) -> None:
 
 def describe_book(book: Book) -> dict:
 	"""What a reader needs to know about a book before it opens a chapter."""
-	last_verses = {}
-	for number, html in book.chapters.items():
-		# The last one can be a joined verse, such as "29-30".
-		last_verses[number] = max(int(verse.split("-")[-1]) for verse in get_verses(html))
-
 	return {
 		"code": book.code,
 		"name": book.name,
 		"short_name": book.short_name,
 		"chapter_label": book.chapter_label,
-		"last_verses": last_verses,
+		"last_verses": {
+			number: max(last for _first, last in get_spans(html)) for number, html in book.chapters.items()
+		},
 	}
+
+
+def get_spans(chapter_html: str) -> list[tuple[int, int]]:
+	"""The first and the last number of each verse. They differ in a joined verse, such as "29-30"."""
+	verses = [verse.partition("-") for verse in get_verses(chapter_html)]
+	return [(int(first), int(last or first)) for first, _dash, last in verses]
