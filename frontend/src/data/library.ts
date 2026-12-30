@@ -1,7 +1,7 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
-import { type UseStore, clear, createStore, delMany, get as read, getMany, keys, set, setMany, update } from "idb-keyval";
+import { type UseStore, clear, createStore, get as read, getMany, promisifyRequest, set, setMany } from "idb-keyval";
 import { reactive, ref, watch } from "vue";
 
 import { get, isOffline } from "./api";
@@ -130,6 +130,17 @@ export async function keepRelated(chapter: string): Promise<void> {
 	if (boot.cross_references && BOOKS.includes(book)) await loadBook(boot.cross_references, book);
 }
 
+/** Change chapters and the list of whole books in one step or not at all, so no book counts without its chapters. */
+function write(change: (rows: IDBObjectStore) => void, changeList: (list: Books) => Books): Promise<void> {
+	return store("readwrite", (rows) => {
+		change(rows);
+		// Another window can change the list at the same time.
+		const list = rows.get("books");
+		list.onsuccess = () => rows.put(changeList(list.result ?? {}), "books");
+		return promisifyRequest(rows.transaction);
+	});
+}
+
 /** Get a whole book, unless it is here. This fails when the browser has no room for it. The next call then tries again
  * with what came, and asks the server for nothing. */
 export async function loadBook(bible: Work, book: string): Promise<void> {
@@ -138,14 +149,20 @@ export async function loadBook(bible: Work, book: string): Promise<void> {
 	const place = `${key}/${bible.version}`;
 	const coming = waiting.get(place) ?? loadPassage(bible, book, 120);
 	waiting.set(place, coming);
+	// Whoever deletes the Bible takes its books out, so none of them comes after it.
+	const isWaiting = () => waiting.get(place) === coming;
+
 	const loaded = await coming.catch((error) => {
-		if (waiting.get(place) === coming) waiting.delete(place);
+		if (isWaiting()) waiting.delete(place);
 		throw error;
 	});
-	await setMany(loaded, store);
+	if (!isWaiting()) return;
 	const [[, { version }]] = loaded;
-	// Another window can add a book at the same time.
-	await update<Books>("books", (kept) => ({ ...kept, [key]: version }), store);
+	await write(
+		(rows) => loaded.forEach(([name, chapter]) => rows.put(chapter, name)),
+		(list) => ({ ...list, [key]: version }),
+	);
+	if (!isWaiting()) return;
 	books[key] = version;
 	waiting.delete(place);
 }
@@ -229,8 +246,10 @@ export async function deleteBible(code: string): Promise<void> {
 	for (const key of Object.keys(books)) if (isOf(code, key)) delete books[key];
 	for (const map of [chapters, waiting]) for (const key of map.keys()) if (isOf(code, key)) map.delete(key);
 
-	await set("books", { ...books }, store);
-	await delMany((await keys<string>(store)).filter((key) => isOf(code, key)), store);
+	await write(
+		(rows) => rows.delete(IDBKeyRange.bound(`${code}/`, `${code}/\uffff`)),
+		(list) => Object.fromEntries(Object.entries(list).filter(([key]) => !isOf(code, key))),
+	);
 }
 
 /** Delete every Bible from this phone. */
