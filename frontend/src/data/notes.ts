@@ -4,9 +4,10 @@
 import { type UseStore, clear, createStore, get, promisifyRequest, set } from "idb-keyval";
 import { computed, ref, shallowRef } from "vue";
 
-import { ApiError, get as ask, getSessionUser, request, send } from "./api";
+import { get as ask, request } from "./api";
 import { type Answer, type Cursor, type Fields, GUEST, type Item, type Mark, MemoryStore, Phone, type Row, type Server, type Store } from "./phone";
-import { getToken, hasSession, person, readSession } from "./person";
+import { hasSession, person, readSession } from "./person";
+import { answer, canSend, change, makeName, runAlone } from "./server";
 import { keep, readKept } from "./settings";
 
 // The notes and highlights of the person: phone.ts with the stores of the browser, the server and Vue.
@@ -87,43 +88,16 @@ function readRow(raw: Partial<RawRow>): Row {
 	};
 }
 
-async function answer<T>(work: () => Promise<T>): Promise<Answer<T>> {
-	try {
-		return { kind: "ok", value: await work() };
-	} catch (error) {
-		if (!(error instanceof ApiError)) throw error;
-		const { status, type, message, isSessionEnded } = error;
-		if (isSessionEnded) isEnded.value = true;
-		if (isSessionEnded || [0, 401, 408, 429].includes(status)) return { kind: "later" };
-		if (status >= 500) return { kind: "held" };
-		if (status === 409 || type === "TimestampMismatchError") return { kind: "there" };
-		if (status === 404) return { kind: "gone" };
-		return { kind: "refused", reason: message };
-	}
-}
-
-/** Send a change. When the token belongs to an older session, get the new one and send it once more. */
-async function change(method: "POST" | "PUT", path: string, values: object): Promise<Answer<Row>> {
-	return answer(async () => {
-		const sendWith = async (isNew: boolean) => {
-			const token = await getToken(isNew);
-			// Somebody else is signed in now. Their account must not get this.
-			if (token === undefined) throw new ApiError("", 0);
-			return readRow((await send(method, path, values, token)).data as RawRow);
-		};
-		return sendWith(false).catch((error) => {
-			if (error instanceof ApiError && error.type === "CSRFTokenError") return sendWith(true);
-			throw error;
-		});
-	});
-}
+/** Send one note. */
+const write = (method: "POST" | "PUT", path: string, values: object): Promise<Answer<Row>> =>
+	answer(async () => readRow((await change<{ data: RawRow }>(method, path, values)).data));
 
 const server: Server = {
 	async insert(name, fields) {
-		const answered = await change("POST", PATH, { name, ...fields });
+		const answered = await write("POST", PATH, { name, ...fields });
 		return answered.kind === "gone" ? { kind: "held" } : answered;
 	},
-	update: (name, fields, base) => change("PUT", `${PATH}/${name}`, { ...fields, modified: base }),
+	update: (name, fields, base) => write("PUT", `${PATH}/${name}`, { ...fields, modified: base }),
 	get: (name) => answer(async () => readRow((await request(`${PATH}/${name}`)).data as RawRow)),
 	getChanges: (after) =>
 		answer(async () => {
@@ -134,28 +108,6 @@ const server: Server = {
 	getNames: () => answer(() => ask<Record<string, string>>("mine.get_names", { kind: "Bit Mark" })),
 };
 
-/* One task at a time, in all windows of this browser. A page without HTTPS has no locks and only its own queue. */
-
-const queues = new Map<string, Promise<unknown>>();
-function runAlone<T>(name: string, task: () => Promise<T>): Promise<T> {
-	if (navigator.locks) return navigator.locks.request(name, task) as Promise<T>;
-	const run = (queues.get(name) ?? Promise.resolve()).then(task);
-	queues.set(
-		name,
-		run.catch(() => {}),
-	);
-	return run;
-}
-
-/** A page without HTTPS has no crypto.randomUUID. */
-function makeName(): string {
-	const bytes = crypto.getRandomValues(new Uint8Array(16));
-	bytes[6] = (bytes[6] & 0x0f) | 0x40;
-	bytes[8] = (bytes[8] & 0x3f) | 0x80;
-	const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-	return hex.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, "$1-$2-$3-$4-$5");
-}
-
 /* What the screens show */
 
 /** All notes and highlights, the newest first. */
@@ -164,8 +116,6 @@ export const marks = shallowRef<Mark[]>([]);
 export const waitingCount = ref(0);
 /** What another person left here when they signed out. It waits until they sign in. */
 export const otherCount = ref(0);
-/** The session of the person ended, so nothing is sent until they sign in again. */
-export const isEnded = ref(false);
 /** The browser refuses its storage, so notes of a guest last until the page closes. */
 export const isStorageRefused = ref(false);
 /** What a guest wrote here, for the question after a sign-in. */
@@ -240,11 +190,7 @@ export async function sendAndSync(): Promise<void> {
 }
 
 async function run(): Promise<void> {
-	if (isGuest.value) return;
-	// A phone that closed the browser forgets this cookie and stays signed in. Any answer brings it back.
-	if (!getSessionUser()) await answer(() => getToken(true));
-	isEnded.value = getSessionUser() === GUEST;
-	if (!hasSession()) return;
+	if (!(await canSend())) return;
 	await phone.send();
 	await showNotes();
 	await phone.sync();
@@ -267,9 +213,18 @@ export async function tapColor(verses: Verses, color: string): Promise<void> {
 	sendAndSync().catch(console.error);
 }
 
-/** Open a note to write in it. The answer is its text. */
+/** The name of the note that is open. A new note gets it from the phone, with its first words. */
+export const openName = ref("");
+let closing: Promise<void> = Promise.resolve();
+
+/** Open a note to write in it, or a new one on these verses. The answer is its text. */
 export async function openNote(name: string | null, verses: Verses): Promise<string> {
-	return (await phone.openSheet(name, verses)).box;
+	await closing.catch(() => {});
+	// The note that was just closed can be the one on these verses, and had no name yet when the person tapped.
+	name ??= findMark(verses)?.name ?? null;
+	const { box } = await phone.openSheet(name, verses);
+	openName.value = name ?? "";
+	return box;
 }
 
 let pause = 0;
@@ -292,16 +247,16 @@ async function storeTyped(): Promise<void> {
 	if (!phone.sheet?.hasTyped) return;
 	const { name } = phone.sheet;
 	await phone.storeSheet();
+	openName.value = phone.sheet?.name ?? "";
 	if (name) keepSecondNotes((names) => names.delete(name));
 	await showNotes();
 }
 
 /** Keep the last words and send them. */
-export async function closeNote(): Promise<void> {
+export function closeNote(): Promise<void> {
 	clearTimeout(quiet);
-	await storeTyped();
-	await phone.closeSheet();
-	sendAndSync().catch(console.error);
+	closing = storeTyped().then(() => phone.closeSheet());
+	return closing.then(() => void sendAndSync().catch(console.error));
 }
 
 /** Make what a guest wrote here a part of the person's account. */

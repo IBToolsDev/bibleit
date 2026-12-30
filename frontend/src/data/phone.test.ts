@@ -14,7 +14,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { type Answer, type Cursor, EMPTY, type Fields, GUEST, type Item, MemoryStore, Phone, type PhoneOptions, type Row, type Sheet, getChecksum } from "./phone.ts";
+import { type Answer, type Cursor, EMPTY, type Fields, GUEST, type Item, MemoryStore, Phone, type PhoneOptions, type Row, type Server, type Sheet, getChecksum } from "./phone.ts";
 
 const STORIES = Number(process.env.STORIES ?? 100);
 const VERSES = ["JHN.3.16", "PSA.23.1", "ROM.8.28"];
@@ -753,6 +753,25 @@ for (const [rule, about, phoneClass] of MISTAKES) {
 		assert.fail("nothing was lost without this rule");
 	});
 }
+
+test("a note that is opened while another one closes keeps its words", async () => {
+	const store = new MemoryStore();
+	let count = 0;
+	const lock = async <T>(task: () => Promise<T>) => {
+		await new Promise((resolve) => setTimeout(resolve, 5));
+		return task();
+	};
+	const phone = new Phone({ user: "ann", store, server: {} as Server, hasSession: () => false, newName: () => `note ${++count}`, lock });
+	await phone.openSheet(null, { passage: "JHN.3.16", bible: "kjv" });
+	phone.type("First");
+	const closing = phone.closeSheet();
+	await phone.openSheet(null, { passage: "JHN.3.17", bible: "kjv" });
+	phone.type("Second");
+	await closing;
+	phone.type("Second note");
+	await phone.closeSheet();
+	assert.deepEqual((await phone.getMarks()).map((mark) => `${mark.passage} ${mark.note}`).sort(), ["JHN.3.16 First", "JHN.3.17 Second note"]);
+});
 
 test("the checksum is the one of the server", () => {
 	// zlib.crc32(b"a 2026-12-24T10:00:00.000000") + zlib.crc32(b"b 2026-12-24T10:00:00.000001") in Python

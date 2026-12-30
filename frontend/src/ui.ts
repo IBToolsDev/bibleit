@@ -34,6 +34,17 @@ export function closeSheet(): void {
 	sheet.open = "";
 }
 
+/* Escape, or a tap beside it, closes a small window of the note editor. Frappe UI does that, and the sheet stays. A tap
+ * of a finger comes in two parts. */
+let smallWindow = -Infinity;
+for (const type of ["keydown", "pointerdown"]) {
+	window.addEventListener(type, () => document.querySelector(".editor-popover") && (smallWindow = performance.now()), true);
+}
+/** The person wants to leave the sheet without one of its buttons. */
+export function dismissSheet(): void {
+	if (performance.now() - smallWindow > 500) closeSheet();
+}
+
 /** The four colors of a highlight, with their names for whoever does not see them. */
 export const colors = computed(() => [
 	{ value: "Yellow", label: __("Yellow") },

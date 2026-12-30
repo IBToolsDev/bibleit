@@ -21,7 +21,8 @@ and is licensed under MIT No Attribution (MIT-0). -->
 import { computed } from "vue";
 
 import { isOffline } from "@/data/api";
-import { isEnded, isGuest, isStorageRefused, marks, waitingCount } from "@/data/notes";
+import { isGuest, isStorageRefused, marks, waitingCount } from "@/data/notes";
+import { isEnded } from "@/data/server";
 import { isPhone, openSheet } from "@/ui";
 
 const refusedCount = computed(() => marks.value.filter((mark) => mark.reason).length);

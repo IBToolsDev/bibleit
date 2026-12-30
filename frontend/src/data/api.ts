@@ -34,6 +34,16 @@ export const isOffline = ref(!navigator.onLine);
 window.addEventListener("online", () => (isOffline.value = false));
 window.addEventListener("offline", () => (isOffline.value = true));
 
+/** Whether a reload would bring this page back, from the worker or from the site. */
+export async function hasPage(): Promise<boolean> {
+	const page = "/read?shell";
+	if (await globalThis.caches?.match(page).catch(() => undefined)) return true;
+	return fetch(page).then(
+		(response) => response.ok,
+		() => false,
+	);
+}
+
 /** Ask one of our functions, such as "library.get_chapters". After *seconds* with no whole answer it gives up. */
 export async function get<T>(method: string, params: Record<string, string> = {}, seconds = 20): Promise<T> {
 	return (await request(`method/bibleit.api.${method}?${new URLSearchParams(params)}`, {}, seconds)).message as T;

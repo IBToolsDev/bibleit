@@ -1,8 +1,8 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
-/** A tag with its attributes, or the words between two tags. */
-const PIECE = /<(\/?)([a-z]\w*)([^<>]*)>|[^<]+/gi;
+/** A tag with its attributes, or the words between two tags. A value in quotes can hold any sign, as the address of a link does. */
+const PIECE = /<(\/?)([a-z]\w*)((?:\s+[\w:-]+(?:="[^"]*")?)*\s*|[^<>]*)>|[^<]+/gi;
 const SIGNS: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " " };
 
 /** The words of a formatted note, to show, search and save them as plain text. */

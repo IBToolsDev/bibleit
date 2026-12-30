@@ -199,11 +199,11 @@ export class Phone {
 
 	/** Store what was typed. When the phone no longer has the note that the sheet knows, it becomes a second note. */
 	storeSheet(): Promise<void> {
-		return this.options.lock(() => this.storeTyped());
+		const sheet = this.sheet;
+		return this.options.lock(() => this.storeTyped(sheet));
 	}
 
-	protected async storeTyped(): Promise<void> {
-		const sheet = this.sheet;
+	protected async storeTyped(sheet = this.sheet): Promise<void> {
 		if (!sheet?.hasTyped) return;
 		const mark = await this.getFields(sheet.name);
 		const text = sheet.box;
@@ -225,8 +225,10 @@ export class Phone {
 	}
 
 	async closeSheet(): Promise<void> {
+		const sheet = this.sheet;
 		await this.storeSheet();
-		this.sheet = null;
+		// The person can open the next note while this one is stored.
+		if (this.sheet === sheet) this.sheet = null;
 	}
 
 	protected async startMark({ passage, bible }: Verses, fields: Partial<Fields>): Promise<string> {

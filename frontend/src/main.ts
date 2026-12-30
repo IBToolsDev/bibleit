@@ -1,6 +1,7 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
+import { hasPage } from "./data/api";
 import { loadBoot } from "./data/boot";
 import { startLibrary } from "./data/library";
 import { __ } from "./data/translate";
@@ -10,9 +11,9 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
 }
 
 // An update removes the files of the build before it. A page that needs one of them reloads, once a minute at most.
-window.addEventListener("vite:preloadError", () => {
+window.addEventListener("vite:preloadError", async () => {
 	const last = Number(sessionStorage.getItem("bibleit-reloaded"));
-	if (Date.now() - last < 60_000) return;
+	if (Date.now() - last < 60_000 || !(await hasPage())) return;
 	sessionStorage.setItem("bibleit-reloaded", String(Date.now()));
 	window.location.reload();
 });

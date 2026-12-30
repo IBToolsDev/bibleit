@@ -13,13 +13,15 @@ Tap a verse, and the colors and the button **Note** show at the foot of the page
 The buttons under your words change how they look. Swipe the row of buttons to the side to see all of them.
 
 - **For the words that you write next:** tap **Bold**, for example, write, and tap it again.
-- **For words that are there:** select them first, then tap the button. **Link** and the colors need selected words.
+- **For words that are there:** select them first, then tap the button. **Link** always needs selected words.
 - **For the whole line:** **Heading**, **List**, **Numbered list**, **Checklist** and **Quote** change the line that you are in.
 - **Checklist** gives each line a box that you can tick, such as a list of people to pray for.
 - **Table** makes three columns and three rows. While you are in it, the first buttons add or delete a row or a column.
 - **Undo** and **Redo** are the last two buttons.
 
-On a computer, hold the pointer over a button to see its name. Words that you paste from another app keep their look. Pictures are left out.
+To open a link, tap it, tap **Link** and then tap the address.
+
+On a computer, hold the pointer over a button to see its name. Words that you paste from another app keep most of their look. Pictures are left out.
 
 ## Read and change your notes
 
@@ -29,7 +31,7 @@ A small red dot beside the number of a verse shows that there is a note. Tap the
 
 Tap **Notes** at the bottom of the page. On a wide screen it is on the left. You see your highlights and notes, the newest first. Search for a word, tap a color to see only that one, or tap **Newest first** to change to the order of the Bible. Tap a note to open its verse.
 
-**Save all as a text file** gives you a copy that opens anywhere. It holds your words without their colors and sizes.
+**Save all as a text file** gives you a copy that opens anywhere. It holds your words without their colors, their sizes and the addresses of links.
 
 ## Where your notes are kept
 

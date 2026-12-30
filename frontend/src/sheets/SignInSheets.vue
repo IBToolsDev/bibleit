@@ -55,8 +55,9 @@ import { ref, watch } from "vue";
 
 import { ApiError } from "@/data/api";
 import { boot } from "@/data/boot";
-import { addGuestMarks, declineGuestMarks, forgetNotes, guestCount, isEnded, waitingCount } from "@/data/notes";
+import { addGuestMarks, declineGuestMarks, forgetNotes, guestCount, waitingCount } from "@/data/notes";
 import { forgetPerson, getSignInPage, signIn, signOut } from "@/data/person";
+import { isEnded } from "@/data/server";
 import { __ } from "@/data/translate";
 import FormSheet from "@/parts/FormSheet.vue";
 import { closeSheet, isPhone, sheet, showError } from "@/ui";

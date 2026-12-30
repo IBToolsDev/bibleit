@@ -3,7 +3,17 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 <template>
 	<FormSheet name="note" typing :title="reference">
-		<div class="min-h-20"><NoteEditor v-if="start !== null" :note="start" @type="type" /></div>
+		<div class="min-h-20">
+			<component :is="editor" v-if="editor && start !== null" :key="opened" :note="note" @type="type" />
+			<template v-else>
+				<p v-if="start" dir="auto" class="whitespace-pre-line text-p-lg text-ink-gray-9">{{ getText(start) }}</p>
+				<div v-if="hasFailed" class="py-2" role="status">
+					<p class="text-p-lg text-ink-gray-7">{{ __("You cannot write now, because a part of the app did not load.") }}</p>
+					<Button size="lg" variant="outline" class="big mt-3 px-5" :label="__('Try again')" @click="reload()" />
+				</div>
+				<p v-else class="is-late flex items-center gap-2.5 py-2 text-p-lg text-ink-gray-7" role="status"><LoadingIndicator class="size-4" />{{ __("Loading") }}</p>
+			</template>
+		</div>
 		<p v-if="reason" class="mt-2 text-p-base text-ink-red-7" role="status">
 			{{ isPhone ? __("Not saved on the server. It stays on this phone.") : __("Not saved on the server. It stays on this device.") }} {{ reason }}
 		</p>
@@ -21,47 +31,63 @@ and is licensed under MIT No Attribution (MIT-0). -->
 </template>
 
 <script setup lang="ts">
-import { Button, toast } from "frappe-ui";
-import { computed, defineAsyncComponent, ref, watch } from "vue";
+import { Button, LoadingIndicator, toast } from "frappe-ui";
+import { type Component, computed, ref, shallowRef, watch } from "vue";
 
+import { hasPage } from "@/data/api";
 import { getReference } from "@/data/bible";
 import { getText } from "@/data/note";
-import { closeNote, marks, openNote, typeNote } from "@/data/notes";
+import { closeNote, marks, openName, openNote, typeNote } from "@/data/notes";
 import { readPassage } from "@/data/passages";
 import { __ } from "@/data/translate";
 import FormSheet from "@/parts/FormSheet.vue";
 import { closeSheet, isPhone, sheet, showError } from "@/ui";
 
-const NoteEditor = defineAsyncComponent({
-	loader: () => import("@/parts/NoteEditor.vue"),
-	onError(error, _retry, fail) {
-		showError(error);
-		fail();
-	},
-});
+/* The editor is a file of its own. A browser that did not get it asks again only after a reload. */
+const editor = shallowRef<Component>();
+const hasFailed = ref(false);
+async function loadEditor(): Promise<void> {
+	try {
+		editor.value = (await import("@/parts/NoteEditor.vue")).default;
+	} catch (error) {
+		console.error(error);
+		hasFailed.value = true;
+	}
+}
+async function reload(): Promise<void> {
+	if (await hasPage()) window.location.reload();
+	else toast.error(__("This needs a signal."));
+}
 
 const note = ref("");
-/** What the editor starts with. Each note gets a new editor, so that nobody undoes into another one. */
+/** The text when the note was opened. */
 const start = ref<string | null>(null);
 const reference = ref("");
-const reason = computed(() => marks.value.find((mark) => mark.name === sheet.name)?.reason ?? "");
+const reason = computed(() => marks.value.find((mark) => mark.name === openName.value)?.reason ?? "");
 
 let isOpen = false;
+/** Each note gets a new editor, so that nobody undoes into another one. */
+const opened = ref(0);
 watch(
 	() => sheet.open,
 	async (name) => {
 		if (name !== "note") return close();
+		const mine = ++opened.value;
 		const { bible, passage } = sheet;
 		reference.value = getReference(bible!, readPassage(passage)!);
 		start.value = null;
-		note.value = start.value = await openNote(sheet.name || null, { bible: bible!.name, passage });
+		if (!editor.value) loadEditor();
+		const text = await openNote(sheet.name || null, { bible: bible!.name, passage });
+		// The person was faster, and closed this sheet or opened another note.
+		if (mine !== opened.value || sheet.open !== "note") return;
+		note.value = start.value = text;
 		isOpen = true;
 	},
 );
 
 function type(text: string): void {
-	// An editor with no words still holds an empty paragraph.
-	note.value = getText(text).trim() ? text : "";
+	// An editor with no words still holds an empty paragraph, or the signs of an empty list.
+	note.value = getText(text.replace(/<\/?(?:ul|ol|li)\b[^>]*>/g, "")).trim() ? text : "";
 	if (isOpen) typeNote(note.value);
 }
 
