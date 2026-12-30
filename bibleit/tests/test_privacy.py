@@ -21,11 +21,11 @@ from frappe.desk.search import search_link
 from frappe.model.document import Document
 from frappe.share import add_docshare
 from frappe.tests import IntegrationTestCase
-from frappe.utils import set_request
+from frappe.utils import nowdate, set_request
 from frappe.utils.error import get_error_metadata
 from frappe.website.doctype.personal_data_download_request.personal_data_download_request import get_user_data
 
-from bibleit.api import mine, plans
+from bibleit.api import memory, mine, plans
 from bibleit.private import (
 	PRIVATE_DOCTYPES,
 	REFERENCE_FIELDS,
@@ -36,8 +36,13 @@ from bibleit.tests.users import make_user
 
 WORDS = "Pray for Tomasz"
 PLAN = "8d1f6c1e-2f0a-4b53-9a3c-5f1f0f3c7a10"
+VERSE = "PSA.51.10"
 # What nobody else may see of each kind: a field and its value.
-SECRETS = {"Bit Mark": ("note", WORDS), "Bit Plan Progress": ("plan", PLAN)}
+SECRETS = {
+	"Bit Mark": ("note", WORDS),
+	"Bit Plan Progress": ("plan", PLAN),
+	"Bit Memory Verse": ("passage", VERSE),
+}
 START = json.dumps({"Bit Mark": ["2000-01-01", ""]})
 
 
@@ -67,6 +72,11 @@ def insert_progress(**values) -> Document:
 	return frappe.new_doc("Bit Plan Progress", **values).insert(ignore_permissions=True)
 
 
+def insert_verse(**values) -> Document:
+	values = {"passage": VERSE, "bible": "kjv", "due_on": nowdate(), **values}
+	return frappe.new_doc("Bit Memory Verse", **values).insert(ignore_permissions=True)
+
+
 class PrivacyTestCase(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):
@@ -83,7 +93,11 @@ class TestPrivacy(PrivacyTestCase):
 		for doctype in PRIVATE_DOCTYPES:
 			frappe.db.delete(doctype)
 		with self.set_user(self.ruth):
-			self.records = {"Bit Mark": insert_mark().name, "Bit Plan Progress": insert_progress().name}
+			self.records = {
+				"Bit Mark": insert_mark().name,
+				"Bit Plan Progress": insert_progress().name,
+				"Bit Memory Verse": insert_verse().name,
+			}
 
 	def test_every_private_doctype_is_tested_here(self):
 		self.assertEqual(set(self.records), set(PRIVATE_DOCTYPES))
@@ -106,8 +120,10 @@ class TestPrivacy(PrivacyTestCase):
 		if doctype == "Bit Mark":
 			ways["the app"] = lambda: mine.get_changes(START)["Bit Mark"]["rows"]
 			ways["get_names"] = lambda: mine.get_names("Bit Mark")
-		else:
+		elif doctype == "Bit Plan Progress":
 			ways["the app"] = lambda: plans.get_mine()["progress"]
+		else:
+			ways["the app"] = memory.get_mine
 		return ways
 
 	def test_nobody_else_gets_a_record_in_any_way(self):
@@ -152,13 +168,17 @@ class TestPrivacy(PrivacyTestCase):
 					with self.assertRaises(frappe.PermissionError):
 						v1.delete_doc(doctype, name)
 
-	def test_a_person_changes_their_progress_only_through_the_app(self):
-		"""Else a phone could write over the ticks of another one."""
+	def test_a_person_changes_their_progress_and_verses_only_through_the_app(self):
+		"""Else a phone could write over what another one sent."""
 		with self.set_user(self.ruth):
 			with self.assertRaises(frappe.PermissionError):
 				call_rest(v1.update_doc, "Bit Plan Progress", self.records["Bit Plan Progress"], done="")
 			with self.assertRaises(frappe.PermissionError):
 				call_rest(v1.create_doc, "Bit Plan Progress", plan=PLAN)
+			with self.assertRaises(frappe.PermissionError):
+				call_rest(v1.update_doc, "Bit Memory Verse", self.records["Bit Memory Verse"], step=7)
+			with self.assertRaises(frappe.PermissionError):
+				call_rest(v1.create_doc, "Bit Memory Verse", passage=VERSE, bible="kjv")
 
 	def test_a_record_cannot_be_shared_assigned_tagged_or_commented(self):
 		flags = {"ignore_share_permission": True}
@@ -218,7 +238,7 @@ class TestPrivacy(PrivacyTestCase):
 			(Document, "load_doc_before_save", v1.create_doc, ("Bit Mark",), note),
 			(Document, "load_doc_before_save", v1.update_doc, ("Bit Mark", self.records["Bit Mark"]), note),
 			(Document, "load_from_db", v1.update_doc, ("Bit Mark", self.records["Bit Mark"]), note),
-			(plans, "lock_progress", save_progress, (), None),
+			(plans, "lock_own", save_progress, (), None),
 		)
 		for owner, step, method, args, form in requests:
 			with self.subTest(method.__name__, step=step), self.set_user(self.ruth):

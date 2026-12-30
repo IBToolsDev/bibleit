@@ -14,7 +14,7 @@ from frappe.cache_manager import clear_defaults_cache
 from frappe.model import default_fields, optional_fields
 from frappe.model.document import Document
 
-PRIVATE_DOCTYPES = ("Bit Mark", "Bit Plan Progress")
+PRIVATE_DOCTYPES = ("Bit Mark", "Bit Plan Progress", "Bit Memory Verse")
 
 # The field that names the target, for each doctype that can point to, show, copy or send records. A saved Report
 # runs as any user that an Auto Email Report names. Customize Form makes Property Setters and Custom Fields: one
@@ -80,6 +80,19 @@ class PrivateDocument(Document):
 def forget_form() -> None:
 	"""When a request fails, Frappe writes its form into the Error Log. That form holds the note."""
 	frappe.local.form_dict = frappe._dict()
+
+
+def lock_own(doctype: str, **key) -> Document:
+	"""The own record of the person with this key, or a new one.
+
+	The first lock lets one request of a person in at a time, so two phones that begin at once make one record. The
+	locks on the record make each read see its newest state, also when this request had read something before it waited."""
+	user = frappe.session.user
+	frappe.db.get_value("User", user, "name", for_update=True)
+	name = frappe.db.get_value(doctype, {"owner": user, **key}, "name", for_update=True)
+	if name:
+		return frappe.get_doc(doctype, name, for_update=True)
+	return frappe.new_doc(doctype, **key)
 
 
 def has_permission(doc, ptype=None, user=None) -> bool:

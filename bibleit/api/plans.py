@@ -8,14 +8,13 @@ from datetime import date
 
 import frappe
 from frappe import _
-from frappe.model.document import Document
 from frappe.rate_limiter import rate_limit
 from frappe.utils import add_days, cstr, getdate, nowdate
 
 from bibleit.api.member import get_reminder
 from bibleit.bibleit.doctype.bit_mark.bit_mark import write_time
 from bibleit.plans import SHIPPED, get_ticks, is_plan_name
-from bibleit.private import forget_form
+from bibleit.private import forget_form, lock_own
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
@@ -71,7 +70,7 @@ def save_progress(
 	if not is_plan_name(plan):
 		throw_gone()
 
-	row = lock_progress(plan)
+	row = lock_own("Bit Plan Progress", plan=plan)
 	new = get_valid_ticks(plan, done) if done else set()
 	ticks = {*cstr(row.done).split(), *new} - {*undone.split()}
 	values = {
@@ -118,19 +117,6 @@ def read_plans(filters: dict) -> list[dict]:
 		}
 		for plan in frappe.get_all("Bit Plan", filters, fields, order_by="creation desc")
 	]
-
-
-def lock_progress(plan: str) -> Document:
-	"""The own row for a plan, or a new one.
-
-	The first lock lets one request of a person in at a time, so two phones that start a plan at once make one row. The
-	locks on the row make each read see its newest state, also when this request had read something before it waited."""
-	user = frappe.session.user
-	frappe.db.get_value("User", user, "name", for_update=True)
-	name = frappe.db.get_value("Bit Plan Progress", {"owner": user, "plan": plan}, "name", for_update=True)
-	if name:
-		return frappe.get_doc("Bit Plan Progress", name, for_update=True)
-	return frappe.new_doc("Bit Plan Progress", plan=plan)
 
 
 def get_valid_ticks(plan: str, done: str) -> set[str]:

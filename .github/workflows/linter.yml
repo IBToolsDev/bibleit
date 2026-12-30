@@ -32,7 +32,7 @@ jobs:
         run: |
           pip install semgrep
           # A private doctype lets every signed-in person have records of their own. tests/test_privacy.py checks its rights.
-          semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness --exclude bit_mark.json --exclude bit_plan_progress.json
+          semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness --exclude bit_mark.json --exclude bit_plan_progress.json --exclude bit_memory_verse.json
 
   deps-vulnerable-check:
     name: 'Vulnerable Dependency Check'

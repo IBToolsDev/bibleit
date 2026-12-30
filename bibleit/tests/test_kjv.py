@@ -94,8 +94,9 @@ class TestKingJamesVersion(UnitTestCase):
 		self.assertEqual(len(search(self.search_texts, "LORD")), 6748)
 
 	def test_every_passage_that_comes_with_the_app_has_its_words(self):
+		"""The readings of the plans and the verses to start learning with."""
 		verses = {name: get_verses(chapter) for name, _source, chapter in self.chapters}
-		passages = set()
+		passages = set(json.loads((APP / "library" / "memory_verses.json").read_text()))
 		for file in (APP / "plans").glob("*.json"):
 			passages |= {
 				passage for day in json.loads(file.read_text())["readings"] for passage in day.split()

@@ -99,7 +99,8 @@ page need a build.
 
 ## Private records
 
-Notes and highlights (Bit Mark), and how far a person is in a plan (Bit Plan Progress), belong to one person.
+Notes and highlights (Bit Mark), how far a person is in a plan (Bit Plan Progress), and the verses that they learn
+(Bit Memory Verse) belong to one person.
 
 - **A private doctype is a `PrivateDocument`** and has a line in `PRIVATE_DOCTYPES`, in `has_permission`,
   `permission_query_conditions` and `user_data_fields` of `hooks.py`, and one permission row: All, only for the
@@ -143,8 +144,17 @@ Notes and highlights (Bit Mark), and how far a person is in a plan (Bit Plan Pro
   reminder time was the last one in the person's time zone, and whether it has an email already.
 - **An email names no plan and no passage,** because a site manager can read every email that waits to be sent.
 
-- Plans lie in localStorage with `data/kept.ts`, and `data/mine.ts` adds up everything of a person: what waits, what a
-  guest has, and what goes at the end of a session. New kinds of records belong there too.
+## Memory verses
+
+- **`frontend/src/data/review.ts` alone knows when a verse comes back:** the waits, five a day at most, and what "Not
+  yet" does. The server only keeps the step and the day, and refuses what the rule cannot give. So a new wait or step
+  also changes `LAST_STEP` and `MOST_DAYS` in `bit_memory_verse.py`.
+- **There is one record for each person, Bible and passage,** and only `api/memory.py` writes it. The later answer
+  counts, by its day. Only `removed` takes a verse away or brings it back, so a late answer never does.
+- `library/memory_verses.json` holds the 52 verses to start with, in the numbers of English Bibles. Don't copy the
+  list of a published memory course.
+- Plans and memory verses lie in localStorage with `data/kept.ts`, and `data/mine.ts` adds up everything of a person:
+  what waits, what a guest has, and what goes at the end of a session. New kinds of records belong there too.
 
 ## Bible files
 
@@ -200,6 +210,6 @@ Run them before a commit. GitHub runs the same ones (`.github/workflows/`). Test
 | Tests | `bench --site <test site> run-tests --app bibleit` |
 | Tests of the frontend | `cd frontend && node --test && yarn typecheck` |
 | Uninstall leaves nothing behind | in the folder `sites` of the bench: `../env/bin/python ../apps/bibleit/scripts/check_uninstall.py <test site without Bibleit>` |
-| Frappe's code rules | `uvx semgrep scan --metrics=off --error --config <clone of frappe/semgrep-rules>/rules --config r/python.lang.correctness --exclude bit_mark.json --exclude bit_plan_progress.json .` |
+| Frappe's code rules | `uvx semgrep scan --metrics=off --error --config <clone of frappe/semgrep-rules>/rules --config r/python.lang.correctness --exclude bit_mark.json --exclude bit_plan_progress.json --exclude bit_memory_verse.json .` |
 | Known faults in the packages | `uvx pip-audit .` |
 | IBTools standards | `python3 <clone of IBToolsDev/.github>/scripts/check_standards.py --repo IBToolsDev/bibleit .` |
