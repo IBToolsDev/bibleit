@@ -5,9 +5,12 @@
 
 import json
 import zipfile
+from contextlib import suppress
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Barrier, BrokenBarrierError, Thread
 from unittest.mock import patch
+from uuid import uuid4
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -44,13 +47,16 @@ class ImporterTestCase(IntegrationTestCase):
 		self.write_file(RUTH)
 		self.enterContext(patch.object(importer, "get_file", return_value=self.file))
 
-		self.addCleanup(self.delete_work)
-		bible = {"title": "Test", "short_title": "Test", "language": "en"}
-		frappe.new_doc("Bit Work", **bible).insert(set_name=self.WORK)
+		self.add_work(self.WORK)
 
-	def delete_work(self):
+	def add_work(self, code: str):
+		self.addCleanup(self.delete_work, code)
+		bible = {"title": "Test", "short_title": "Test", "language": "en"}
+		frappe.new_doc("Bit Work", **bible).insert(set_name=code)
+
+	def delete_work(self, code: str):
 		frappe.db.rollback()
-		frappe.delete_doc_if_exists("Bit Work", self.WORK)
+		frappe.delete_doc_if_exists("Bit Work", code)
 		frappe.db.commit()
 
 	def write_file(self, *books: str):
@@ -127,6 +133,38 @@ class TestLoadWork(ImporterTestCase):
 				log_error.assert_called_once()
 				self.assertEqual(self.get_parts(), before)
 				self.assertTrue(can_read(self.WORK, "Guest"))
+
+	def test_two_bibles_can_load_at_once(self):
+		# New codes each time: the rows that another test deleted could still keep the two apart.
+		works, site = [f"test-{uuid4()}" for _number in range(2)], frappe.local.site
+		for work in works:
+			self.add_work(work)
+		frappe.db.commit()
+		at_once = Barrier(2)
+
+		def load(work: str):
+			with frappe.init_site(site):
+				frappe.connect()
+				delete = frappe.db.delete
+
+				def delete_and_wait(*args, **values):
+					"""For the other one, which comes only when nothing keeps it away."""
+					delete(*args, **values)
+					with suppress(BrokenBarrierError):
+						at_once.wait(timeout=0.5)
+
+				with patch.object(frappe.db, "delete", delete_and_wait):
+					importer.load_work(work)
+
+		threads = [Thread(target=load, args=(work,)) for work in works]
+		for thread in threads:
+			thread.start()
+		for thread in threads:
+			thread.join()
+
+		frappe.db.rollback()
+		for work in works:
+			self.assertEqual(frappe.db.get_value("Bit Work", work, ["status", "version"]), ("Ready", 1), work)
 
 	def test_a_bible_that_was_deleted_meanwhile_stays_away(self):
 		importer.load_work("test-none")

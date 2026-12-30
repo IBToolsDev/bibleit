@@ -84,6 +84,9 @@ def get_text(books: list[Book]) -> Text:
 
 def store(work: Document, text: Text) -> None:
 	"""One transaction: until its end everyone reads the old text."""
+	# Two loads at once would each lock the place where the other one writes. So the second one waits here.
+	frappe.db.get_value("DocType", "Bit Part", "name", for_update=True)
+
 	# The lock lets a second load of the same work wait, and finds out whether somebody has deleted it.
 	version = frappe.db.get_value("Bit Work", work.name, "version", for_update=True)
 	if version is None:
