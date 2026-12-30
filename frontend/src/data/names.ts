@@ -37,10 +37,18 @@ export function findPassage(typed: string, bible: Bible): string | undefined {
 }
 
 /** The names of the books of a Bible, ready to compare. Making them takes a moment, and a long plan asks for each line. */
-const known = new WeakMap<Bible, { code: string; names: string[] }[]>();
+let known = new WeakMap<Bible, { code: string; names: string[] }[]>();
+let personLanguage = "en";
+
+/** A person can also type the names of their own language: "Juan 3:16" opens John 3:16 in the KJV. */
+export function setNamesLanguage(language: string): void {
+	personLanguage = language.split("-")[0];
+	known = new WeakMap();
+}
+
 function getNames(bible: Bible): { code: string; names: string[] }[] {
-	const shortNames = NAMES[bible.language]?.names ?? {};
-	const make = () => bible.books.map(({ code, name, short_name }) => ({ code, names: [code, name, short_name, ...(shortNames[code] ?? [])].map(squeeze) }));
+	const usual = [...new Set([bible.language, personLanguage])].map((language) => NAMES[language]?.names ?? {});
+	const make = () => bible.books.map(({ code, name, short_name }) => ({ code, names: [code, name, short_name, ...usual.flatMap((names) => names[code] ?? [])].map(squeeze) }));
 	if (!known.has(bible)) known.set(bible, make());
 	return known.get(bible)!;
 }

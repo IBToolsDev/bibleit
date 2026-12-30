@@ -7,6 +7,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		<Row :icon="isPhone ? 'lucide-smartphone' : 'lucide-monitor-smartphone'" :label="deviceLabel" :value="waiting ? __('{0} waiting', [waiting]) : ''" @click="openSheet('device')" />
 		<Row icon="lucide-a-large-small" :label="__('Text settings')" @click="openSheet('text')" />
 		<Row v-if="reminder && (reminder.hour !== null || open.length)" icon="lucide-bell" :label="__('Reminder')" :value="reminder.hour === null ? __('Off') : getHour(reminder.hour)" @click="openSheet('reminder')" />
+		<Row v-if="language" icon="lucide-languages" :label="__('Language')" :value="language.title" @click="openSheet('language')" />
 		<Row icon="lucide-eye" :label="__('Who can see what')" @click="openSheet('sees')" />
 		<Row icon="lucide-circle-help" :label="__('Help')" :href="boot.manual_url" />
 		<Row v-if="boot.can_add_bibles" icon="lucide-settings" :label="__('Bibles of this site')" href="/desk/bit-work" />
@@ -14,6 +15,13 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			<Row icon="lucide-circle-user-round" :label="__('Account')" href="/me" />
 			<Row icon="lucide-log-out" :label="__('Sign out')" @click="openSheet('signout')" />
 		</template>
+	</FormSheet>
+
+	<FormSheet name="language" :title="__('Language')">
+		<Row v-for="one in boot.languages" :key="one.name" :lang="one.name" :label="one.title" :aria-pressed="one === language" @click="choose(one.name)">
+			<span v-if="one === language" class="lucide-check size-5 text-[var(--accent)]" aria-hidden="true" />
+		</Row>
+		<p class="mt-3 text-p-base text-ink-gray-7">{{ __("The words of the Bible stay as they are. The rest of this website changes for you too.") }}</p>
 	</FormSheet>
 
 	<FormSheet name="sees" :title="__('Who can see what')">
@@ -60,16 +68,16 @@ and is licensed under MIT No Attribution (MIT-0). -->
 import { Button, Switch } from "frappe-ui";
 import { computed, ref } from "vue";
 
-import { isOffline } from "@/data/api";
+import { isOffline, send } from "@/data/api";
 import type { Bible } from "@/data/bible";
-import { boot } from "@/data/boot";
+import { boot, refreshBoot } from "@/data/boot";
 import { eraseAll } from "@/data/erase";
 import { deleteBible, hasBook, isLoading, loadWanted, wanted } from "@/data/library";
 import { keepWords, onlyHereCount, otherCount as others, waitingCount as waiting } from "@/data/mine";
 import { isGuest } from "@/data/notes";
-import { person, signOut } from "@/data/person";
+import { hasSession, person, signOut } from "@/data/person";
 import { open, reminder } from "@/data/plans";
-import { isEnded } from "@/data/server";
+import { change, isEnded } from "@/data/server";
 import { __ } from "@/data/translate";
 import FormSheet from "@/parts/FormSheet.vue";
 import KeptHere from "@/parts/KeptHere.vue";
@@ -88,6 +96,22 @@ const sees = computed(() => [
 		: __("Whoever uses this device can open the app and read your notes. Sign out on a device that others use."),
 	__("The history of the browser lists every passage and search. The web server writes down which address opened which passage."),
 ]);
+
+// The app shows es-MX in Spanish, and a language that it does not speak in English.
+const language = computed(() => {
+	const find = (name: string) => boot.languages?.find((one) => one.name === name);
+	return find(boot.lang) ?? find(boot.lang.split("-")[0]) ?? find("en");
+});
+async function choose(name: string): Promise<void> {
+	const path = "method/bibleit.api.member.save_language";
+	try {
+		await (hasSession() ? change("POST", path, { language: name }) : send("POST", path, { language: name }));
+		await refreshBoot();
+		window.location.reload();
+	} catch (error) {
+		showError(error);
+	}
+}
 
 const isErasing = ref(false);
 async function erase(): Promise<void> {

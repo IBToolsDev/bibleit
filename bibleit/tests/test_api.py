@@ -6,7 +6,9 @@
 from unittest.mock import patch
 
 import frappe
+from frappe.auth import CookieManager
 from frappe.tests import IntegrationTestCase
+from frappe.translate import get_user_lang
 from frappe.utils import set_request
 
 from bibleit.api import member
@@ -42,6 +44,7 @@ class TestBoot(ReadTestCase):
 						"can_sign_up",
 						"manual_url",
 						"lang",
+						"languages",
 						"rtl",
 						"translations",
 					},
@@ -152,6 +155,37 @@ class TestPlace(ReadTestCase):
 		for method in (member.save_place, member.get_place):
 			with self.set_user("Guest"), self.assertRaises(frappe.PermissionError):
 				frappe.is_whitelisted(method)
+
+
+class TestLanguage(ReadTestCase):
+	def setUp(self):
+		super().setUp()
+		with self.set_user("Administrator"):
+			self.ruth = make_user("bit-ruth@example.com", "Ruth")
+
+	def test_the_languages_of_the_app_have_their_own_names(self):
+		self.assertEqual(
+			get_boot()["languages"],
+			[{"name": "en", "title": "English"}, {"name": "es", "title": "Español"}],
+		)
+
+	def test_a_person_keeps_it_with_the_account(self):
+		with self.set_user(self.ruth):
+			member.save_language("es")
+			self.assertEqual(get_user_lang(), "es")
+
+	def test_a_guest_keeps_it_in_the_cookie_of_frappe(self):
+		with self.set_user("Guest"):
+			set_request(method="POST", path="/api/method/bibleit.api.member.save_language")
+			frappe.local.cookie_manager = CookieManager()
+			member.save_language("es")
+			self.assertEqual(frappe.local.cookie_manager.cookies["preferred_language"]["value"], "es")
+		self.assertNotEqual(frappe.db.get_value("User", "Guest", "language"), "es")
+
+	def test_only_a_language_of_the_app(self):
+		for user in (self.ruth, "Guest"):
+			with self.subTest(user), self.set_user(user), self.assertRaises(frappe.ValidationError):
+				member.save_language("de")
 
 
 class TestLimits(IntegrationTestCase):

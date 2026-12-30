@@ -4,7 +4,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 <template>
 	<FormSheet name="goto" :title="__('Go to')">
 		<form v-if="sheet.bible" @submit.prevent="enter()">
-			<TextInput v-model="typed" size="lg" class="tall" :label="__('A passage or words')" placeholder="John 3:16" autocomplete="off" enterkeyhint="go" :autofocus="!isMobile" />
+			<TextInput v-model="typed" size="lg" class="tall" :label="__('A passage or words')" :placeholder="__('John 3:16')" autocomplete="off" enterkeyhint="go" :autofocus="!isMobile" />
 		</form>
 		<template v-if="sheet.bible && typed.trim()">
 			<Row v-for="one in found" :key="one.passage" icon="lucide-book-open" class="mt-1" :label="one.label" @click="go(one.passage)" />
@@ -138,7 +138,7 @@ function open(one: Book): void {
 /* Credit */
 const facts = computed(() => {
 	const { title, credit, license, source } = sheet.bible!;
-	return [[__("Title"), title], [__("Credit"), credit], [__("License"), license], [__("Source"), source]];
+	return [[__("Title"), title], [__("Credit"), __(credit)], [__("License"), license], [__("Source"), source]];
 });
 
 /* Text settings */

@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { type Bible, NAMES, getChapterTitle, getNeighbor, getReference } from "./bible.ts";
-import { findPassage, findPassages } from "./names.ts";
+import { findPassage, findPassages, setNamesLanguage } from "./names.ts";
 import { readPassage } from "./passages.ts";
 
 const cases = JSON.parse(readFileSync(new URL("../../../bibleit/tests/cases/names.json", import.meta.url), "utf-8"));
@@ -34,11 +34,20 @@ test("what has no clear meaning", () => {
 });
 
 test("every book is found by each of its names", () => {
-	for (const { code, name, short_name } of kjv.books) {
-		for (const one of [code, name, short_name, ...(NAMES.en!.names[code] ?? [])]) {
-			assert.equal(findPassage(one, kjv), code, one);
+	for (const [language, { names }] of Object.entries(NAMES) as [string, { names: Record<string, string[]> }][]) {
+		setNamesLanguage(language);
+		for (const { code, name, short_name } of kjv.books) {
+			for (const one of [code, name, short_name, ...(names[code] ?? [])]) assert.equal(findPassage(one, kjv), code, `${language} ${one}`);
 		}
 	}
+	setNamesLanguage("en");
+});
+
+test("a person can type the names of their language", () => {
+	setNamesLanguage("es-MX");
+	for (const [typed, passage] of cases.found_in_spanish) assert.equal(findPassage(typed, kjv), passage, typed);
+	setNamesLanguage("en");
+	assert.equal(findPassage("Juan 3:16", kjv), undefined);
 });
 
 test("each book that fits is on the list", () => {

@@ -4,6 +4,8 @@
 """What the app at /read needs to start, in one request. The phone keeps a copy for a start with no signal, so
 nothing private is in it. The keys are a contract with frontend/src/data/boot.ts."""
 
+from pathlib import Path
+
 import frappe
 from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.rate_limiter import rate_limit
@@ -27,9 +29,27 @@ def get_boot() -> dict:
 		"can_sign_up": not is_signup_disabled() and bool(EmailAccount.find_default_outgoing()),
 		"manual_url": MANUAL_URL,
 		"lang": lang,
+		"languages": get_languages(),
 		"rtl": bool(is_rtl()),
 		"translations": get_translations(lang) if lang != "en" else {},
 	}
+
+
+def get_languages() -> list[dict[str, str]]:
+	"""The languages that the app speaks, each with its own name."""
+	codes = [
+		"en",
+		*(
+			path.stem.replace("_", "-")
+			for path in Path(frappe.get_app_path("bibleit", "locale")).glob("*.po")
+		),
+	]
+	return frappe.get_all(
+		"Language",
+		{"name": ("in", codes), "enabled": 1},
+		["name", "language_name as title"],
+		order_by="language_name",
+	)
 
 
 def get_translations(lang: str) -> dict[str, str]:

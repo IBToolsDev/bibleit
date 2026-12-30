@@ -281,7 +281,7 @@ class TestInvitation(ReadTestCase):
 
 	def test_an_invitation_shows_what_the_group_reads(self):
 		page = self.assert_shows(f"read/join/{self.group['join_key']}", "Tuesday group")
-		self.assertIn('<p class="about">Leaders: Administrator</p>', page)
+		self.assertIn('<p class="about">Leader: Administrator</p>', page)
 		self.assertEqual(
 			re.findall(r'<a href="/read/([^"]+)">([^<]+)</a>', page),
 			[("JHN.1-2", "John 1-2"), ("PSA.1", "Psalm 1"), ("JHN.3.16", "John 3:16")],

@@ -13,7 +13,9 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		</div>
 		<div v-if="typing" class="h-[var(--keys,0px)]" />
 	</BottomSheet>
-	<Dialog v-else :open="open" :title="title" size="lg" @update:open="(value: boolean) => !value && dismissSheet()">
+	<!-- The Close button of Frappe UI speaks English only. -->
+	<Dialog v-else :open="open" :title="title" size="lg" :show-close-button="false" @update:open="(value: boolean) => !value && dismissSheet()">
+		<Button class="!absolute end-4 top-4" variant="ghost" icon="lucide-x" :label="__('Close')" @click="dismissSheet()" />
 		<div :autofocus="typing || undefined"><slot /></div>
 		<template v-if="$slots.actions" #actions>
 			<div class="w-full"><slot name="actions" /></div>
@@ -22,7 +24,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 </template>
 
 <script setup lang="ts">
-import { BottomSheet, Dialog } from "frappe-ui";
+import { BottomSheet, Button, Dialog } from "frappe-ui";
 import { computed } from "vue";
 
 import { dismissSheet, isMobile, sheet, type SheetName } from "@/ui";

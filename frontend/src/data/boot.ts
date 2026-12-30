@@ -6,6 +6,7 @@ import { reactive } from "vue";
 import { get } from "./api";
 import type { Bible, Work } from "./bible";
 import { keep, readKept } from "./settings";
+import { setNamesLanguage } from "./names";
 import { setTranslations } from "./translate";
 
 /** What `bibleit.api.boot.get_boot` answers. Nothing private is in it, so the phone keeps a copy. */
@@ -20,6 +21,8 @@ export interface Boot {
 	can_sign_up: boolean;
 	manual_url: string;
 	lang: string;
+	/** What the app speaks. A kept copy from before the choice has no such field. */
+	languages?: { name: string; title: string }[];
 	rtl: boolean;
 	translations: Record<string, string>;
 }
@@ -34,7 +37,12 @@ export async function loadBoot(): Promise<void> {
 	if (!kept) return applyBoot(await get<Boot>("boot.get_boot"));
 
 	applyBoot(kept);
-	refreshBoot().catch(() => {});
+	refreshBoot()
+		.then(() => {
+			// Words that are on the screen do not change by themselves. A phone that keeps nothing would do this forever.
+			if (boot.lang !== kept.lang && readKept<Boot>(KEPT)?.lang === boot.lang) window.location.reload();
+		})
+		.catch(() => {});
 }
 
 export async function refreshBoot(): Promise<void> {
@@ -44,6 +52,7 @@ export async function refreshBoot(): Promise<void> {
 function applyBoot(loaded: Boot): void {
 	Object.assign(boot, loaded);
 	setTranslations(loaded.translations);
+	setNamesLanguage(loaded.lang);
 	document.documentElement.lang = loaded.lang;
 	document.documentElement.dir = loaded.rtl ? "rtl" : "ltr";
 	keep(KEPT, loaded);

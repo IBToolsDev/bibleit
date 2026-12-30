@@ -1,1 +1,4 @@
+bibleit/library/catalog.json,bibleit.gettext_extractors.extract_catalog
+bibleit/plans/*.json,bibleit.gettext_extractors.extract_plan
 frontend/src/**.ts,frappe.gettext.extractors.javascript.extract
+frontend/src/**.vue,bibleit.gettext_extractors.extract_vue

@@ -57,7 +57,7 @@
 			{%- endfor %}
 		</ol>
 		{%- elif view == "invitation" %}
-		<p class="about">{{ _("Leaders: {0}").format(leaders | join(", ")) | e }}</p>
+		<p class="about">{{ (_("Leader: {0}") if leaders | length == 1 else _("Leaders: {0}")).format(leaders | join(", ")) | e }}</p>
 		<ul class="rows">
 			{%- for passage, reference in links %}
 			<li><a href="/read/{{ passage | e }}">{{ reference | e }}</a></li>
@@ -76,6 +76,6 @@
 		{%- endif %}
 	</main>
 	{%- if bible %}
-	<footer>{{ bible.title | e }}. {{ bible.credit | e }}</footer>
+	<footer>{{ bible.title | e }}. {{ _(bible.credit) | e }}</footer>
 	{%- endif %}
 </div>

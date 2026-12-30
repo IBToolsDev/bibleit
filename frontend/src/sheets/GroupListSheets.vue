@@ -18,7 +18,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 	<FormSheet name="reading" typing :title="step ? __('Change the reading') : days.length ? __('Next reading') : __('First reading')">
 		<form id="group-reading" class="grid gap-4" @submit.prevent="saveReading()">
-			<TextInput v-model="typed" size="lg" class="tall" :label="__('Passage')" placeholder="Mark 4-6; Psalm 4" autocomplete="off" enterkeyhint="next" />
+			<TextInput v-model="typed" size="lg" class="tall" :label="__('Passage')" :placeholder="__('Mark 4-6; Psalm 4')" autocomplete="off" enterkeyhint="next" />
 			<TextInput v-model="day" type="date" size="lg" class="tall" :label="__('Day')" :description="day && getLongDay(day)" />
 		</form>
 		<p v-if="isNew && group?.readings.length" class="mt-4 text-p-lg text-ink-gray-8">{{ REPLACES }}</p>
@@ -61,7 +61,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 	</FormSheet>
 
 	<FormSheet name="addverses" typing :title="__('Memory verse')">
-		<Textarea v-model="lines" size="lg" :rows="4" :label="__('One verse on each line')" placeholder="John 3:16" spellcheck="false" />
+		<Textarea v-model="lines" size="lg" :rows="4" :label="__('One verse on each line')" :placeholder="__('John 3:16')" spellcheck="false" />
 		<TextInput v-model="day" type="date" size="lg" class="tall mt-4" :label="__('Day')" :description="day && getLongDay(day)" />
 		<p v-if="added.length > 1" class="mt-3 text-p-base text-ink-gray-7">{{ __("Each next verse is a week later, so the last one is for {0}.", [getLongDay(added[added.length - 1].learn_by)]) }}</p>
 		<template #actions>

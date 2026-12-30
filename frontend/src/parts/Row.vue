@@ -14,6 +14,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			<span v-if="about" class="mt-0.5 block break-words text-p-base text-ink-gray-6"><bdi>{{ about }}</bdi></span>
 		</span>
 		<span v-if="value" class="max-w-[45%] text-end text-base text-ink-gray-6">{{ value }}</span>
+		<slot />
 	</component>
 </template>
 

@@ -19,7 +19,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				</li>
 			</ul>
 			<Button v-if="passages && passages.length > limit" size="lg" class="big mt-2 w-full" :label="__('More')" @click="more()" />
-			<p v-if="passages?.length" class="mt-4 text-p-base text-ink-gray-7">{{ boot.cross_references?.credit }}</p>
+			<p v-if="passages?.length" class="mt-4 text-p-base text-ink-gray-7">{{ __(boot.cross_references?.credit ?? "") }}</p>
 		</template>
 	</FormSheet>
 </template>

@@ -8,9 +8,11 @@ from zoneinfo import available_timezones
 
 import frappe
 from frappe import _
+from frappe.rate_limiter import rate_limit
 from frappe.sessions import get_csrf_token
 from frappe.utils import now
 
+from bibleit.api.boot import get_languages
 from bibleit.jobs.reminders import can_send_email, get_reminder_day
 from bibleit.library import can_read
 from bibleit.passages import read_passage
@@ -21,6 +23,21 @@ def get_session() -> dict[str, str]:
 	"""Whose session this is, and the token that Frappe wants with each change. The page has neither of them,
 	because the phone keeps the page."""
 	return {"user": frappe.session.user, "csrf_token": get_csrf_token()}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep: guest-whitelisted-method
+@rate_limit(limit=600, seconds=60)
+def save_language(language: str) -> None:
+	"""Show the whole website in this language: Frappe looks at the account, and for a guest at the cookie."""
+	if language not in [known["name"] for known in get_languages()]:
+		frappe.throw(_("Bibleit does not speak this language."))
+
+	if frappe.session.user == "Guest":
+		frappe.local.cookie_manager.set_cookie("preferred_language", language, max_age=365 * 24 * 60 * 60)
+		return
+	user = frappe.get_doc("User", frappe.session.user)
+	user.language = language
+	user.save(ignore_permissions=True)
 
 
 @frappe.whitelist(methods=["POST"])

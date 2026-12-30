@@ -20,6 +20,7 @@ a site manager adds the KJV and the cross-references, and everyone reads at `/re
 | `bibleit/plans/` | The reading plans that come with the app, and what a person reads next. See [Reading plans](#reading-plans). |
 | `bibleit/jobs/` | `reminders.py`: the email that a reading waits, looked at each hour. |
 | `frontend/` | The app that takes over that page: Vue and Frappe UI. See [The app](#the-app). |
+| `bibleit/locale/`, `bibleit/gettext_extractors.py` | The app in other languages, and how Frappe finds its texts. See [Words](#words). |
 | `bibleit/translations/en.csv` | The plain name of each doctype, because nobody knows what a Bit Work is. |
 | `bibleit/dock/`, `bibleit/bibleit/sidebar/`, `bibleit/bibleit/workspace/` | The place of Bibleit in the desk. |
 | `bibleit/__init__.py` | The version, and `MANUAL_URL`, the address of the manual. |
@@ -205,6 +206,14 @@ Notes and highlights (Bit Mark), how far a person is in a plan (Bit Plan Progres
 - The app has six words to learn: Bible, highlight, note, plan, memory verse and group. Don't add a second word
   for one of them.
 - Write "person" or "individual".
+- `bibleit/locale/` has the app in other languages. After you change a text, run
+  `bench generate-pot-file --app bibleit` and `bench update-po-files --app bibleit`, then write the Spanish in
+  `es.po`. `tests/test_translations.py` fails when a Spanish text is missing. Say "tú", and keep to the words that are
+  there already.
+- A language is offered in the app as soon as `bibleit/locale/` has its file. The choice is Frappe's own: the field
+  `language` of the User, and the cookie `preferred_language` for a guest.
+- In the frontend, don't put a template string inside another one in a file with `__()`. Frappe then misses every
+  later text of that file.
 
 ## The manual
 

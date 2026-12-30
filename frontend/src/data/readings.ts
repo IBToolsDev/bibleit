@@ -78,7 +78,7 @@ export function getName(bible: Bible, passage: string): string {
 export const MOST_STEPS = 1500;
 export const MOST_PASSAGES = 20;
 export const LONGEST_READINGS = 60_000;
-/** "Romans to Philemon", with the word for "to" in the language of the person, or with a sign between the two names. */
+/** "Romans to Philemon", with "to" in English or in the language of the person, or with a sign between the two names. */
 const DASHES = /\s*[-\u2013]\s*/;
 
 /** The books that somebody typed, such as "Ruth, Romans to Philemon". What fits no book, or more than one, is in *unread*. */
@@ -87,7 +87,7 @@ export function readBooks(typed: string, bible: Bible, to: string): { books: str
 	const books: string[] = [];
 	const unread: string[] = [];
 	for (const part of typed.split(/[,;\n]/).map((one) => one.trim()).filter(Boolean)) {
-		const names = [part.split(` ${to} `), part.split(DASHES)].find((names) => names.length === 2) ?? [part];
+		const names = [part.split(` ${to} `), part.split(" to "), part.split(DASHES)].find((names) => names.length === 2) ?? [part];
 		const ends = names.map((name) => findBooks(name, bible)).filter((found) => found.length === 1).map(([code]) => codes.indexOf(code));
 		if (ends.length < names.length || ends.at(-1)! < ends[0]) unread.push(part);
 		else books.push(...codes.slice(ends[0], ends.at(-1)! + 1).filter((code) => !books.includes(code)));

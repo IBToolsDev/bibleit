@@ -102,5 +102,22 @@
 		"john 3:16 and more",
 		"-",
 		"\u0000"
+	],
+	"found_in_spanish": [
+		["Juan 3:16", "JHN.3.16"],
+		["san juan 3.16", "JHN.3.16"],
+		["Jn 3:16", "JHN.3.16"],
+		["John 3:16", "JHN.3.16"],
+		["genesis 1", "GEN.1"],
+		["1 Corintios 13", "1CO.13"],
+		["1 jn 1:9", "1JN.1.9"],
+		["Salmo 23", "PSA.23"],
+		["sal 23", "PSA.23"],
+		["psalm 23", "PSA.23"],
+		["ez 3", "EZK.3"],
+		["Hechos 2:42-47", "ACT.2.42-47"],
+		["Fil 4:13", "PHP.4.13"],
+		["Santiago 1:5", "JAS.1.5"],
+		["apoc 22", "REV.22"]
 	]
 }

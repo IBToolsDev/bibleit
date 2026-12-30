@@ -4,7 +4,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 <template>
 	<div v-if="bible">
 		<form @submit.prevent="found.length === 1 && emit('pick', found[0])">
-			<TextInput v-model="typed" size="lg" class="tall" :label="label" placeholder="John 3:16" autocomplete="off" enterkeyhint="go" />
+			<TextInput v-model="typed" size="lg" class="tall" :label="label" :placeholder="__('John 3:16')" autocomplete="off" enterkeyhint="go" />
 		</form>
 		<p v-if="typed.trim() && !found.length" class="mt-3 text-p-lg text-ink-gray-7" role="status">{{ fault }}</p>
 		<ul class="mt-2 divide-y divide-outline-gray-1" :lang="bible.language" :dir="bible.direction">
@@ -40,7 +40,7 @@ const typed = ref("");
 const bible = computed(getOwnBible);
 
 const found = computed(() => findVerses(typed.value, bible.value!));
-const fault = computed(() => (/\p{L}.*\d/u.test(typed.value) ? __("No such passage. It has to be in one chapter.") : __("Type a passage, such as {0}", ["John 3:16"])));
+const fault = computed(() => (/\p{L}.*\d/u.test(typed.value) ? __("No such passage. It has to be in one chapter.") : __("Type a passage, such as {0}", [__("John 3:16")])));
 const shown = computed(() => (typed.value.trim() ? found.value : STARTERS.slice(0, limit.value)));
 
 const words = ref<Record<string, string>>({});

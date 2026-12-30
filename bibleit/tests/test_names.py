@@ -3,6 +3,7 @@
 
 """Passages as a person types them, with the names of the books in the KJV. The app has to pass the same cases."""
 
+import itertools
 import json
 import zipfile
 from pathlib import Path
@@ -36,20 +37,26 @@ class TestNames(UnitTestCase):
 	def test_what_people_type(self):
 		for typed, passage in CASES["found"]:
 			with self.subTest(typed=typed):
-				self.assertEqual(find_passage(typed, KJV), passage)
+				self.assertEqual(find_passage(typed, KJV, "en"), passage)
 
 	def test_what_has_no_clear_meaning(self):
 		for typed in (*CASES["unclear"], "a" * 5000, "1 " * 5000):
 			with self.subTest(typed=typed[:20]):
-				self.assertIsNone(find_passage(typed, KJV))
+				self.assertIsNone(find_passage(typed, KJV, "en"))
 
 	def test_every_book_is_found_by_each_of_its_names(self):
 		self.assertEqual([book["code"] for book in KJV["books"]], BOOKS)
-		for book in KJV["books"]:
-			short_names = NAMES["en"]["names"].get(book["code"], [])
+		for language, book in itertools.product(NAMES, KJV["books"]):
+			short_names = NAMES[language]["names"].get(book["code"], [])
 			for name in (book["code"], book["name"], book["short_name"], *short_names):
-				with self.subTest(name=name):
-					self.assertEqual(find_passage(name, KJV), book["code"])
+				with self.subTest(language=language, name=name):
+					self.assertEqual(find_passage(name, KJV, language), book["code"])
+
+	def test_a_person_can_type_the_names_of_their_language(self):
+		for typed, passage in CASES["found_in_spanish"]:
+			with self.subTest(typed=typed):
+				self.assertEqual(find_passage(typed, KJV, "es-MX"), passage)
+		self.assertIsNone(find_passage("Juan 3:16", KJV, "en"))
 
 	def test_one_psalm_has_a_name_of_its_own(self):
 		psalms, john = (

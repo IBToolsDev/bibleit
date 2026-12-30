@@ -4,7 +4,7 @@
 """The names of books, and passages as a person types them: "john 10:11-18", "1 cor 13" or "jn 3 16".
 
 `names.json` has the usual short names of each language, and what one psalm is called. The other names stand in
-the Bible itself.
+the Bible itself. A person can also type the names of their own language: "Juan 3:16" opens John 3:16 in the KJV.
 """
 
 import json
@@ -44,11 +44,11 @@ def get_reference(bible: dict, passage: Passage) -> str:
 	return f"{title}:{verse}" if last_verse == verse else f"{title}:{verse}-{last_verse}"
 
 
-def find_passage(typed: str, bible: dict) -> str | None:
-	"""The passage that a person means, or the code of a book when they name no chapter. None when no book has
-	this name, or when more than one can be meant."""
+def find_passage(typed: str, bible: dict, language: str) -> str | None:
+	"""The passage that a person means, or the code of a book when they name no chapter. *language* is that of the
+	person. None when no book has this name, or when more than one can be meant."""
 	match = TYPED.fullmatch(typed.strip()) if len(typed) <= MOST_SIGNS else None
-	code = find_book(match["name"], bible) if match else None
+	code = find_book(match["name"], bible, language) if match else None
 	if not code or not match["chapter"]:
 		return code
 
@@ -64,17 +64,16 @@ def find_passage(typed: str, bible: dict) -> str | None:
 	return text if read_passage(text) else None
 
 
-def find_book(name: str, bible: dict) -> str | None:
+def find_book(name: str, bible: dict, language: str) -> str | None:
 	"""The code of the book with exactly this name, else of the only one whose name starts like this."""
 	typed = squeeze(name)
-	short_names = NAMES.get(bible["language"], {}).get("names", {})
-	books = {
-		book["code"]: [
-			squeeze(one)
-			for one in (book["code"], book["name"], book["short_name"], *short_names.get(book["code"], []))
-		]
-		for book in bible["books"]
-	}
+	languages = {bible["language"], language.split("-")[0]}
+	usual = [NAMES[one]["names"] for one in languages if one in NAMES]
+	books = {}
+	for book in bible["books"]:
+		names = [book["code"], book["name"], book["short_name"]]
+		names += [one for short_names in usual for one in short_names.get(book["code"], [])]
+		books[book["code"]] = [squeeze(one) for one in names]
 
 	found = [code for code, names in books.items() if typed in names]
 	found = found or [code for code, names in books.items() if any(one.startswith(typed) for one in names)]

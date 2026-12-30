@@ -25,6 +25,7 @@ from bibleit.library import get_bibles
 from bibleit.library.names import find_passage, get_chapter_title, get_reference
 from bibleit.library.words import get_verses
 from bibleit.passages import OUR_WORDS, Passage, read_passage
+from bibleit.plans import SHIPPED
 
 no_cache = 1
 sitemap = 0
@@ -105,6 +106,8 @@ def get_plan_page(bible: dict, name: str) -> dict:
 		for number, line in enumerate(plan.readings.splitlines(), 1)
 	]
 	title, about = plan.title, cstr(plan.about)
+	if name in SHIPPED:
+		title, about = _(title), _(about)
 	return {"view": "plan", "title": title, "about": about, "steps": steps}
 
 
@@ -151,7 +154,7 @@ def get_passage_page(bible: dict, text: str, is_named: bool = True) -> dict:
 	first_chapters = {book["code"]: next(iter(book["last_verses"])) for book in bible["books"]}
 	passage = read_passage(f"{text}.{first_chapters[text]}" if text in first_chapters else text)
 	if not passage:
-		found = find_passage(text, bible)
+		found = find_passage(text, bible, frappe.local.lang)
 		if not found:
 			return get_start_page(bible, _("We could not read this address."))
 		frappe.local.flags.redirect_location = (
