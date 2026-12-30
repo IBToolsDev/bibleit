@@ -44,18 +44,19 @@ export function closeSheet(): void {
 	sheet.open = "";
 }
 
-/* A sheet comes and goes under the finger. The second tap of a double tap would hit what lies there now, so a tap on the
- * same spot counts again only after a moment. A click from the keys has the detail 0. */
+/* A sheet comes and goes under the finger, and so do a row and the button "More". The second tap of a double tap would hit
+ * what lies there now, so a tap on the same spot counts again only after a moment. A click from the keys has the detail 0. */
 let lastMove = -Infinity;
-let lastTap: { x: number; y: number } | null = null;
+let lastTap: { x: number; y: number; time: number; control: Element | null } | null = null;
+const isGone = () => !!lastTap?.control && performance.now() - lastTap.time < 400 && !lastTap.control.contains(document.elementFromPoint(lastTap.x, lastTap.y));
 window.addEventListener("keydown", () => (lastTap = null), true);
 window.addEventListener(
 	"click",
 	(event) => {
 		if (!event.detail) return;
-		const isSameSpot = lastTap && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < 40;
-		lastTap = { x: event.clientX, y: event.clientY };
-		if (!isSameSpot || performance.now() - lastMove > 400) return;
+		const [before, wasGone, x, y, time] = [lastTap, isGone(), event.clientX, event.clientY, performance.now()];
+		lastTap = { x, y, time, control: (event.target as Element).closest("a, button") };
+		if (!before || Math.hypot(x - before.x, y - before.y) >= 40 || (time - lastMove > 400 && !wasGone)) return;
 		event.preventDefault();
 		event.stopPropagation();
 	},
@@ -83,9 +84,10 @@ let smallWindow = -Infinity;
 for (const type of ["keydown", "pointerdown"]) {
 	window.addEventListener(type, () => document.querySelector(".editor-popover") && (smallWindow = performance.now()), true);
 }
-/** The person wants to leave the sheet without one of its buttons. */
+/** The person wants to leave the sheet without one of its buttons. The second press of a mouse beside the sheet that has
+ * just come or shrunk means no such thing, and it comes before its click. */
 export function dismissSheet(): void {
-	if (performance.now() - smallWindow > 500) closeSheet();
+	if (performance.now() - smallWindow > 500 && !isGone()) closeSheet();
 }
 
 /** The four colors of a highlight, with their names for whoever does not see them. */
