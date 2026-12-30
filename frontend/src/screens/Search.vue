@@ -43,7 +43,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				</div>
 			</details>
 			<p class="mt-1"><Credit :bible="bible" long /></p>
-			<ol class="divide-y divide-outline-gray-1 border-y border-outline-gray-1">
+			<ol ref="list" class="divide-y divide-outline-gray-1 border-y border-outline-gray-1" @keydown.enter="$event.repeat && $event.preventDefault()">
 				<li v-for="[passage, words] in seen.verses" :key="passage">
 					<RouterLink :to="`/${bible.name}/${passage}`" class="block py-4 hover:bg-surface-gray-2" :lang="bible.language" :dir="bible.direction">
 						<span class="text-lg-medium text-ink-gray-9">{{ getReference(bible, readPassage(passage)!) }}</span>
@@ -86,6 +86,7 @@ const typed = ref("");
 
 const isSearching = ref(false);
 const isLoadingMore = ref(false);
+const list = ref<HTMLElement>();
 const failure = ref("");
 const needsSignal = ref(false);
 
@@ -123,7 +124,13 @@ async function loadMore(): Promise<void> {
 	const { key, book, found, verses } = seen;
 	try {
 		const more = await searchLibrary(bible.value!, seen.question, { together: found!.together, book, offset: verses.length });
-		if (seen.found === found && seen.key === key) seen.verses = [...verses, ...more.verses];
+		if (seen.found !== found || seen.key !== key) return;
+		seen.verses = [...verses, ...more.verses];
+
+		// The button loses the focus while it waits, so the first new verse gets it, unless the person is elsewhere by now.
+		// An Enter that is still held down from "More" does not open that verse.
+		await nextTick();
+		if (document.activeElement === document.body) list.value?.querySelectorAll("a")[verses.length]?.focus({ preventScroll: true });
 	} catch (error) {
 		showFailure(error);
 	} finally {
