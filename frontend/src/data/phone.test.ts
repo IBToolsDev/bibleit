@@ -14,7 +14,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { type Answer, type Cursor, EMPTY, type Fields, GUEST, type Item, MemoryStore, Phone, type PhoneOptions, type Row, type Server, type Sheet, getChecksum } from "./phone.ts";
+import { type Answer, type Cursor, EMPTY, type Fields, GUEST, type Item, MemoryStore, Phone, type PhoneOptions, type Row, type Server, type Sheet, findExact, getChecksum } from "./phone.ts";
 
 const STORIES = Number(process.env.STORIES ?? 100);
 const VERSES = ["JHN.3.16", "PSA.23.1", "ROM.8.28"];
@@ -424,7 +424,7 @@ class Story {
 		const { phone } = window;
 		const luck = this.chance.next();
 		if (!phone.sheet) {
-			const verses = { passage: this.chance.pick(VERSES), bible: "kjv" };
+			const verses = { passage: this.chance.pick(VERSES), bible: this.lastText % 2 ? "bsb" : "kjv" };
 			const names = (await phone.getMarks()).filter((mark) => mark.passage === verses.passage).map((mark) => mark.name);
 			const name = names.length ? this.chance.pick(names.sort()) : null;
 			if (luck < 0.35) {
@@ -771,6 +771,28 @@ test("a note that is opened while another one closes keeps its words", async () 
 	phone.type("Second note");
 	await phone.closeSheet();
 	assert.deepEqual((await phone.getMarks()).map((mark) => `${mark.passage} ${mark.note}`).sort(), ["JHN.3.16 First", "JHN.3.17 Second note"]);
+});
+
+test("a mark that was made in one Bible is the mark of these verses in every Bible", async () => {
+	const verses = { passage: "JHN.3.16", bible: "kjv" };
+	let count = 0;
+	const phone = new Phone({ user: "ann", store: new MemoryStore(), server: {} as Server, hasSession: () => false, newName: () => `mark ${++count}`, lock: (task) => task() });
+	const getMarks = async () => (await phone.getMarks()).map((mark) => `${mark.name} ${mark.bible} ${mark.passage} ${mark.color}`);
+	const tapInOther = (color: string) => phone.tapColor(null, { ...verses, bible: "bsb" }, color);
+
+	await phone.tapColor(null, verses, "Yellow");
+	assert.equal(await tapInOther("Blue"), "mark 1");
+	assert.deepEqual(await getMarks(), ["mark 1 kjv JHN.3.16 Yellow Blue"]);
+	await tapInOther("Yellow");
+	assert.deepEqual(await getMarks(), ["mark 1 kjv JHN.3.16 Blue"]);
+	assert.equal(await tapInOther("Blue"), null);
+	assert.deepEqual(await getMarks(), []);
+});
+
+test("of two marks on the same verses the one of the open Bible comes first", () => {
+	const marks = [{ name: "a", passage: "JHN.3.16", bible: "kjv" }, { name: "b", passage: "JHN.3.16", bible: "bsb" }, { name: "c", passage: "JHN.3.17", bible: "web" }];
+	const find = (passage: string, bible: string) => findExact(marks, { passage, bible })?.name;
+	assert.deepEqual([find("JHN.3.16", "kjv"), find("JHN.3.16", "bsb"), find("JHN.3.16", "web"), find("JHN.3.17", "kjv"), find("JHN.3.18", "kjv")], ["a", "b", "a", "c", undefined]);
 });
 
 test("the checksum is the one of the server", () => {

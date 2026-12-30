@@ -119,6 +119,12 @@ const START: Cursor = ["2000-01-01T00:01:00.000000", ""];
 type Outcome = "done" | "held" | "later";
 type Verses = Pick<Fields, "passage" | "bible">;
 
+/** The mark on exactly these verses. A mark lies on them in every Bible, so one of another Bible counts too. */
+export function findExact<Kind extends Verses>(marks: Kind[], { passage, bible }: Verses): Kind | undefined {
+	const here = marks.filter((mark) => mark.passage === passage);
+	return here.find((mark) => mark.bible === bible) ?? here[0];
+}
+
 export class Phone {
 	readonly user: string;
 	sheet: Sheet | null = null;
@@ -179,7 +185,7 @@ export class Phone {
 		return this.options.lock(async () => {
 			const marks = await this.getMarks();
 			// The person can tap twice before the screen knows the first mark.
-			const mark = marks.find((one) => (name ? one.name === name : one.passage === verses.passage && one.bible === verses.bible));
+			const mark = name ? marks.find((one) => one.name === name) : findExact(marks, verses);
 			if (!isColored(marks, verses.passage, color)) {
 				if (!mark) return this.startMark(verses, { color });
 				await this.change(mark.name, { color: addColor(mark, color) });

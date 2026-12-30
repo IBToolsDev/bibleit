@@ -39,6 +39,7 @@ import { getReference } from "@/data/bible";
 import { getText } from "@/data/note";
 import { closeNote, marks, openName, openNote, typeNote } from "@/data/notes";
 import { readPassage } from "@/data/passages";
+import { findExact } from "@/data/phone";
 import { __ } from "@/data/translate";
 import FormSheet from "@/parts/FormSheet.vue";
 import { closeSheet, isPhone, sheet, showError } from "@/ui";
@@ -106,8 +107,9 @@ function remove(): void {
 		action: {
 			label: __("Undo"),
 			onClick: async () => {
-				const mark = marks.value.find((one) => one.passage === passage && one.bible === bible!.name && !one.note);
-				await openNote(mark?.name ?? null, { passage, bible: bible!.name });
+				const verses = { passage, bible: bible!.name };
+				const mark = findExact(marks.value.filter((one) => !one.note), verses);
+				await openNote(mark?.name ?? null, verses);
 				typeNote(text);
 				await closeNote();
 			},

@@ -5,7 +5,7 @@ import { type UseStore, clear, createStore, get, promisifyRequest, set } from "i
 import { computed, ref, shallowRef } from "vue";
 
 import { get as ask, request } from "./api";
-import { type Answer, type Cursor, type Fields, GUEST, type Item, type Mark, MemoryStore, Phone, type Row, type Server, type Store } from "./phone";
+import { type Answer, type Cursor, type Fields, GUEST, type Item, type Mark, MemoryStore, Phone, type Row, type Server, type Store, findExact } from "./phone";
 import { hasSession, person, readSession } from "./person";
 import { answer, canSend, change, makeName, makeSync, runAlone } from "./server";
 import { keep, readKept } from "./settings";
@@ -189,9 +189,9 @@ async function run(): Promise<void> {
 type Verses = Pick<Mark, "passage" | "bible">;
 
 /** The note or highlight on exactly these verses. */
-export function findMark({ passage, bible }: Verses): Mark | undefined {
-	const here = marks.value.filter((mark) => mark.passage === passage && mark.bible === bible);
-	return here.find((mark) => !secondNotes.value.has(mark.name)) ?? here[0];
+export function findMark(verses: Verses): Mark | undefined {
+	const first = marks.value.filter((mark) => !secondNotes.value.has(mark.name));
+	return findExact(first, verses) ?? findExact(marks.value, verses);
 }
 
 export async function tapColor(verses: Verses, color: string): Promise<void> {
