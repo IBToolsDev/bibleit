@@ -40,18 +40,19 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			</p>
 			<p v-else-if="mine || isLeftOut" class="flex min-h-11 flex-wrap items-center justify-center gap-x-2.5 border-t border-outline-gray-1 px-4 text-base text-ink-gray-8" role="status">
 				<span class="py-1">{{ isLeftOut ? __("The {0} has no such passage.", [address.bible.short_title]) : __("This link shows the {0}.", [address.bible.short_title]) }}</span>
-				<button v-if="mine" type="button" class="link text-base-medium" @click="router.push(getWay(mine, asked))">{{ __("Open it in your {0}.", [mine.short_title]) }}</button>
+				<button v-if="mine" type="button" class="link text-base-medium" @click="router.push(getWay(mine, asked, address.bible, route.query))">{{ __("Open it in your {0}.", [mine.short_title]) }}</button>
 			</p>
 			<button v-else-if="nextReading" type="button" class="flex min-h-11 w-full items-center justify-center gap-1.5 border-t border-outline-gray-1 px-4 text-base text-ink-gray-7 hover:text-ink-gray-9" @click="openReading()">
 				<bdi>{{ __("Next: {0}", [getName(address.bible, nextReading.open[0])]) }}</bdi><span class="lucide-arrow-right size-4 rtl:-scale-x-100" aria-hidden="true" />
 			</button>
 		</header>
 
-		<div class="mx-auto w-full max-w-[40rem] px-6 pb-28 pt-6 lg:pb-14 lg:pt-10" :style="{ paddingBottom: room ? `${room}px` : '' }">
-			<h1 class="quote mb-5 text-balance text-[2rem] leading-tight text-ink-gray-9" v-bind="language"><bdi>{{ title }}</bdi></h1>
+		<div class="mx-auto w-full px-6 pb-28 pt-6 lg:pb-14 lg:pt-10" :class="second ? 'max-w-[72rem] lg:px-10' : 'max-w-[40rem]'" :style="{ paddingBottom: room ? `${room}px` : '' }">
+			<h1 :class="page && second ? 'sr-only' : 'quote mb-5 text-balance text-[2rem] leading-tight text-ink-gray-9'" v-bind="language"><bdi>{{ title }}</bdi></h1>
 
+			<TwoBibles v-if="page && second" ref="twoBibles" :chapter="chapter!" :first="address.bible" :words="page.words" :second="second" :second-words="secondPage?.words ?? ''" :failure="secondFailure" :bar="barHeight" :aria-label="title" @click="onTap" @close="router.replace({ path: route.path })" @again="loadSecond()" />
 			<!-- eslint-disable-next-line vue/no-v-html -->
-			<article v-if="page" ref="words" class="scripture" :class="{ lines: text.lines, red: text.red }" v-bind="language" :aria-label="title" @click="onTap" v-html="page.words" />
+			<article v-else-if="page" class="scripture" :class="{ lines: text.lines, red: text.red }" v-bind="language" :data-work="address.bible.name" :aria-label="title" @click="onTap" v-html="page.words" />
 			<div v-else-if="failure" role="status">
 				<Drawing name="cloud" class="mb-4 [&_svg]:!ms-0" />
 				<p class="text-xl-semibold text-ink-gray-9">{{ failure === "signal" ? __("This chapter needs a signal") : __("This chapter did not load") }}</p>
@@ -59,7 +60,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				<template v-if="booksHere.length || othersHere.length">
 					<h2 class="mt-8 text-base-medium text-ink-gray-6">{{ isPhone ? __("On this phone") : __("On this device") }}</h2>
 					<Row v-for="bible in othersHere" :key="bible.name" icon="lucide-book-open" :label="getChapterTitle(bible, chapter!)" :aside="bible.title" @click="router.push(`/${bible.name}/${asked}`)" />
-					<Row v-for="book in booksHere" :key="book.code" icon="lucide-book-open" :label="book.name" @click="router.push(`/${address.bible.name}/${book.code}`)" />
+					<Row v-for="book in booksHere" :key="book.code" icon="lucide-book-open" :label="book.name" @click="router.push({ path: `/${address.bible.name}/${book.code}`, query: route.query })" />
 				</template>
 			</div>
 			<p v-else class="is-late flex items-center gap-2.5 text-p-lg text-ink-gray-7" role="status"><LoadingIndicator class="size-4" />{{ __("Waiting for the signal") }}</p>
@@ -68,10 +69,10 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				<div ref="end" />
 				<Teleport v-if="page" :to="endPlace"><ReadingEnd :bible="address.bible" :chapter="chapter!" /></Teleport>
 				<nav class="flex flex-wrap items-stretch gap-2.5 print:hidden" :aria-label="__('Chapters')">
-					<RouterLink v-if="before" :to="`/${address.bible.name}/${before}`" class="flex min-h-14 min-w-14 items-center justify-center rounded-6 bg-surface-gray-2 text-ink-gray-7 hover:bg-surface-gray-3" :aria-label="getChapterTitle(address.bible, before)">
+					<RouterLink v-if="before" :to="{ path: `/${address.bible.name}/${before}`, query: route.query }" class="flex min-h-14 min-w-14 items-center justify-center rounded-6 bg-surface-gray-2 text-ink-gray-7 hover:bg-surface-gray-3" :aria-label="getChapterTitle(address.bible, before)">
 						<span class="lucide-arrow-left size-5 rtl:-scale-x-100" aria-hidden="true" />
 					</RouterLink>
-					<RouterLink v-if="after" :to="`/${address.bible.name}/${after}`" class="flex min-h-14 flex-1 items-center justify-between gap-3 rounded-6 bg-surface-gray-2 px-5 text-xl-medium text-ink-gray-9 hover:bg-surface-gray-3">
+					<RouterLink v-if="after" :to="{ path: `/${address.bible.name}/${after}`, query: route.query }" class="flex min-h-14 flex-1 items-center justify-between gap-3 rounded-6 bg-surface-gray-2 px-5 text-xl-medium text-ink-gray-9 hover:bg-surface-gray-3">
 						<bdi>{{ getChapterTitle(address.bible, after) }}</bdi><span class="lucide-arrow-right size-5 text-ink-gray-6 rtl:-scale-x-100" aria-hidden="true" />
 					</RouterLink>
 				</nav>
@@ -79,10 +80,10 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			</div>
 		</div>
 
-		<VerseFoot ref="verseFoot" :bible="address.bible" :passage="picked" @close="drop()" @share="sharePicked()" />
-		<Foot ref="noteFoot" :open="note > 0" :title="__('Footnote {0}', [noteLetter])" @close="note = 0">
+		<VerseFoot ref="verseFoot" :bible="tapped.bible" :passage="picked" @close="drop()" @share="sharePicked()" />
+		<Foot ref="noteFoot" :open="note > 0" :title="__('Footnote {0}', [shownNote.letter])" :aside="second ? shownNote.bible?.short_title : ''" @close="note = 0">
 			<!-- eslint-disable-next-line vue/no-v-html -->
-			<p class="quote pb-3 pt-1 text-[18px] leading-relaxed text-ink-gray-9" v-bind="language" v-html="shownNote" />
+			<p class="quote pb-3 pt-1 text-[18px] leading-relaxed text-ink-gray-9" :lang="shownNote.bible?.language" :dir="shownNote.bible?.direction" v-html="shownNote.words" />
 		</Foot>
 	</template>
 </template>
@@ -112,16 +113,17 @@ import Drawing from "@/parts/Drawing.vue";
 import Foot from "@/parts/Foot.vue";
 import ReadingEnd from "@/parts/ReadingEnd.vue";
 import Row from "@/parts/Row.vue";
+import TwoBibles from "@/parts/TwoBibles.vue";
 import VerseFoot from "@/parts/VerseFoot.vue";
 import WhichBible from "@/parts/WhichBible.vue";
 import YouButton from "@/parts/YouButton.vue";
-import { getVerseNodes, getWay } from "@/read";
-import { getStripes, isBarHidden, isMobile, isPhone, moveTo, openSheet } from "@/ui";
+import { getVerseNodes, getWay, getWordsBox } from "@/read";
+import { getStripes, isBarHidden, isMobile, isPhone, isWide, moveTo, openSheet } from "@/ui";
 
 const route = useRoute();
 const router = useRouter();
 const bar = ref<HTMLElement>();
-const words = ref<HTMLElement>();
+const twoBibles = ref<InstanceType<typeof TwoBibles>>();
 
 /* What the address shows. The place of the person counts only at the moment when the address opens. */
 const address = shallowRef<Address>();
@@ -135,7 +137,7 @@ function readRoute(): void {
 	const stop = readPassage((getStop() ?? place).passage);
 	const stopped = own && stop && hasStart(own, stop) ? writePassage(stop) : undefined;
 	address.value = own && !question.value ? readAddress(path, boot.bibles, own, stopped) : undefined;
-	if (address.value?.redirect) router.replace(address.value.redirect);
+	if (address.value?.redirect) router.replace({ path: address.value.redirect, query: route.query });
 	if (address.value?.showsBooks) openSheet("goto", { bible: address.value.bible });
 }
 readRoute();
@@ -162,10 +164,15 @@ const before = computed(() => address.value && getNeighbor(address.value.bible, 
 const after = computed(() => address.value && getNeighbor(address.value.bible, chapter.value!, 1));
 /** The passage of the address, else the chapter. */
 const asked = computed(() => (address.value?.isAsked ? address.value.passage : chapter.value!));
+/** The Bible beside it, which ?with= names. A narrow screen keeps the address, for a tablet that is turned. */
+const second = computed(() => {
+	const bible = address.value && isWide.value ? findBible([route.query.with].flat()[0]) : undefined;
+	return bible?.name === address.value?.bible.name ? undefined : bible;
+});
 /** The Bible of the person, while the page shows another one. */
 const mine = computed(() => {
 	const own = findBible(myBible.work);
-	return own?.name === address.value?.bible.name ? undefined : own;
+	return [address.value?.bible.name, second.value?.name].includes(own?.name) ? undefined : own;
 });
 const booksHere = computed(() => address.value?.bible.books.filter((book) => hasBook(address.value!.bible, book.code)) ?? []);
 
@@ -178,7 +185,7 @@ const nextReading = computed(() => {
 function openReading(): void {
 	const { plan, step, open } = nextReading.value!;
 	choose(plan, step);
-	router.push(`/${address.value!.bible.name}/${open[0]}`);
+	router.push({ path: `/${address.value!.bible.name}/${open[0]}`, query: route.query });
 }
 
 /* The words */
@@ -218,6 +225,48 @@ async function load(): Promise<void> {
 }
 watch(key, load, { immediate: true });
 
+/* The words of the second Bible. The first one never waits for them. */
+const secondHtml = ref("");
+const secondPage = computed(() => (secondHtml.value ? dress(secondHtml.value) : null));
+const secondFailure = ref<"" | "signal" | "other" | "missing">("");
+const secondKey = computed(() => second.value && `${second.value.name}/${chapter.value}/${second.value.version}`);
+
+async function loadSecond(): Promise<void> {
+	const opening = secondKey.value;
+	secondFailure.value = secondHtml.value = "";
+	if (!opening) return;
+	if (!hasStart(second.value!, readPassage(chapter.value)!)) return void (secondFailure.value = "missing");
+	try {
+		const loaded = await loadChapter(second.value!, chapter.value!);
+		if (opening === secondKey.value) await putBeside(loaded);
+	} catch (error) {
+		if (opening === secondKey.value) secondFailure.value = error instanceof ApiError && error.isNoAnswer ? "signal" : "other";
+	}
+}
+watch(secondKey, loadSecond, { immediate: true });
+
+/** The rows grow with the second Bible, and the verse at the top stays where it is. */
+async function putBeside(loaded: string): Promise<void> {
+	const top = getTopVerse();
+	const before = top?.getBoundingClientRect().top;
+	secondHtml.value = loaded;
+	await nextTick();
+	paint();
+	if (top && window.scrollY) moveTo(window.scrollY + top.getBoundingClientRect().top - before!);
+}
+
+/* A second Bible comes, goes or changes. */
+watch(
+	() => second.value?.name,
+	async () => {
+		if (!address.value) return;
+		if (tapped.value.bible.name !== tappedWork.value) note.value = 0;
+		if (!html.value) return;
+		await arrive();
+		if (picked.value) await keepInSight();
+	},
+);
+
 async function findChapterElsewhere(bible: Bible, chapter: string): Promise<Bible[]> {
 	const others = boot.bibles.filter((one) => one.name !== bible.name);
 	const isHere = await Promise.all(others.map((one) => hasChapter(one, chapter)));
@@ -234,7 +283,15 @@ watch(
 	{ immediate: true },
 );
 
-const getBarHeight = () => bar.value?.offsetHeight ?? 0;
+const getBarHeight = () => (bar.value?.offsetHeight ?? 0) + (twoBibles.value?.names?.offsetHeight ?? 0);
+/* The names of two Bibles stand under the bar, which grows with a line in it and with larger text. */
+const barHeight = ref(0);
+const observer = new ResizeObserver(() => (barHeight.value = bar.value?.offsetHeight ?? 0));
+watch(bar, () => {
+	observer.disconnect();
+	if (bar.value) observer.observe(bar.value);
+});
+onUnmounted(() => observer.disconnect());
 
 /** Mark the passage of the address and move to it, or to the verse where the person stopped. */
 async function arrive(): Promise<void> {
@@ -260,12 +317,12 @@ const lastVerse = computed(() => {
 	return passage?.lastVerse && `${passage.book}.${passage.lastChapter}` === chapter.value ? passage.lastVerse : 0;
 });
 watch(
-	[page, lastVerse],
+	[page, lastVerse, second],
 	async () => {
 		await nextTick();
 		const nodes = getVerseNodes();
 		const at = nodes.filter((one) => getSpan(one.dataset.v!)[0] <= lastVerse.value).length - 1;
-		const block = Array.from(words.value?.children ?? []).find((one) => at >= 0 && one.contains(nodes[at]));
+		const block = Array.from(getWordsBox()?.children ?? []).find((one) => at >= 0 && one.contains(nodes[at]));
 		// The paragraph can go on for a long time after the passage.
 		if (block) (block.contains(nodes[at + 1]) ? nodes[at] : block).after(endPlace);
 		else end.value?.append(endPlace);
@@ -275,9 +332,10 @@ watch(
 
 /* Your place: the verse at the top of the screen, once the page stands still. */
 let timer = 0;
+const getTopVerse = () => getVerseNodes().find((node) => node.getBoundingClientRect().bottom > getBarHeight() + 8);
 function keepPlace(): void {
 	if (!html.value || !address.value) return;
-	const top = getVerseNodes().find((node) => node.getBoundingClientRect().bottom > getBarHeight() + 8);
+	const top = getTopVerse();
 	const verse = top ? getSpan(top.dataset.v!)[0] : 1;
 	keepStop(address.value.bible.name, `${chapter.value}.${verse}`);
 }
@@ -301,6 +359,11 @@ function drop(): void {
 	anchor = null;
 }
 const note = ref(0);
+/* Of two Bibles, the one that was tapped last. The foot speaks of its words. */
+const tappedWork = ref("");
+const tapped = computed(() =>
+	second.value?.name === tappedWork.value ? { bible: second.value, html: secondHtml.value, page: secondPage.value } : { bible: address.value!.bible, html: html.value, page: page.value },
+);
 const verseFoot = ref<InstanceType<typeof VerseFoot>>();
 const noteFoot = ref<InstanceType<typeof Foot>>();
 
@@ -311,14 +374,16 @@ function onTap(event: MouseEvent): void {
 	const mark = target.closest<HTMLElement>(".foot-mark");
 	if (mark) {
 		drop();
+		tappedWork.value = mark.closest<HTMLElement>("[data-work]")!.dataset.work!;
 		note.value = Number(mark.dataset.note);
 		return;
 	}
 	// Whoever selects words with a finger or a mouse does not tap a verse.
-	const label = target.closest<HTMLElement>("[data-v]")?.dataset.v;
-	if (!label || !window.getSelection()?.isCollapsed) return;
+	const tappedVerse = target.closest<HTMLElement>("[data-v]");
+	if (!tappedVerse || !window.getSelection()?.isCollapsed) return;
 	note.value = 0;
-	const span = getSpan(label);
+	tappedWork.value = tappedVerse.closest<HTMLElement>("[data-work]")!.dataset.work!;
+	const span = getSpan(tappedVerse.dataset.v!);
 	if (anchor?.[0] === span[0]) return drop();
 	anchor ??= span;
 	const { book, chapter: number } = readPassage(chapter.value)!;
@@ -351,34 +416,35 @@ function paint(): void {
 
 /* What was tapped stands above the sheet: the page gets room for it, and moves only as far as it must. */
 const room = ref(0);
-watch([picked, note, marks], async () => {
+watch([picked, note, tappedWork, marks], keepInSight);
+async function keepInSight(): Promise<void> {
 	await nextTick();
 	paint();
 	const foot = picked.value ? verseFoot.value?.getBox() : noteFoot.value?.box;
 	room.value = foot ? foot.offsetHeight + 32 : 0;
 	if (!foot) return;
 	await nextTick();
-	const selector = picked.value ? ".is-picked" : `[data-note="${note.value}"]`;
-	const boxes = Array.from(words.value!.querySelectorAll(selector), (node) => node.getBoundingClientRect());
+	const selector = picked.value ? ".is-picked" : getNoteSelector();
+	const boxes = Array.from(getWordsBox()?.querySelectorAll(selector) ?? [], (node) => node.getBoundingClientRect());
 	const [top, bottom] = [Math.min(...boxes.map((box) => box.top)), Math.max(...boxes.map((box) => box.bottom))];
 	const [first, last] = [getBarHeight() + 12, window.innerHeight - foot.offsetHeight - 16];
 	if (top < first || bottom - top > last - first) moveTo(window.scrollY + top - first);
 	else if (bottom > last) moveTo(window.scrollY + bottom - last);
-});
+}
 
 /* The words stay while a sheet slides away. */
-const shownNote = ref("");
-const noteLetter = ref("");
-watch(note, () => {
-	if (!note.value || !page.value) return;
-	shownNote.value = page.value.notes[note.value - 1];
-	noteLetter.value = words.value!.querySelector(`[data-note="${note.value}"]`)!.textContent!;
+const shownNote = shallowRef<{ bible?: Bible; letter: string; words: string }>({ letter: "", words: "" });
+const getNoteSelector = () => `[data-work="${tappedWork.value}"] [data-note="${note.value}"]`;
+watch([note, tappedWork], () => {
+	const { bible, page } = tapped.value;
+	if (note.value && page) shownNote.value = { bible, letter: document.querySelector(getNoteSelector())!.textContent!, words: page.notes[note.value - 1] };
 });
 
 function sharePicked(): void {
+	const { bible, html } = tapped.value;
 	const passage = readPassage(picked.value);
-	const chosen = Array.from(getVerses(html.value)).filter(([label]) => isIn(label, passage));
+	const chosen = Array.from(getVerses(html)).filter(([label]) => isIn(label, passage));
 	const words = getQuote(chosen.map(([, words]) => words).join(" "));
-	openSheet("share", { bible: address.value!.bible, passage: picked.value, words });
+	openSheet("share", { bible, passage: picked.value, words });
 }
 </script>

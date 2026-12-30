@@ -28,16 +28,17 @@ and is licensed under MIT No Attribution (MIT-0). -->
 <script setup lang="ts">
 import { Button } from "frappe-ui";
 import { ref, watch } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 
 import { getReference, hasStart } from "@/data/bible";
-import { boot } from "@/data/boot";
+import { boot, findBible, getOwnBible } from "@/data/boot";
 import { loadRelated, loadWords } from "@/data/library";
 import { readPassage, writePassage } from "@/data/passages";
 import { __ } from "@/data/translate";
 import FormSheet from "@/parts/FormSheet.vue";
 import { closeSheet, sheet } from "@/ui";
 
+const route = useRoute();
 const router = useRouter();
 const PAGE = 10;
 /** The first of the verses that somebody tapped. */
@@ -84,7 +85,10 @@ async function addWords(): Promise<void> {
 }
 
 function go(passage: string): void {
+	const shown = sheet.bible!.name;
+	// Two Bibles side by side keep their places, also when these words are of the second one.
+	const first = route.query.with === shown ? (findBible([route.params.address].flat()[0]) ?? getOwnBible())!.name : shown;
 	closeSheet();
-	router.push(`/${sheet.bible!.name}/${passage}`);
+	router.push({ path: `/${first}/${passage}`, query: route.query });
 }
 </script>

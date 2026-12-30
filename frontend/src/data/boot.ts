@@ -5,8 +5,9 @@ import { reactive } from "vue";
 
 import { get } from "./api";
 import type { Bible, Work } from "./bible";
-import { keep, myBible, readKept } from "./settings";
+import { sortBibles } from "./mybible";
 import { setNamesLanguage } from "./names";
+import { keep, myBible, readKept } from "./settings";
 import { setTranslations } from "./translate";
 
 /** What `bibleit.api.boot.get_boot` answers. Nothing private is in it, so the phone keeps a copy. */
@@ -60,6 +61,9 @@ function applyBoot(loaded: Boot): void {
 }
 
 export const findBible = (code: string | null | undefined): Bible | undefined => boot.bibles.find((bible) => bible.name === code);
+
+/** The Bibles in the order of the sheet Bibles: the language of the app first, then by title. */
+export const listBibles = (): Bible[] => sortBibles(boot.bibles, boot.lang.split("-")[0]);
 
 /** The Bible of the person. While there is none, the one for new readers, else the first one that the site added. */
 export function getOwnBible(): Bible | undefined {

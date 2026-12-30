@@ -52,6 +52,13 @@ body {
 .scripture.lines [data-v] + [data-v] {
 	margin-top: 0.45em;
 }
+/* Two Bibles side by side (src/parts/TwoBibles.vue): the space around a verse comes from its row. */
+.beside [role="cell"] > :first-child {
+	margin-top: 0;
+}
+.beside [role="cell"] > :last-child {
+	margin-bottom: 0;
+}
 .scripture [data-v] {
 	cursor: pointer;
 	border-radius: 3px;

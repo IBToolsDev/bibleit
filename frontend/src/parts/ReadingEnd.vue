@@ -22,7 +22,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 <script setup lang="ts">
 import { Button } from "frappe-ui";
 import { computed } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 
 import { type Bible, getChapterTitle } from "@/data/bible";
 import { isGroupKey } from "@/data/group";
@@ -31,6 +31,7 @@ import { getChapters } from "@/data/readings";
 
 /** The end of a passage of a plan, with Done under its last chapter. */
 const props = defineProps<{ bible: Bible; chapter: string }>();
+const route = useRoute();
 const router = useRouter();
 const isLast = (passage?: string) => Boolean(passage) && getChapters(passage!).at(-1) === props.chapter;
 const isOver = computed(() => isLast(finished.value?.passage));
@@ -42,6 +43,6 @@ const isTogether = computed(() => Boolean(reading.value && canFinishTogether(rea
 
 function tickPassage(): void {
 	const next = finish(reading.value!);
-	if (next) router.push(`/${props.bible.name}/${next}`);
+	if (next) router.push({ path: `/${props.bible.name}/${next}`, query: route.query });
 }
 </script>

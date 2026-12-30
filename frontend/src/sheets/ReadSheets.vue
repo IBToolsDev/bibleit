@@ -30,15 +30,16 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		</div>
 	</FormSheet>
 
-	<FormSheet name="bibles" :title="__('Bibles')">
+	<!-- The Bible of the page, or the second one beside it. -->
+	<FormSheet :name="isSecond ? 'second' : 'bibles'" :title="__('Bibles')">
 		<ul v-if="sheet.bible" class="divide-y divide-outline-gray-1">
 			<li v-for="bible in bibles" :key="bible.name" class="flex items-center gap-1">
-				<button type="button" class="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-5 py-2.5 text-start" :class="unreachable.has(bible.name) ? '' : 'hover:bg-surface-gray-2'" :disabled="unreachable.has(bible.name)" :aria-current="bible.name === sheet.bible.name" @click="pick(bible)">
+				<button type="button" class="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-5 py-2.5 text-start" :class="unreachable.has(bible.name) ? '' : 'hover:bg-surface-gray-2'" :disabled="unreachable.has(bible.name)" :aria-current="bible.name === current" @click="pick(bible)">
 					<span class="min-w-0 flex-1">
 						<span class="block break-words text-lg leading-snug" :class="unreachable.has(bible.name) ? 'text-ink-gray-6' : 'text-ink-gray-9'"><bdi>{{ bible.title }}</bdi></span>
 						<span class="mt-0.5 block text-base text-ink-gray-6"><bdi>{{ getLanguageName(bible) }}</bdi>, <bdi>{{ bible.short_title }}</bdi><template v-if="unreachable.has(bible.name)">, {{ __("needs a signal") }}</template></span>
 					</span>
-					<span v-if="bible.name === sheet.bible.name" class="lucide-check size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+					<span v-if="bible.name === current" class="lucide-check size-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
 				</button>
 				<button type="button" class="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-gray-7 hover:bg-surface-gray-2" :aria-label="__('{0}: credit and license', [bible.title])" @click="openSheet('credit', { bible })">
 					<span class="lucide-info size-5" aria-hidden="true" />
@@ -86,13 +87,13 @@ and is licensed under MIT No Attribution (MIT-0). -->
 <script setup lang="ts">
 import { Button, Switch, TabButtons, TextInput } from "frappe-ui";
 import { computed, ref, watch } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 
 import { isOffline } from "@/data/api";
 import { type Bible, type Book, getBook, getChapter, getChapterTitle, getReference, hasStart } from "@/data/bible";
-import { boot } from "@/data/boot";
+import { listBibles } from "@/data/boot";
 import { hasChapter } from "@/data/library";
-import { getLanguageName, sortBibles } from "@/data/mybible";
+import { getLanguageName } from "@/data/mybible";
 import { findPassages } from "@/data/names";
 import { BOOKS, readPassage } from "@/data/passages";
 import { chooseBible } from "@/data/place";
@@ -104,6 +105,7 @@ import { getWay } from "@/read";
 import { copy, getAddress, getShareText, needsCredit, share } from "@/share";
 import { closeSheet, isMobile, isPhone, openSheet, sheet } from "@/ui";
 
+const route = useRoute();
 const router = useRouter();
 
 /* Go to */
@@ -150,7 +152,7 @@ function go(passage: string): void {
 	}
 	closeSheet();
 	// Forced, so that the page also moves back to a passage that it already has as its address.
-	router.push({ path: `/${sheet.bible!.name}/${passage}`, force: true });
+	router.push({ path: `/${sheet.bible!.name}/${passage}`, query: route.query, force: true });
 }
 function open(one: Book): void {
 	const chapters = Object.keys(one.last_verses);
@@ -159,22 +161,27 @@ function open(one: Book): void {
 }
 
 /* Bibles */
-const bibles = computed(() => sortBibles(boot.bibles, boot.lang.split("-")[0]));
+const isSecond = ref(false);
+const current = computed(() => (isSecond.value ? route.query.with : sheet.bible!.name));
+const bibles = computed(() => listBibles().filter((bible) => !isSecond.value || bible.name !== sheet.bible!.name));
 /** The Bibles whose words cannot come now. */
 const unreachable = ref(new Set<string>());
 watch(
 	() => [sheet.open, isOffline.value] as const,
 	async ([name, isCutOff]) => {
-		if (name !== "bibles") return;
+		if (name !== "bibles" && name !== "second") return;
+		isSecond.value = name === "second";
 		const isHere = await Promise.all(bibles.value.map((bible) => !isCutOff || hasChapter(bible, getChapter(sheet.passage))));
 		unreachable.value = new Set(bibles.value.filter((_bible, place) => !isHere[place]).map((bible) => bible.name));
 	},
 );
-/** This Bible is the one of the person from now on, and the page stays where it is. */
+/** This Bible is the one of the person from now on, or the second one, and the page stays where it is. */
 function pick(bible: Bible): void {
-	chooseBible(bible);
+	const isBeside = isSecond.value;
 	closeSheet();
-	if (bible.name !== sheet.bible!.name) router.push(getWay(bible, sheet.passage));
+	if (isBeside) return void router.replace({ path: route.path, query: { ...route.query, with: bible.name } });
+	chooseBible(bible);
+	if (bible.name !== sheet.bible!.name) router.push(getWay(bible, sheet.passage, sheet.bible!, route.query));
 }
 
 /* Credit */

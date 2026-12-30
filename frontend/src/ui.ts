@@ -19,10 +19,13 @@ function media(query: string): Ref<boolean> {
 /** Phones and tablets get sheets from below, and a wide screen gets the bar at the side and dialogs. */
 export const isMobile = media("(max-width: 1023.98px)");
 
+/** Room for two Bibles side by side, also on a tablet that lies on its side. */
+export const isWide = media("(min-width: 900px)");
+
 /** What the words call it: this phone, and on a tablet or a computer this device. */
 export const isPhone = media("(max-width: 639.98px)");
 
-export type SheetName = "" | "goto" | "bibles" | "text" | "credit" | "share" | "you" | "device" | "language" | "erase" | "note" | "related" | "signin" | "mine" | "signout" | "sees" | "startplan" | "makeplan" | "goon" | "shareplan" | "reminder" | "learnverse" | "verse" | GroupSheetName;
+export type SheetName = "" | "goto" | "bibles" | "text" | "credit" | "share" | "you" | "device" | "language" | "erase" | "note" | "related" | "second" | "signin" | "mine" | "signout" | "sees" | "startplan" | "makeplan" | "goon" | "shareplan" | "reminder" | "learnverse" | "verse" | GroupSheetName;
 type GroupSheetName = "namegroup" | "groupreading" | "groupplan" | "reading" | "readings" | "groupverses" | "addverses" | "groupverse" | "person" | "newlink" | "invite" | "leavegroup" | "deletegroup" | "showreading";
 
 /** The open sheet and what it is about. *name* is that of a note, a plan or a group, or the key of a memory verse. *part*
