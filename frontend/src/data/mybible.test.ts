@@ -31,6 +31,15 @@ test("the Bible of the account wins until the person chooses one here", () => {
 	assert.equal(takeAccount(chosen, kjv), chosen);
 });
 
+test("whoever never chose reads on in the Bible where they stopped, on a device that knows none", () => {
+	const getMine = (mine: MyBible, chosen?: Bible, stopped?: Bible) => takeFirst(takeAccount(mine, chosen), stopped);
+	assert.deepEqual(getMine(NOTHING, undefined, kjv), { work: "kjv", short_title: "KJV", isChosen: false });
+	assert.equal(getMine(NOTHING, bsb, kjv).work, "bsb");
+	// They read a link in the KJV elsewhere, and this device has its Bible already.
+	assert.equal(getMine(takeFirst(NOTHING, bsb), undefined, kjv).work, "bsb");
+	assert.equal(getMine(NOTHING), NOTHING);
+});
+
 test("the question comes only when nothing answers it", () => {
 	const both = [bsb, kjv];
 	assert.equal(getQuestion(NOTHING, both, null), "new");

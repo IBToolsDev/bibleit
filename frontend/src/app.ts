@@ -8,18 +8,20 @@ import { createApp } from "vue";
 
 import App from "./App.vue";
 import { getChapter, getChapterTitle } from "./data/bible";
+import { findBible } from "./data/boot";
 import { getSpan } from "./data/dress";
 import { loadWanted } from "./data/library";
 import { startMine } from "./data/mine";
+import { takeFirst } from "./data/mybible";
 import { startPlace } from "./data/place";
-import { keepStop } from "./data/settings";
+import { keepStop, myBible } from "./data/settings";
 import { __, translation } from "./data/translate";
 import router from "./router";
 import { openSheet, showError } from "./ui";
 
 /** Start the app after the start data is there (main.ts). */
 export function mountApp(): void {
-	keepScrolledPlace();
+	takePage();
 	createApp(App).use(router).use(translation).mount("#app");
 
 	startMine()
@@ -40,12 +42,16 @@ export function mountApp(): void {
 	window.addEventListener("online", goOn);
 }
 
-/** Whoever has read on in the page from the server stays at the verse where they are. */
-function keepScrolledPlace(): void {
+/** The page from the server is in the Bible of the account. Whoever has read on in it stays at the verse where they are. */
+function takePage(): void {
 	const words = document.querySelector<HTMLElement>(".scripture[data-chapter]");
-	if (!words || window.scrollY === 0) return;
+	if (!words) return;
+	const [work, chapter] = words.dataset.chapter!.split("/");
+	// Nobody asked for the page that a wrong address shows.
+	if (!document.querySelector(".plain .line")) Object.assign(myBible, takeFirst(myBible, findBible(work)));
+
+	if (window.scrollY === 0) return;
 	const verses = Array.from(words.querySelectorAll<HTMLElement>("[data-v]"));
 	const top = verses.find((node) => node.getBoundingClientRect().bottom > 60);
-	const [work, chapter] = words.dataset.chapter!.split("/");
 	if (top) keepStop(work, `${chapter}.${getSpan(top.dataset.v!)[0]}`);
 }

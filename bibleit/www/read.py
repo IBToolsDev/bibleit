@@ -5,7 +5,8 @@
 
 /read/kjv/JHN.10.11-18 is a passage in one Bible, /read/JHN.10 is one in the person's own Bible, /read/kjv lists the
 books, /read/plan/john-21 lists the readings of a plan, /read/join/<key> invites into a group, and /read alone begins
-with John 1. The own Bible is the one that a signed-in person chose, else the one for new readers.
+with John 1. The own Bible is the one that a signed-in person chose, else the one where they stopped, else the one for
+new readers.
 
 The build of the app (frontend/) writes read.html. Its page includes templates/read/head.html and body.html, so the
 words are there before the app is. /read?shell is the same page without words: the phone keeps it, and the app draws
@@ -21,6 +22,7 @@ from frappe.utils import cstr
 from frappe.utils.jinja_globals import is_rtl
 
 from bibleit.api.groups import get_invitation
+from bibleit.api.member import get_place
 from bibleit.library import get_bibles
 from bibleit.library.names import find_passage, get_chapter_title, get_reference
 from bibleit.library.words import get_verses
@@ -58,7 +60,8 @@ def get_page(path: str) -> dict:
 			"can_add": frappe.has_permission("Bit Work", "create"),
 		}
 
-	chosen = bibles.get(frappe.defaults.get_user_default("bit_bible"))
+	place = get_place()
+	chosen = bibles.get(place["bible"]) or bibles.get(place.get("work"))
 	for_new_readers = bibles.get(frappe.db.get_single_value("Bit Settings", "starting_bible"))
 	if not (path or chosen or for_new_readers) and len(bibles) > 1:
 		return get_question(bibles.values())

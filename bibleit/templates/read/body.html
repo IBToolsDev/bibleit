@@ -20,7 +20,7 @@
 		<a class="button" href="/desk/bit-work">{{ _("Add a Bible") }}</a>
 		{%- endif %}
 		{%- elif view == "question" %}
-		<ul class="rows">
+		<ul class="rows" id="which-bible">
 			{%- for bible in bibles %}
 			<li><a href="/read/{{ bible.name | e }}/JHN.1" lang="{{ bible.language | e }}" dir="{{ bible.direction | e }}">{{ bible.title | e }}</a></li>
 			{%- endfor %}

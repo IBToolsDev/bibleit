@@ -142,9 +142,16 @@ function readRoute(): void {
 }
 readRoute();
 watch(() => boot.bibles, readRoute);
+/* The Bible of the account can come after the page. Only an address that names a Bible stays in that one. */
 watch(
 	() => myBible.work,
-	() => question.value && readRoute(),
+	(work) => {
+		if (findBible([route.params.address].flat()[0])) return;
+		const stop = getStop();
+		if (stop) keepStop(work, stop.passage);
+		readRoute();
+		note.value = 0;
+	},
 );
 watch(
 	() => route.params.address,

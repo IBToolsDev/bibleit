@@ -16,7 +16,7 @@ export interface MyBible {
 export const choose = (bible: Bible): MyBible => ({ work: bible.name, short_title: bible.short_title, isChosen: true });
 
 /** The first Bible in which somebody reads a chapter becomes theirs. */
-export const takeFirst = (mine: MyBible, bible: Bible): MyBible => (mine.work ? mine : { ...choose(bible), isChosen: false });
+export const takeFirst = (mine: MyBible, bible: Bible | undefined): MyBible => (mine.work || !bible ? mine : { ...choose(bible), isChosen: false });
 
 /** The Bible of the account counts until the person chooses one on this device. */
 export const takeAccount = (mine: MyBible, bible: Bible | undefined): MyBible => (mine.isChosen || !bible ? mine : { ...choose(bible), isChosen: false });

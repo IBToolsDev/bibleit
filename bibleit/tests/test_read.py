@@ -137,6 +137,8 @@ class TestSeveralBibles(ReadTestCase):
 	def test_a_new_reader_chooses(self):
 		page = self.assert_shows("read", "Which Bible do you read?")
 		self.assertEqual(re.findall(r'<li><a href="([^"]+)"', page), ["/read/one/JHN.1", "/read/two/JHN.1"])
+		# The app asks at once when the page did (frontend/src/data/place.ts).
+		self.assertIn('id="which-bible"', page)
 
 	def test_the_bible_for_new_readers_opens(self):
 		frappe.db.set_single_value("Bit Settings", "starting_bible", "two")
@@ -162,6 +164,15 @@ class TestSeveralBibles(ReadTestCase):
 
 		with self.set_user(ruth):
 			frappe.db.set_value("Bit Work", "two", "version", 0)
+			self.assert_shows("read", "John 1")
+
+	def test_whoever_never_chose_reads_on_in_the_bible_where_they_stopped(self):
+		with self.set_user("Administrator"):
+			ruth = make_user("bit-website-user@example.com", "Ruth")
+		with self.set_user(ruth):
+			member.save_place("two", "1JN.1.1")
+			self.assert_shows("read", "1 John 1")
+			member.save_bible("one")
 			self.assert_shows("read", "John 1")
 
 	def test_a_person_whose_bible_has_left_the_site_chooses_again(self):
