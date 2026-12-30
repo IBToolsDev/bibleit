@@ -11,7 +11,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			<template v-if="bible && !isMissing">
 				<p><Credit :bible="bible" /></p>
 				<TabButtons v-model="step" class="segments mt-2 w-full" size="md" fluid :options="steps" :aria-label="__('Steps')" />
-				<div ref="box" tabindex="-1" class="mt-6 min-h-44 outline-none">
+				<div ref="box" tabindex="-1" class="mt-6 min-h-44 !outline-none">
 					<div v-if="isFailed" role="status">
 						<p class="text-p-lg text-ink-gray-8">{{ __("This needs a signal.") }}</p>
 						<Button size="lg" class="big mt-3" :label="__('Try again')" @click="load()" />

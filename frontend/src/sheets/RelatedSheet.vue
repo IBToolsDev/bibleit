@@ -5,7 +5,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 	<FormSheet name="related" :title="__('Related passages')">
 		<template v-if="sheet.bible && verse">
 			<p class="text-lg text-ink-gray-7"><bdi>{{ getReference(sheet.bible, readPassage(verse)!) }}, {{ sheet.bible.short_title }}</bdi></p>
-			<div ref="box" tabindex="-1" class="outline-none">
+			<div ref="box" tabindex="-1" class="!outline-none">
 				<div v-if="isFailed" class="py-4" role="status">
 					<p class="text-p-lg text-ink-gray-8">{{ __("This needs a signal.") }}</p>
 					<Button size="lg" class="big mt-3" :label="__('Try again')" @click="again()" />
