@@ -25,13 +25,11 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				</div>
 			</template>
 			<TabButtons v-model="pace" class="segments w-full" size="md" fluid :options="paces" :aria-label="__('Pace')" />
-			<div class="text-p-lg text-ink-gray-7" role="status">
-				<p v-if="fault" class="text-ink-red-7">{{ fault }}</p>
-				<p v-else>{{ summary }}</p>
-			</div>
 		</form>
 		<button v-if="!edited && !isWritten" type="button" class="link text-lg text-ink-gray-8" @click="writeIt()">{{ __("Write the readings yourself") }}</button>
 		<template #actions>
+			<!-- Beside the button, because the keys of a phone cover the end of the sheet. -->
+			<p class="mb-2.5 max-h-24 overflow-y-auto text-p-base empty:hidden" :class="fault ? 'text-ink-red-7' : 'text-ink-gray-7'" role="status">{{ fault || summary }}</p>
 			<Button type="submit" form="make-plan" size="lg" variant="solid" class="big w-full" :label="edited ? __('Save') : __('Start')" :disabled="Boolean(fault) || !readings.length || !finalTitle" />
 		</template>
 	</FormSheet>
@@ -49,7 +47,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 	<FormSheet name="shareplan" :title="__('Share')">
 		<template v-if="plan">
 			<template v-if="isOnlyHere(plan.name)">
-				<p class="text-p-lg text-ink-gray-8">{{ onlyHere }}</p>
+				<p class="text-p-lg text-ink-gray-8">{{ getReason(plan.name) ? __("Not saved on the server: {0}", [getReason(plan.name)]) : onlyHere }}</p>
 				<Button v-if="isGuest" size="lg" variant="solid" class="big mt-4 px-5" :label="__('Sign in')" @click="openSheet('signin')" />
 			</template>
 			<template v-else>
@@ -88,9 +86,8 @@ import { useRouter } from "vue-router";
 import { ApiError, isOffline } from "@/data/api";
 import { getOwnBible } from "@/data/boot";
 import { isGuest } from "@/data/notes";
-import { getPlan, getProgress, isOnlyHere, loadOffered, offered, ownPlans, reminder, savePlan, saveReminder, startPlan } from "@/data/plans";
-import { isStopped } from "@/data/progress";
-import { MOST_STEPS, getName, makeReadings, readBooks, readLines, writeLines } from "@/data/readings";
+import { chooseNext, getPlan, getProgress, getReason, isOnlyHere, loadOffered, offered, ownPlans, reminder, running, savePlan, saveReminder, startPlan } from "@/data/plans";
+import { LONGEST_READINGS, MOST_PASSAGES, MOST_STEPS, getName, getPassages, makeReadings, readBooks, readLines, writeLines } from "@/data/readings";
 import { __ } from "@/data/translate";
 import FormSheet from "@/parts/FormSheet.vue";
 import Qr from "@/parts/Qr.vue";
@@ -107,8 +104,7 @@ const plan = computed(() => (sheet.name ? getPlan(sheet.name) : undefined));
 /* Start a plan */
 const own = computed(() => ownPlans.value.filter(({ name }) => !offered.value.some((one) => one.name === name)));
 function getState(name: string): string {
-	const progress = getProgress(name);
-	return progress && !isStopped(progress) ? __("Started") : "";
+	return running.value.some((one) => one.name === name && one.next) ? __("Started") : "";
 }
 function open(name: string): void {
 	closeSheet();
@@ -117,6 +113,7 @@ function open(name: string): void {
 function goOn(fromBeginning: boolean): void {
 	startPlan(sheet.name, fromBeginning);
 	closeSheet();
+	router.push(`/${bible.value!.name}/${chooseNext(sheet.name)}`);
 }
 
 /* Make a plan */
@@ -161,9 +158,13 @@ const fault = computed(() => {
 	if (!isWritten.value) return typedBooks.value.unread.length ? __("No such book: {0}", [typedBooks.value.unread.join(", ")]) : "";
 	const [line] = written.value.unread;
 	if (line) return __("Line {0} cannot be read: {1}", [line, lines.value.split("\n")[line - 1].trim() || __("it is empty")]);
-	if (readings.value.length > MOST_STEPS) return __("A plan can have {0} readings.", [MOST_STEPS]);
-	const isShorter = edited.value && getProgress(edited.value.name) && readings.value.length < edited.value.readings.length;
-	return isShorter ? __("You have started this plan, so no reading can go. Change one, or add more at the end.") : "";
+	const { length } = readings.value;
+	if (length > MOST_STEPS || readings.value.join("\n").length > LONGEST_READINGS) return __("This plan is too long. A plan can have {0} readings.", [MOST_STEPS]);
+	const full = readings.value.findIndex((_reading, place) => getPassages(readings.value, place + 1).length > MOST_PASSAGES);
+	if (full >= 0) return __("Line {0} has too many passages. {1} are the most.", [full + 1, MOST_PASSAGES]);
+	const isShorter = edited.value && getProgress(edited.value.name) && length < edited.value.readings.length;
+	if (isShorter) return __("You have started this plan, so no reading can go. Change one, or add more at the end.");
+	return length && !finalTitle.value ? __("Please type a title.") : "";
 });
 const summary = computed(() => {
 	const { length } = readings.value;

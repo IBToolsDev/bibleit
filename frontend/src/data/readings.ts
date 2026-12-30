@@ -1,7 +1,7 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
-import { type Bible, getBook, getReference, hasStart } from "./bible.ts";
+import { type Bible, getBook, getReference, hasPassage } from "./bible.ts";
 import { findBooks, findPassage } from "./names.ts";
 import { readPassage } from "./passages.ts";
 
@@ -31,6 +31,12 @@ export const getPassages = (readings: string[], step: number): string[] => readi
 /** The passages of a step that have no tick. */
 export function getOpen(readings: string[], step: number, done: string[]): string[] {
 	return getPassages(readings, step).filter((_passage, place) => !done.includes(`${step}.${place + 1}`));
+}
+
+/** The tick for a passage of a step. A day can have the same psalm in the morning and in the evening. */
+export function getTick(readings: string[], step: number, passage: string, done: string[]): string {
+	const ticks = getPassages(readings, step).flatMap((one, place) => (one === passage ? [`${step}.${place + 1}`] : []));
+	return ticks.find((tick) => !done.includes(tick)) ?? ticks[0];
 }
 
 /** The next reading: what is open in the last step with a tick, else the step after it. No step before it is missing.
@@ -68,7 +74,10 @@ export function getName(bible: Bible, passage: string): string {
 
 /* A plan of one's own */
 
+/* The limits of the server, in `bit_plan.py`. */
 export const MOST_STEPS = 1500;
+export const MOST_PASSAGES = 20;
+export const LONGEST_READINGS = 60_000;
 /** "Romans to Philemon", with the word for "to" in the language of the person, or with a sign between the two names. */
 const DASHES = /\s*[-\u2013]\s*/;
 
@@ -114,9 +123,7 @@ function readOne(typed: string, bible: Bible): string | undefined {
 	const book = found && getBook(bible, found);
 	if (book) return writeRun(book.code, Object.keys(book.last_verses));
 	const passage = readPassage(found);
-	if (!passage || !hasStart(bible, passage)) return undefined;
-	const last = { ...passage, chapter: passage.lastChapter, verse: passage.lastVerse };
-	return hasStart(bible, last) ? found : undefined;
+	return passage && hasPassage(bible, passage) ? found : undefined;
 }
 
 /** The readings as text for a person to change. */

@@ -5,16 +5,17 @@ import { computed, ref, shallowRef } from "vue";
 
 import { ApiError, get, isOffline } from "./api";
 import { getOwnBible } from "./boot";
+import { countDays, getToday } from "./days";
+import { keepInSync, makeStore } from "./kept";
 import { loadBook } from "./library";
 import { person } from "./person";
 import { GUEST } from "./phone";
-import { type Changes, EMPTY, type Progress, type Row, change as addChange, compare, getDone, getLastDay, isStopped, join, settle, takeRow } from "./progress";
-import { type Plan, type Reading, findChapter, getNextReading, getOpen, getPassages } from "./readings";
-import { answer, canSend, change, makeName, runAlone } from "./server";
+import { type Changes, EMPTY, type Progress, type Row, change, compare, getDone, getLastDay, isStopped, join, settle, takeRow } from "./progress";
+import { type Plan, type Reading, findChapter, getNextReading, getOpen, getTick } from "./readings";
+import { answer, call, canSend, makeName, makeSync } from "./server";
 import { keep, readKept } from "./settings";
 
-// The reading plans of the person: progress.ts with the storage of the browser, the server and Vue. Plans are small, so
-// they lie in localStorage, where a tick is stored before the finger is off the button.
+// The reading plans of the person: progress.ts with the storage of the browser, the server and Vue.
 
 /** A plan that the person made. */
 interface OwnPlan {
@@ -28,8 +29,6 @@ interface Kept {
 	progress: Record<string, Progress>;
 	own: Record<string, OwnPlan>;
 }
-/** What everybody has here, by user. */
-type All = Record<string, Kept>;
 
 /** A plan that the site offers, as `plans.get_offered` gives it. */
 export type Offered = Pick<Plan, "name" | "title" | "about" | "pace"> & { count: number };
@@ -47,7 +46,6 @@ interface Reminder {
 	time_zone: string | null;
 }
 
-const ALL = "bibleit-plans";
 const TEXTS = "bibleit-plan-texts";
 const OFFERED = "bibleit-offered";
 const CHOSEN = "bibleit-chosen-reading";
@@ -56,25 +54,26 @@ const AHEAD = 7;
 
 /* What this device keeps */
 
-/** Holds everything when the browser refuses its storage, or when that is full. */
-let memory: All | null = null;
-const readAll = (): All => (memory ? structuredClone(memory) : (readKept<All>(ALL) ?? {}));
-
-const all = shallowRef<All>(readAll());
-const kept = computed<Kept>(() => all.value[person.user] ?? { progress: {}, own: {} });
+const store = makeStore<Kept>(
+	"bibleit-plans",
+	() => ({ progress: {}, own: {} }),
+	({ progress, own }) => [...Object.values(own), ...Object.values(progress).map((one) => ({ ...one, isWaiting: Boolean(one.changes) }))],
+	({ progress, own }) => {
+		for (const [name, one] of Object.entries(progress)) {
+			if (one.changes) one.row = null;
+			else delete progress[name];
+		}
+		for (const [name, one] of Object.entries(own)) if (!one.isWaiting) delete own[name];
+		return Object.keys({ ...progress, ...own }).length > 0;
+	},
+);
+const { all, own: kept, edit, readOwn } = store;
+export const { waitingCount: waitingPlanCount, otherCount: otherPlanCount, hasNewGuest: hasNewGuestPlans, declineGuest: declineGuestPlans } = store;
 /** The plans of others that somebody opened here. */
 const texts = shallowRef<Record<string, Plan>>(readKept(TEXTS) ?? {});
 export const offered = shallowRef<Offered[]>(readKept(OFFERED) ?? []);
 /** Plans that are no longer on the site. */
 const gone = ref(new Set<string>());
-
-/** Change what is kept here, beginning with what another window has stored last. */
-function edit(work: (own: Kept, all: All) => void): void {
-	const next = readAll();
-	work((next[person.user] ??= { progress: {}, own: {} }), next);
-	memory = keep(ALL, next) ? null : next;
-	all.value = next;
-}
 
 function keepTexts(next: Record<string, Plan>): void {
 	texts.value = next;
@@ -109,15 +108,6 @@ export const running = computed<Running[]>(() =>
 );
 export const ownPlans = computed(() => Object.values(kept.value.own).map((own) => own.plan).filter((plan) => !plan.removed));
 
-const countOf = ({ progress, own }: Kept, test: (one: { isWaiting: boolean; reason: string }) => boolean) =>
-	[...Object.values(own), ...Object.values(progress).map((one) => ({ isWaiting: Boolean(one.changes), reason: one.reason }))].filter(test).length;
-/** Changes that wait for a signal. */
-export const waitingPlanCount = computed(() => (person.user === GUEST ? 0 : countOf(kept.value, (one) => one.isWaiting && !one.reason)));
-/** What another person left here when they signed out. */
-export const otherPlanCount = computed(() => {
-	const others = Object.entries(all.value).filter(([user]) => ![GUEST, person.user].includes(user));
-	return others.reduce((count, [, one]) => count + countOf(one, ({ isWaiting }) => isWaiting), 0);
-});
 /** The plans that a guest reads or made here. */
 export const guestPlanCount = computed(() => {
 	const { progress, own } = all.value[GUEST] ?? { progress: {}, own: {} };
@@ -129,17 +119,22 @@ export const reminder = ref<Reminder | null>(null);
 /* What the person does */
 
 function changeProgress(name: string, changes: Changes): void {
-	edit(({ progress }) => (progress[name] = addChange(progress[name] ?? EMPTY, changes, Date.now())));
-	syncPlans().catch(console.error);
+	edit(({ progress }) => (progress[name] = change(progress[name] ?? EMPTY, changes, Date.now())));
+	syncChange();
 }
+
+/** What a guest does here goes to no server. */
+const syncChange = () => (person.user === GUEST ? keepAhead() : syncPlans());
 
 /** Start a plan, or go on with one that was stopped. */
 export function startPlan(name: string, fromBeginning = false): void {
 	const done = fromBeginning ? getDone(getProgress(name) ?? EMPTY) : [];
+	if (fromBeginning) forgetChoice(name);
 	changeProgress(name, { ticks: Object.fromEntries(done.map((tick) => [tick, false])), removed: false });
 }
 
 export function stopPlan(name: string): void {
+	forgetChoice(name);
 	changeProgress(name, { ticks: {}, removed: true });
 }
 
@@ -155,22 +150,15 @@ export function savePlan(values: Omit<Plan, "name" | "modified" | "removed">, na
 		const modified = own[name]?.plan.modified ?? "";
 		own[name] = { plan: { ...values, name, removed, modified }, isWaiting: true, reason: "", at: Date.now() };
 	});
-	syncPlans().catch(console.error);
+	syncChange();
 	return name;
-}
-
-/** The day on this device, such as "2026-12-30". */
-function getToday(): string {
-	const now = new Date();
-	return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
 }
 
 export const hasReadToday = (name: string): boolean => getLastDay(getProgress(name) ?? EMPTY) === getToday();
 
 /** The passage of this day for a person with no plan. Everyone has the same one. */
 export function getPassageOfToday(plan: Plan): string {
-	const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60_000) / 86_400_000);
-	return plan.readings[day % plan.readings.length];
+	return plan.readings[countDays("1970-01-01", getToday()) % plan.readings.length];
 }
 
 /* Reading with a plan */
@@ -195,9 +183,23 @@ export function choose(plan: string, step: number): void {
 	keep(CHOSEN, chosen.value);
 }
 
+/** Else the chapter of that step would still have its button. */
+function forgetChoice(name: string): void {
+	if (chosen.value?.plan !== name) return;
+	chosen.value = null;
+	keep(CHOSEN, null);
+}
+
 const getOpenPassages = ({ plan, step }: Step): string[] => {
 	return getOpen(getPlan(plan)?.readings ?? [], step, getDone(getProgress(plan) ?? EMPTY));
 };
+
+/** Open the next reading of a plan. The answer is its first passage. */
+export function chooseNext(name: string): string {
+	const next = getNextReading(getPlan(name)!.readings, getDone(getProgress(name) ?? EMPTY))!;
+	choose(name, next.step);
+	return next.open[0];
+}
 
 /** The reading that this chapter belongs to, when the person has not ticked it yet. */
 export function findReading(chapter: string): Current | undefined {
@@ -205,8 +207,7 @@ export function findReading(chapter: string): Current | undefined {
 	for (const { plan, step } of chosen.value ? [chosen.value, ...steps] : steps) {
 		const passage = findChapter(getOpenPassages({ plan, step }), chapter);
 		if (!passage) continue;
-		const place = getPassages(getPlan(plan)!.readings, step).indexOf(passage) + 1;
-		return { plan, step, passage, tick: `${step}.${place}` };
+		return { plan, step, passage, tick: getTick(getPlan(plan)!.readings, step, passage, getDone(getProgress(plan) ?? EMPTY)) };
 	}
 	return undefined;
 }
@@ -256,32 +257,18 @@ export async function loadOffered(): Promise<void> {
 
 /** Show the plans of the person, and keep them right from now on. Call it when the session is known. */
 export function startPlans(): void {
-	const goOn = () => syncPlans().catch(console.error);
-	goOn();
-	window.addEventListener("online", goOn);
-	document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && goOn());
-	window.addEventListener("storage", ({ key }) => key === ALL && (all.value = readAll()));
+	store.start();
+	keepInSync(syncPlans);
 }
 
-let isRunning: Promise<void> | undefined;
-let isWanted = false;
-/** Send what waits, then take what changed elsewhere. A call during a run starts one more run after it. */
-export async function syncPlans(): Promise<void> {
-	isWanted = true;
-	isRunning ??= (async () => {
-		while (isWanted) {
-			isWanted = false;
-			await runAlone("bibleit-plans", run);
-		}
-	})().finally(() => (isRunning = undefined));
-	return isRunning;
-}
+/** Send what waits, then take what changed elsewhere. */
+const syncPlans = makeSync("bibleit-plans", run);
 
 async function run(): Promise<void> {
 	if (isOffline.value) return;
 	if (person.user === GUEST) await loadTexts(running.value.map(({ name }) => name));
 	else if (await canSend()) await exchange();
-	await keepAhead();
+	keepAhead();
 }
 
 async function exchange(): Promise<void> {
@@ -291,8 +278,9 @@ async function exchange(): Promise<void> {
 
 	takeMine(mine.value);
 	await sendAll();
-	const { followed } = mine.value;
-	for (const { name } of running.value) if (!isOwn(name) && !(name in followed)) forgetText(name);
+	const { progress, followed } = mine.value;
+	// Not a plan that was started after the server answered.
+	for (const { plan, removed } of progress) if (!removed && !isOwn(plan) && !(plan in followed)) forgetText(plan);
 	await loadTexts(Object.keys(followed).filter((name) => texts.value[name]?.modified !== followed[name]));
 
 	reminder.value = mine.value.reminder;
@@ -325,15 +313,16 @@ function takeMine({ progress, plans }: Mine): void {
 
 /** Send every change. False when the server cannot be reached now. */
 async function sendAll(): Promise<boolean> {
-	for (const [name, own] of Object.entries(readKeptOwn().own)) {
+	for (const [name, own] of Object.entries(readOwn().own)) {
 		if (own.isWaiting && !own.reason && !(await sendPlan(name, own))) return false;
 	}
-	for (const [name, progress] of Object.entries(readKeptOwn().progress)) {
-		if (progress.changes && !progress.reason && !(await sendProgress(name, progress.changes))) return false;
+	const { own, progress } = readOwn();
+	for (const [name, { changes, reason }] of Object.entries(progress)) {
+		// The server knows no ticks of a plan that it has refused, and would call the plan gone.
+		if (changes && !reason && !own[name]?.isWaiting && !(await sendProgress(name, changes))) return false;
 	}
 	return true;
 }
-const readKeptOwn = (): Kept => readAll()[person.user] ?? { progress: {}, own: {} };
 
 async function sendPlan(name: string, { plan, at }: OwnPlan): Promise<boolean> {
 	const { title, about, pace, readings, removed } = plan;
@@ -354,6 +343,7 @@ async function sendProgress(plan: string, changes: Changes): Promise<boolean> {
 	const values = { plan, done: getTicks(true).join(" "), undone: getTicks(false).join(" "), on: changes.on, removed: changes.removed };
 	const answered = await answer(() => call<Row>("plans.save_progress", values));
 	if (answered.kind === "later") return false;
+	if (answered.kind === "gone") forgetText(plan);
 	edit(({ progress }) => {
 		const here = progress[plan];
 		if (!here) return;
@@ -365,10 +355,6 @@ async function sendProgress(plan: string, changes: Changes): Promise<boolean> {
 	return true;
 }
 
-async function call<T>(method: string, values: object): Promise<T> {
-	return (await change<{ message: T }>("POST", `method/bibleit.api.${method}`, values)).message;
-}
-
 const getTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /** The hour of the email, or null for none. */
@@ -376,14 +362,14 @@ export async function saveReminder(hour: number | null): Promise<void> {
 	reminder.value = await call<Reminder>("member.save_reminder", { hour, time_zone: getTimeZone() });
 }
 
-/** Keep the books of the next readings here. */
-async function keepAhead(): Promise<void> {
+/** Keep the books of the next readings here. A slow download does not hold up what is sent. */
+const keepAhead = makeSync("bibleit-plans-ahead", async () => {
 	const bible = getOwnBible();
-	if (!bible) return;
+	if (!bible || isOffline.value) return;
 	const steps = running.value.flatMap(({ plan, next }) => (next ? plan!.readings.slice(next.step - 1, next.step - 1 + AHEAD) : []));
 	const books = new Set(steps.flatMap((step) => step.split(" ")).map((passage) => passage.split(".")[0]));
 	for (const book of bible.books) if (books.has(book.code)) await loadBook(bible, book.code).catch(() => {});
-}
+});
 
 /* Guests, and the end of a session */
 
@@ -392,36 +378,19 @@ export function addGuestPlans(): void {
 	edit((own, all) => {
 		const guest = all[GUEST];
 		if (!guest) return;
-		for (const [name, progress] of Object.entries(guest.progress)) own.progress[name] = join(own.progress[name], progress);
+		for (const [name, progress] of Object.entries(guest.progress)) {
+			// The person's account is perhaps not here yet, and can have the plan that the guest stopped.
+			if (own.progress[name] || !isStopped(progress)) own.progress[name] = join(own.progress[name] ?? EMPTY, progress);
+		}
 		Object.assign(own.own, guest.own);
 		delete all[GUEST];
 	});
-	syncPlans().catch(console.error);
-}
-
-const DECLINED = "bibleit-not-my-plans";
-const getNewestGuestTime = () => {
-	const { progress, own } = all.value[GUEST] ?? { progress: {}, own: {} };
-	return Math.max(0, ...[...Object.values(progress), ...Object.values(own)].map(({ at }) => at));
-};
-/** Whether to ask about the plans of a guest: once for each person, and again when a guest has read more. */
-export function hasNewGuestPlans(): boolean {
-	return person.user !== GUEST && getNewestGuestTime() > (readKept<Record<string, number>>(DECLINED)?.[person.user] ?? 0);
-}
-export function declineGuestPlans(): void {
-	keep(DECLINED, { ...readKept<object>(DECLINED), [person.user]: getNewestGuestTime() });
+	syncPlans();
 }
 
 /** Delete the copy of the person who signs out. What waits stays until they sign in again. */
 export function forgetPlans(): void {
-	edit((here, all) => {
-		for (const [name, progress] of Object.entries(here.progress)) {
-			if (progress.changes) progress.row = null;
-			else delete here.progress[name];
-		}
-		for (const [name, own] of Object.entries(here.own)) if (!own.isWaiting) delete here.own[name];
-		if (!Object.keys({ ...here.progress, ...here.own }).length) delete all[person.user];
-	});
+	store.forget();
 	const used = Object.entries(all.value).flatMap(([user, one]) => (user === person.user ? [] : Object.keys(one.progress)));
 	keepTexts(Object.fromEntries(Object.entries(texts.value).filter(([name]) => used.includes(name))));
 	keep(CHOSEN, null);

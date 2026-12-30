@@ -12,14 +12,14 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				<button v-if="isGone(name)" type="button" class="link text-lg text-ink-gray-8" @click="stopPlan(name)">{{ __("Take it off this page") }}</button>
 			</template>
 			<template v-else>
-				<RouterLink :to="`/plan/${name}`" class="link text-base text-ink-gray-7"><bdi>{{ getTitle(plan) }}</bdi></RouterLink>
+				<RouterLink :to="`/plan/${name}`" class="link max-w-full text-base text-ink-gray-7"><bdi class="min-w-0 break-words">{{ getTitle(plan) }}</bdi></RouterLink>
 				<template v-if="next">
 					<h2 class="quote break-words text-[2rem] leading-tight text-ink-gray-9"><bdi>{{ getName(next.open[0]) }}</bdi></h2>
 					<p class="mt-1.5 text-p-lg text-ink-gray-6">{{ getStepText(plan, next.step) }}</p>
 					<Button size="lg" :variant="place ? 'subtle' : 'solid'" class="big mt-4 px-6" :label="__('Read')" @click="read(name, next.step, next.open[0])" />
 				</template>
 				<template v-else>
-					<h2 class="text-xl-semibold text-ink-gray-9">{{ __("You have read all of {0}.", [getTitle(plan)]) }}</h2>
+					<h2 class="break-words text-xl-semibold text-ink-gray-9">{{ __("You have read all of {0}.", [getTitle(plan)]) }}</h2>
 					<Button size="lg" variant="subtle" class="big mt-4 px-5" :label="__('Start another plan')" @click="openSheet('startplan')" />
 				</template>
 			</template>
@@ -27,7 +27,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 		<section v-if="bible && !cards.length && passage" :aria-label="__('A short passage for today')">
 			<h2 class="text-lg-medium text-ink-gray-6">{{ __("A short passage for today") }}</h2>
-			<RouterLink :to="`/${bible.name}/${passage}`" class="quote mt-1.5 block text-[2rem] leading-tight text-ink-gray-9" v-bind="language"><bdi>{{ getName(passage) }}</bdi></RouterLink>
+			<RouterLink :to="`/${bible.name}/${passage}`" class="quote mt-1 block py-0.5 text-[2rem] leading-tight text-ink-gray-9" v-bind="language"><bdi>{{ getName(passage) }}</bdi></RouterLink>
 			<p v-if="words" class="quote mt-4 leading-[1.65] text-ink-gray-9 [font-size:var(--size)]" v-bind="language">{{ words }}</p>
 			<p class="mt-2"><Credit :bible="bible" /></p>
 		</section>

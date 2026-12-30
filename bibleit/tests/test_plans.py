@@ -146,9 +146,16 @@ class TestPlan(PlansTestCase):
 				self.assertEqual(given, rights)
 
 	def test_signs_in_the_words_come_back_as_they_were_typed(self):
-		name = save_plan(title="Mark 1 > 3 & more", about='"Fear not" < all')
-		plan = plans.get_plan(name)
-		self.assertEqual((plan["title"], plan["about"]), ("Mark 1 > 3 & more", '"Fear not" < all'))
+		for words in (
+			"Mark 1 > 3 & more",
+			'"Fear not" < all',
+			"For <Ruth & Naomi>",
+			"Reading&notes",
+			"John <b>daily</b>",
+		):
+			with self.subTest(words):
+				plan = plans.get_plan(save_plan(title=words, about=words))
+				self.assertEqual((plan["title"], plan["about"]), (words, words))
 
 	def test_a_change_never_touches_the_offer(self):
 		name = save_plan()
@@ -257,12 +264,16 @@ class TestProgress(PlansTestCase):
 		plans.save_progress(self.plan, done="1.1 1.2 2.1")
 		self.assertEqual(plans.save_progress(self.plan, undone="1.2 3.1 9.9 x")["done"], "1.1 2.1")
 
-	def test_a_tick_that_the_plan_does_not_have_is_refused(self):
-		plans.save_progress(self.plan, done="1.1")
+	def test_a_tick_that_the_plan_does_not_have_counts_for_nothing(self):
 		for tick in ("1.3", "2.2", "4.1", "0.1", "1.0", "01.1", "1", "1.1.1", "-1.1", "a.b", "\u0661.1"):
-			with self.subTest(tick), self.assertRaises(frappe.ValidationError):
-				plans.save_progress(self.plan, done=f"1.2 {tick}")
-		self.assertEqual(plans.save_progress(self.plan)["done"], "1.1")
+			with self.subTest(tick):
+				self.assertEqual(plans.save_progress(self.plan, done=f"1.1 {tick}")["done"], "1.1")
+
+	def test_a_plan_that_its_maker_changes_does_not_hold_up_a_reader(self):
+		"""A phone without a signal sends the ticks of the older text."""
+		save_plan(self.plan, readings=["GEN.1", *READINGS[1:]])
+		plans.save_progress(self.plan, done="1.1 1.2")
+		self.assertEqual(plans.save_progress(self.plan, done="1.2 2.1")["done"], "1.1 2.1")
 
 	def test_the_day_moves_only_forward_and_at_most_to_tomorrow(self):
 		tomorrow = str(add_days(nowdate(), 1))

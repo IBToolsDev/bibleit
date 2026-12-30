@@ -6,11 +6,13 @@
 from unittest.mock import patch
 
 import frappe
+from frappe.tests import IntegrationTestCase
 from frappe.utils import set_request
 
 from bibleit.api import member
 from bibleit.api.boot import get_boot
 from bibleit.api.library import get_chapters, search
+from bibleit.jobs.limits import end_stuck_counters
 from bibleit.tests.test_read import FIRST_JOHN, JOHN, ReadTestCase, add_bible
 from bibleit.tests.users import make_user
 
@@ -150,3 +152,15 @@ class TestPlace(ReadTestCase):
 		for method in (member.save_place, member.get_place):
 			with self.set_user("Guest"), self.assertRaises(frappe.PermissionError):
 				frappe.is_whitelisted(method)
+
+
+class TestLimits(IntegrationTestCase):
+	def test_a_counter_of_requests_without_an_end_goes(self):
+		stuck, ending = (frappe.cache.make_key(f"rl:bibleit.api.test:{address}") for address in "ab")
+		self.addCleanup(frappe.cache.delete, stuck, ending)
+		frappe.cache.incrby(stuck, 1200)
+		frappe.cache.setex(ending, 60, 3)
+
+		end_stuck_counters()
+		self.assertIsNone(frappe.cache.get(stuck))
+		self.assertEqual(int(frappe.cache.get(ending)), 3)

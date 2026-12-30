@@ -7,7 +7,7 @@ import { computed, ref, shallowRef } from "vue";
 import { get as ask, request } from "./api";
 import { type Answer, type Cursor, type Fields, GUEST, type Item, type Mark, MemoryStore, Phone, type Row, type Server, type Store } from "./phone";
 import { hasSession, person, readSession } from "./person";
-import { answer, canSend, change, makeName, runAlone } from "./server";
+import { answer, canSend, change, makeName, makeSync, runAlone } from "./server";
 import { keep, readKept } from "./settings";
 
 // The notes and highlights of the person: phone.ts with the stores of the browser, the server and Vue.
@@ -154,14 +154,13 @@ export async function startNotes(): Promise<void> {
 	await phone.eraseOtherCopies();
 	await showNotes();
 
-	const goOn = () => sendAndSync().catch(console.error);
-	goOn();
-	window.addEventListener("online", goOn);
+	sendAndSync();
+	window.addEventListener("online", sendAndSync);
 	document.addEventListener("visibilitychange", () => {
 		if (document.visibilityState === "hidden") return void storeTyped();
 		// Somebody else signed in, in another window or another app of the site.
 		if (readSession()) return window.location.reload();
-		showNotes().then(goOn, console.error);
+		showNotes().then(sendAndSync, console.error);
 	});
 	window.addEventListener("pagehide", () => storeTyped());
 }
@@ -175,19 +174,8 @@ async function showNotes(): Promise<void> {
 	guestCount.value = count((item) => item.user === GUEST);
 }
 
-let running: Promise<void> | undefined;
-let isWanted = false;
-/** Send what waits, then take what changed elsewhere. A call during a run starts one more run after it. */
-export async function sendAndSync(): Promise<void> {
-	isWanted = true;
-	running ??= (async () => {
-		while (isWanted) {
-			isWanted = false;
-			await runAlone("bibleit-send", run);
-		}
-	})().finally(() => (running = undefined));
-	return running;
-}
+/** Send what waits, then take what changed elsewhere. */
+const sendAndSync = makeSync("bibleit-send", run);
 
 async function run(): Promise<void> {
 	if (!(await canSend())) return;
@@ -210,7 +198,7 @@ export function findMark({ passage, bible }: Verses): Mark | undefined {
 export async function tapColor(verses: Verses, color: string): Promise<void> {
 	await phone.tapColor(findMark(verses)?.name ?? null, verses, color);
 	await showNotes();
-	sendAndSync().catch(console.error);
+	sendAndSync();
 }
 
 /** The name of the note that is open. A new note gets it from the phone, with its first words. */
@@ -238,7 +226,7 @@ export function typeNote(text: string): void {
 	clearTimeout(pause);
 	pause = window.setTimeout(storeTyped, Math.max(0, Math.min(500, firstTyped + 2000 - now)));
 	clearTimeout(quiet);
-	quiet = window.setTimeout(() => sendAndSync().catch(console.error), QUIET);
+	quiet = window.setTimeout(sendAndSync, QUIET);
 }
 
 async function storeTyped(): Promise<void> {
@@ -256,14 +244,14 @@ async function storeTyped(): Promise<void> {
 export function closeNote(): Promise<void> {
 	clearTimeout(quiet);
 	closing = storeTyped().then(() => phone.closeSheet());
-	return closing.then(() => void sendAndSync().catch(console.error));
+	return closing.then(sendAndSync);
 }
 
 /** Make what a guest wrote here a part of the person's account. */
 export async function addGuestMarks(): Promise<void> {
 	await phone.addGuestMarks();
 	await showNotes();
-	sendAndSync().catch(console.error);
+	sendAndSync();
 }
 
 const DECLINED = "bibleit-not-mine";

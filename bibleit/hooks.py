@@ -41,7 +41,11 @@ after_migrate = ["bibleit.plans.insert_shipped_plans"]
 # Jobs
 # ----
 
-scheduler_events = {"hourly": ["bibleit.jobs.reminders.send"]}
+# "hourly_long" has 25 minutes. An email has to come in the hour that the person chose.
+scheduler_events = {
+	"hourly": ["bibleit.jobs.limits.end_stuck_counters"],
+	"hourly_long": ["bibleit.jobs.reminders.send"],
+}
 
 # Uninstall
 # ---------
@@ -73,10 +77,15 @@ doc_events = {
 	"Tag Link": {"validate": "bibleit.private.refuse_private_reference"},
 	"ToDo": {"validate": "bibleit.private.refuse_private_reference"},
 	"Webhook": {"validate": "bibleit.private.refuse_private_reference"},
-	"User": {"on_trash": "bibleit.private.delete_user_records"},
+	"User": {
+		"after_rename": "bibleit.private.move_user_defaults",
+		"on_trash": "bibleit.private.delete_user_records",
+	},
 }
 # Frappe's Download My Data gives a person these records, and a data deletion request blanks them.
 user_data_fields = [
 	{"doctype": "Bit Mark", "redact_fields": ["note"]},
 	{"doctype": "Bit Plan Progress", "redact_fields": ["plan", "done", "last_read_on"]},
+	# Whoever follows it still needs it.
+	{"doctype": "Bit Plan"},
 ]

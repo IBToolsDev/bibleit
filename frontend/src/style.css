@@ -211,6 +211,16 @@ textarea {
 		height: 36px;
 	}
 }
+/* A thumb on a tablet that lies on its side. */
+@media (pointer: coarse) {
+	[data-slot="sidebar-item"] {
+		min-height: 44px;
+	}
+	[role="dialog"] button[aria-label="Close"] {
+		min-width: 44px;
+		min-height: 44px;
+	}
+}
 /* The small windows of Frappe UI's editor, for a thumb. */
 @media (pointer: coarse) {
 	.editor-popover button {
@@ -243,6 +253,10 @@ textarea {
 .tall,
 .tall input {
 	min-height: 48px;
+}
+button.big .truncate {
+	overflow: visible;
+	white-space: normal;
 }
 button.big {
 	height: auto;
@@ -298,6 +312,18 @@ button.big {
 	[data-sonner-toaster] {
 		--offset-bottom: calc(4.25rem + env(safe-area-inset-bottom)) !important;
 		--mobile-offset-bottom: 4.25rem !important;
+	}
+}
+
+/* Paper is white, also when the screen is dark. */
+@media print {
+	:root:root {
+		--surface-base: #fff;
+		--ink-gray-9: #000;
+		--ink-gray-8: #000;
+		--ink-gray-7: #333;
+		--ink-gray-6: #444;
+		--accent: #000;
 	}
 }
 

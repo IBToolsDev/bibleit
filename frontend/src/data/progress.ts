@@ -92,9 +92,8 @@ export function takeRow(progress: Progress, row: Row | null): Progress {
 }
 
 /** What a guest read here, added to what the person has. A plan that one of the two reads goes on. */
-export function join(own: Progress | undefined, guest: Progress): Progress {
+export function join(own: Progress, guest: Progress): Progress {
 	const ticks = Object.fromEntries(getDone(guest).map((tick) => [tick, true]));
 	const day = getLastDay(guest);
-	const isOver = isStopped(guest) && (!own || isStopped(own));
-	return change(own ?? EMPTY, { ticks, removed: isOver, ...(day && day > getLastDay(own ?? EMPTY) ? { on: day } : {}) }, guest.at);
+	return change(own, { ticks, removed: isStopped(guest) && isStopped(own), ...(day > getLastDay(own) ? { on: day } : {}) }, guest.at);
 }

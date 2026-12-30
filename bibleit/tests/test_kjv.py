@@ -4,6 +4,7 @@
 """The King James Version that comes with the app, from its zip to a search."""
 
 import html
+import json
 import re
 import zipfile
 from pathlib import Path
@@ -14,8 +15,10 @@ import bibleit
 from bibleit.library.search import get_search_text, search
 from bibleit.library.usfm import convert
 from bibleit.library.words import get_verses
+from bibleit.passages import read_passage
 
-KJV = Path(bibleit.__file__).parent / "library" / "texts" / "eng-kjv2006_usfm.zip"
+APP = Path(bibleit.__file__).parent
+KJV = APP / "library" / "texts" / "eng-kjv2006_usfm.zip"
 
 # A second reader, for this one file. It shares no code with the converter.
 NOTE = re.compile(r"\\f \+ \\fr \S+ \\ft (.*?)\\f\*", re.S)
@@ -89,3 +92,20 @@ class TestKingJamesVersion(UnitTestCase):
 		self.assertEqual(len(found), 17)
 		self.assertIn(("JHN.1", "1"), found)
 		self.assertEqual(len(search(self.search_texts, "LORD")), 6748)
+
+	def test_every_passage_that_comes_with_the_app_has_its_words(self):
+		verses = {name: get_verses(chapter) for name, _source, chapter in self.chapters}
+		passages = set()
+		for file in (APP / "plans").glob("*.json"):
+			passages |= {
+				passage for day in json.loads(file.read_text())["readings"] for passage in day.split()
+			}
+
+		for text in sorted(passages):
+			with self.subTest(text):
+				passage = read_passage(text)
+				first = verses.get(f"{passage.book}.{passage.chapter}", {})
+				last = verses.get(f"{passage.book}.{passage.last_chapter}", {})
+				self.assertTrue(first and last)
+				if passage.verse:
+					self.assertTrue(first.get(str(passage.verse)) and last.get(str(passage.last_verse)))

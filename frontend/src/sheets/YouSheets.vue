@@ -45,8 +45,8 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		<p class="text-p-lg text-ink-gray-8">
 			{{ isPhone ? __("This erases the kept Bibles, the settings and your place on this phone.") : __("This erases the kept Bibles, the settings and your place on this device.") }}
 		</p>
-		<p v-if="lostCount" class="mt-3 text-p-lg text-ink-red-7">
-			{{ lostCount === 1 ? __("1 note or plan is only here. It is gone for good.") : __("{0} notes and plans are only here. They are gone for good.", [lostCount]) }}
+		<p v-if="onlyHereCount" class="mt-3 text-p-lg text-ink-red-7">
+			{{ onlyHereCount === 1 ? __("1 note or plan is only here. It is gone for good.") : __("{0} notes and plans are only here. They are gone for good.", [onlyHereCount]) }}
 		</p>
 		<p v-if="!isGuest" class="mt-3 text-p-lg text-ink-gray-8">{{ isOffline ? __("There is no signal, so your sign-in stays.") : __("It also signs you out.") }}</p>
 		<p class="mt-3 text-p-base text-ink-gray-7">{{ __("It cannot clear the history of the browser.") }}</p>
@@ -65,9 +65,10 @@ import type { Bible } from "@/data/bible";
 import { boot } from "@/data/boot";
 import { eraseAll } from "@/data/erase";
 import { deleteBible, hasBook, isLoading, loadWanted, wanted } from "@/data/library";
-import { guestCount, isGuest, marks, otherCount, waitingCount } from "@/data/notes";
+import { onlyHereCount, otherCount as others, waitingCount as waiting } from "@/data/mine";
+import { isGuest } from "@/data/notes";
 import { person, signOut } from "@/data/person";
-import { guestPlanCount, otherPlanCount, reminder, running, waitingPlanCount } from "@/data/plans";
+import { reminder, running } from "@/data/plans";
 import { isEnded } from "@/data/server";
 import { __ } from "@/data/translate";
 import FormSheet from "@/parts/FormSheet.vue";
@@ -76,22 +77,18 @@ import Row from "@/parts/Row.vue";
 import { getHour } from "@/plan";
 import { isPhone, openSheet, showError } from "@/ui";
 
-const waiting = computed(() => waitingCount.value + waitingPlanCount.value);
-const others = computed(() => otherCount.value + otherPlanCount.value);
 const deviceLabel = computed(() => (isPhone.value ? __("On this phone") : __("On this device")));
 
 const sees = computed(() => [
 	isGuest.value
 		? __("You are not signed in, so your notes and what you read are not sent anywhere.")
-		: __("Other people who use this site cannot see your notes or what you read. The person who manages this website could look in the database."),
+		: __("Other people who use this site cannot see your notes or what you read. The person who manages this website sees the plans that you make, with your name, and could look in the database for the rest."),
 	isPhone.value
 		? __("Whoever holds this phone can open the app and read your notes. So use the lock of the phone.")
 		: __("Whoever uses this device can open the app and read your notes. Sign out on a device that others use."),
 	__("The history of the browser lists every passage and search. The web server writes down which address opened which passage."),
 ]);
 
-/** What is on no server: the notes and plans of a guest, and what still waits. */
-const lostCount = computed(() => guestCount.value + guestPlanCount.value + others.value + waitingPlanCount.value + (isGuest.value ? 0 : marks.value.filter((mark) => mark.isWaiting).length));
 const isErasing = ref(false);
 async function erase(): Promise<void> {
 	isErasing.value = true;

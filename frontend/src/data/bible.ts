@@ -62,6 +62,12 @@ export function hasStart(bible: Bible, { book, chapter, verse }: Passage): boole
 	return (getBook(bible, book)?.last_verses[chapter] ?? -1) >= (verse ?? 0);
 }
 
+/** Whether the Bible has the first and the last verse of the passage. */
+export function hasPassage(bible: Bible, passage: Passage): boolean {
+	const { lastChapter, lastVerse } = passage;
+	return hasStart(bible, passage) && hasStart(bible, { ...passage, chapter: lastChapter, verse: lastVerse });
+}
+
 /** The chapter before (-1) or after (1) this one, also in the next book. */
 export function getNeighbor(bible: Bible, chapter: string, step: -1 | 1): string | undefined {
 	const chapters = bible.books.flatMap((book) => Object.keys(book.last_verses).map((number) => `${book.code}.${number}`));

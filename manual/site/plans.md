@@ -18,5 +18,5 @@ Now it stands first in the list for everyone who uses your website. You can do t
 Open the plan, take the tick **Offer to Everyone** away and tap **Save**. Whoever follows it can go on.
 
 :::caution[Do not delete a plan that people follow]
-They could not go on with it, and the app would tell them that the plan is no longer here. One of the eight plans that you delete comes back with the next update, so take its tick away.
+They could not go on with it, and the app would tell them that the plan is no longer here. One of the eight plans that you delete comes back with the next update, so take its tick away. A plan that somebody made comes back from their phone. To take its words away, change them and tap **Save**.
 :::

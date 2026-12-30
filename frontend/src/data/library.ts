@@ -45,10 +45,15 @@ export function hasWholeBible(bible: Bible): boolean {
 	return bible.books.every((book) => hasBook(bible, book.code));
 }
 
+/** A chapter on this phone. The storage can be refused. */
+async function readChapter(key: string): Promise<Chapter | undefined> {
+	return chapters.get(key) ?? (await read<Chapter>(key, store).catch(() => undefined));
+}
+
 /** The HTML of a chapter such as "JHN.3": from this phone, else from the server. Its book then comes behind it. */
 export async function loadChapter(bible: Work, chapter: string): Promise<string> {
 	const key = `${bible.name}/${chapter}`;
-	const kept = chapters.get(key) ?? (await read<Chapter>(key, store).catch(() => undefined));
+	const kept = await readChapter(key);
 	const book = chapter.split(".")[0];
 	if (kept?.version === bible.version) {
 		if (!isOffline.value) loadBook(bible, book).catch(() => {});
@@ -71,8 +76,7 @@ export async function getKeptWords(bible: Bible, passage: string): Promise<strin
 	const asked = readPassage(passage)!;
 	const pages = new Map<number, string>();
 	for (let number = asked.chapter; number <= asked.lastChapter; number++) {
-		const key = `${bible.name}/${asked.book}.${number}`;
-		const kept = chapters.get(key) ?? (await read<Chapter>(key, store).catch(() => undefined));
+		const kept = await readChapter(`${bible.name}/${asked.book}.${number}`);
 		if (!kept) return undefined;
 		pages.set(number, kept.html);
 	}

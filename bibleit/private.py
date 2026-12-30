@@ -10,6 +10,7 @@ closes each of them for the private doctypes.
 
 import frappe
 from frappe import _
+from frappe.cache_manager import clear_defaults_cache
 from frappe.model import default_fields, optional_fields
 from frappe.model.document import Document
 
@@ -101,6 +102,17 @@ def refuse_private_reference(doc, method=None) -> None:
 			_("{0} records are private, so {1} records cannot use them.").format(_(target), _(doc.doctype)),
 			PrivateRecordError,
 		)
+
+
+def move_user_defaults(user, method, old: str, new: str, merge: bool = False) -> None:
+	"""The place and the reminder go along when the address of a user changes. Frappe leaves them with the old one."""
+	kept = {"parent": old, "defkey": ("like", r"bit\_%")}
+	if merge:
+		frappe.db.delete("DefaultValue", kept)
+	else:
+		frappe.db.set_value("DefaultValue", kept, "parent", new, update_modified=False)
+	for name in (old, new):
+		clear_defaults_cache(name)
 
 
 def delete_user_records(user, method=None) -> None:

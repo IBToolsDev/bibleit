@@ -37,6 +37,11 @@ test("a change that comes during a request still waits", () => {
 	assert.deepEqual(getDone(phone).sort(), ["1.1", "3.1"]);
 });
 
+test("a refused change goes again with the next one", () => {
+	const refused = { ...change(EMPTY, tick("1.1"), 1), reason: "No." };
+	assert.equal(change(refused, tick("2.1"), 2).reason, "");
+});
+
 test("a restored backup gets back what the phone knows", () => {
 	const server = new Server();
 	server.save(tick("1.1"));
@@ -58,7 +63,9 @@ test("a guest's reading joins that of the person", () => {
 	const guest = change(EMPTY, { ...tick("2.1"), on: "2026-12-28" }, 2);
 	const both = join(own, guest);
 	assert.deepEqual([getDone(both), getLastDay(both), isStopped(both)], [["1.1", "2.1"], "2026-12-29", false]);
-	assert.equal(isStopped(join(undefined, change(guest, { ticks: {}, removed: true }, 3))), true);
+
+	const stopped = change(guest, { ticks: {}, removed: true }, 3);
+	assert.deepEqual([own, EMPTY].map((one) => isStopped(join(one, stopped))), [true, false]);
 });
 
 test("the plan that was started or read last comes first", () => {
@@ -85,16 +92,17 @@ test("random stories", () => {
 		};
 		for (let step = 0; step < 12; step++) {
 			const one = roll(2);
-			const action = roll(4);
+			const action = roll(5);
 			if (action < 2) phones[one] = change(phones[one], { ticks: { [`${roll(4) + 1}.1`]: roll(3) > 0 }, on: `2026-12-${10 + step}` }, step);
 			else if (action === 2) send(one, roll(2) === 0);
+			else if (action === 3) phones[one] = change(phones[one], { ticks: {}, removed: roll(2) > 0 }, step);
 			else phones[one] = takeRow(phones[one], server.row);
 		}
 		for (const one of [0, 1, 0]) {
 			send(one, false);
 			phones[one] = takeRow(phones[one], server.row);
 		}
-		const [first, second] = phones.map((phone) => getDone(phone).sort());
+		const [first, second] = phones.map((phone) => [getDone(phone).sort(), getLastDay(phone), isStopped(phone)]);
 		assert.deepEqual(first, second, `story ${story}`);
 		assert.deepEqual(phones.map((phone) => phone.changes), [null, null]);
 	}

@@ -17,7 +17,6 @@ from urllib.parse import quote
 import frappe
 from frappe import _
 from frappe.utils import cstr
-from frappe.utils.html_utils import unescape_html
 from frappe.utils.jinja_globals import is_rtl
 
 from bibleit.library import get_bibles
@@ -97,7 +96,7 @@ def get_plan_page(bible: dict, name: str) -> dict:
 		}
 		for number, line in enumerate(plan.readings.splitlines(), 1)
 	]
-	title, about = unescape_html(plan.title), unescape_html(cstr(plan.about))
+	title, about = plan.title, cstr(plan.about)
 	return {"view": "plan", "title": title, "about": about, "steps": steps}
 
 

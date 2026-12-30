@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import type { Bible } from "./bible.ts";
-import { getChapters, getName, getNextReading, getOpen, makeReadings, readBooks, readLines, writeLines } from "./readings.ts";
+import { findChapter, getChapters, getName, getNextReading, getOpen, getTick, makeReadings, readBooks, readLines, writeLines } from "./readings.ts";
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../../../bibleit/tests/cases/${name}.json`, import.meta.url), "utf-8"));
 
@@ -35,6 +35,13 @@ test("what is open in a step", () => {
 	assert.deepEqual(getOpen(["GEN.1"], 2, []), []);
 	assert.deepEqual(getChapters("ROM.1-3"), ["ROM.1", "ROM.2", "ROM.3"]);
 	assert.deepEqual(getChapters("PSA.103.8-14"), ["PSA.103"]);
+	assert.equal(findChapter(["MAT.1", "ROM.1-2"], "ROM.2"), "ROM.1-2");
+});
+
+test("a passage that comes twice in a day has two ticks", () => {
+	const readings = ["PSA.23 JUD.1 PSA.23"];
+	assert.equal(getTick(readings, 1, "PSA.23", []), "1.1");
+	assert.equal(getTick(readings, 1, "PSA.23", ["1.1", "1.2"]), "1.3");
 });
 
 test("Paul's letters, two chapters a day", () => {

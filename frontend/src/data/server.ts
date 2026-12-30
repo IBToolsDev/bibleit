@@ -55,6 +55,29 @@ export function runAlone<T>(name: string, task: () => Promise<T>): Promise<T> {
 	return run;
 }
 
+/** What sends the changes that wait and takes what changed elsewhere. A call during a run starts one more run after it. */
+export function makeSync(name: string, run: () => Promise<void>): () => void {
+	let running: Promise<void> | undefined;
+	let isWanted = false;
+	const runWhileWanted = async () => {
+		while (isWanted) {
+			isWanted = false;
+			await runAlone(name, run);
+		}
+	};
+	return () => {
+		isWanted = true;
+		running ??= runWhileWanted()
+			.catch(console.error)
+			.finally(() => (running = undefined));
+	};
+}
+
+/** Call a method of `bibleit.api` that changes something. */
+export async function call<T>(method: string, values: object): Promise<T> {
+	return (await change<{ message: T }>("POST", `method/bibleit.api.${method}`, values)).message;
+}
+
 /** The name of a new record. A page without HTTPS has no crypto.randomUUID. */
 export function makeName(): string {
 	const bytes = crypto.getRandomValues(new Uint8Array(16));

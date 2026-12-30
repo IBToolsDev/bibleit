@@ -143,6 +143,9 @@ Notes and highlights (Bit Mark), and how far a person is in a plan (Bit Plan Pro
   reminder time was the last one in the person's time zone, and whether it has an email already.
 - **An email names no plan and no passage,** because a site manager can read every email that waits to be sent.
 
+- Plans lie in localStorage with `data/kept.ts`, and `data/mine.ts` adds up everything of a person: what waits, what a
+  guest has, and what goes at the end of a session. New kinds of records belong there too.
+
 ## Bible files
 
 - **Only `library/usfm.py` reads USFM,** the standard format of Bible files (https://docs.usfm.bible). It does what

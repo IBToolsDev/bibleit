@@ -5,7 +5,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 	<!-- Where the notes are, when that is not on the server yet. It says nothing when all is well. -->
 	<div v-if="isGuest || isEnded || waiting || refusedCount" class="text-p-base text-ink-gray-7" role="status">
 		<p v-if="isGuest">
-			{{ isStorageRefused ? __("This browser keeps nothing, so what you write and read here goes when you close it.") : isPhone ? __("Kept on this phone only.") : __("Kept on this device only.") }}
+			{{ isStorageRefused || isStorageFull ? __("This browser keeps nothing, so what you write and read here goes when you close it.") : isPhone ? __("Kept on this phone only.") : __("Kept on this device only.") }}
 			<button type="button" class="link text-base-medium text-ink-gray-9" @click="openSheet('signin')">{{ __("Sign in to keep it safe") }}</button>
 		</p>
 		<p v-else-if="isEnded">
@@ -21,11 +21,11 @@ and is licensed under MIT No Attribution (MIT-0). -->
 import { computed } from "vue";
 
 import { isOffline } from "@/data/api";
-import { isGuest, isStorageRefused, marks, waitingCount } from "@/data/notes";
-import { waitingPlanCount } from "@/data/plans";
+import { isStorageFull } from "@/data/kept";
+import { waitingCount as waiting } from "@/data/mine";
+import { isGuest, isStorageRefused, marks } from "@/data/notes";
 import { isEnded } from "@/data/server";
 import { isPhone, openSheet } from "@/ui";
 
-const waiting = computed(() => waitingCount.value + waitingPlanCount.value);
 const refusedCount = computed(() => marks.value.filter((mark) => mark.reason).length);
 </script>

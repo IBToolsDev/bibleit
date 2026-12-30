@@ -55,7 +55,8 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			<p v-else class="is-late flex items-center gap-2.5 text-p-lg text-ink-gray-7" role="status"><LoadingIndicator class="size-4" />{{ __("Waiting for the signal") }}</p>
 
 			<div class="mt-8">
-				<ReadingEnd v-if="page" :bible="address.bible.name" :chapter="chapter!" />
+				<div ref="end" />
+				<Teleport v-if="page" :to="endPlace"><ReadingEnd :bible="address.bible" :chapter="chapter!" /></Teleport>
 				<nav class="flex flex-wrap items-stretch gap-2.5 print:hidden" :aria-label="__('Chapters')">
 					<RouterLink v-if="before" :to="`/${address.bible.name}/${before}`" class="flex min-h-14 min-w-14 items-center justify-center rounded-6 bg-surface-gray-2 text-ink-gray-7 hover:bg-surface-gray-3" :aria-label="getChapterTitle(address.bible, before)">
 						<span class="lucide-arrow-left size-5 rtl:-scale-x-100" aria-hidden="true" />
@@ -201,6 +202,25 @@ async function arrive(): Promise<void> {
 	const room = address.value!.isAsked && !isBack ? window.innerHeight * 0.25 : 8;
 	moveTo(node.getBoundingClientRect().top + window.scrollY - getBarHeight() - room);
 }
+
+/* Done stands where the passage of the plan ends: often long before its chapter does. */
+const end = ref<HTMLElement>();
+const endPlace = document.createElement("div");
+const lastVerse = computed(() => {
+	const passage = readPassage([finished.value?.passage, findReading(chapter.value!)?.passage].find((one) => one && findChapter([one], chapter.value!)));
+	return passage?.lastVerse && `${passage.book}.${passage.lastChapter}` === chapter.value ? passage.lastVerse : 0;
+});
+watch(
+	[page, lastVerse],
+	async () => {
+		await nextTick();
+		const node = getVerseNodes().filter((one) => getSpan(one.dataset.v!)[0] <= lastVerse.value).at(-1);
+		const block = node && Array.from(words.value!.children).find((one) => one.contains(node));
+		if (block) block.after(endPlace);
+		else end.value?.append(endPlace);
+	},
+	{ immediate: true },
+);
 
 /* Your place: the verse at the top of the screen, once the page stands still. */
 let timer = 0;

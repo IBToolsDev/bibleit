@@ -8,8 +8,16 @@ import Plan from "./screens/Plan.vue";
 import Read from "./screens/Read.vue";
 import Search from "./screens/Search.vue";
 import Today from "./screens/Today.vue";
+import { closeSheet, sheet } from "./ui";
 
-export default createRouter({
+/** True while the browser goes back or forward. This listener has to come before the one of the router. */
+let isBack = false;
+window.addEventListener("popstate", () => {
+	isBack = true;
+	window.setTimeout(() => (isBack = false));
+});
+
+const router = createRouter({
 	history: createWebHistory("/read"),
 	routes: [
 		{ path: "/search", component: Search },
@@ -22,3 +30,12 @@ export default createRouter({
 	// Each screen moves to its own place.
 	scrollBehavior: () => false,
 });
+
+/** Back closes an open sheet and leaves the page as it is. */
+router.beforeEach(() => {
+	if (!isBack || !sheet.open) return true;
+	closeSheet();
+	return false;
+});
+
+export default router;

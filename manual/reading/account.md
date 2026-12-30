@@ -23,4 +23,4 @@ Tap the round button and then **Sign out**. Your notes and plans go from this ph
 
 ## Who can see your notes
 
-Other people who use the website cannot see your notes or what you read. The person who manages the website could look in its database. Whoever holds your unlocked phone can open the app and see all of it, so sign out on a computer that others use too. **Who can see what** in the same list says this for your own case.
+Other people who use the website cannot see your notes or what you read. The person who manages the website sees the plans that you make, with your name, and could look in the database for the rest. Whoever holds your unlocked phone can open the app and see all of it, so sign out on a computer that others use too. **Who can see what** in the same list says this for your own case.

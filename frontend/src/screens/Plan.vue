@@ -18,7 +18,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			<p v-if="isFinished" class="mt-5 text-p-xl text-ink-gray-9">{{ __("You have read all of {0}.", [getTitle(plan)]) }}</p>
 			<p v-else-if="isRunning" class="mt-5 text-p-xl text-ink-gray-9">{{ __("Next: {0}", [getName(next!.open[0])]) }}</p>
 			<div class="mt-5 flex flex-wrap gap-2.5">
-				<Button v-if="isFinished" size="lg" variant="solid" class="big px-6" :label="__('Read it again')" @click="startPlan(name, true)" />
+				<Button v-if="isFinished" size="lg" variant="solid" class="big px-6" :label="__('Read it again')" @click="begin()" />
 				<Button v-else size="lg" variant="solid" class="big px-6" :label="isRunning ? __('Read') : __('Start')" @click="start()" />
 				<Button size="lg" variant="subtle" class="big px-5" icon-left="lucide-share" :label="__('Share')" @click="openSheet('shareplan', { name })" />
 				<Button size="lg" variant="subtle" class="big px-5" icon-left="lucide-printer" :label="__('Print')" @click="print()" />
@@ -26,7 +26,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 			<h3 class="mt-9 text-xl-semibold text-ink-gray-9">{{ __("Readings") }}</h3>
 			<p class="mt-1 text-p-lg text-ink-gray-6">{{ plan.pace === "Week" ? __("Tap any week to start there.") : __("Tap any day to start there.") }}</p>
-			<button v-if="first" type="button" class="link mt-2 text-lg text-ink-gray-8" @click="first = 0">{{ plan.pace === "Week" ? __("Show the weeks before") : __("Show the days before") }}</button>
+			<button v-if="first" type="button" class="link mt-2 text-lg text-ink-gray-8" @click="showBefore()">{{ plan.pace === "Week" ? __("Show the weeks before") : __("Show the days before") }}</button>
 			<ol class="mt-3 divide-y divide-outline-gray-1 border-y border-outline-gray-1">
 				<li v-for="{ step, isDone } in shown" :key="step" class="flex items-stretch">
 					<button type="button" class="flex min-h-14 min-w-0 flex-1 items-center gap-4 py-2.5 text-start hover:bg-surface-gray-2" @click="read(step)">
@@ -74,7 +74,7 @@ import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
 import { getOwnBible } from "@/data/boot";
-import { choose, getPlan, getProgress, getReason, isGone, isOnlyHere, isOwn, loadPlan, savePlan, startPlan, stopPlan, tick } from "@/data/plans";
+import { choose, chooseNext, getPlan, getProgress, getReason, isGone, isOnlyHere, isOwn, loadPlan, savePlan, startPlan, stopPlan, tick } from "@/data/plans";
 import { EMPTY, getDone, isStopped } from "@/data/progress";
 import { getName as getPassageName, getNextReading, getOpen, getPassages } from "@/data/readings";
 import { __ } from "@/data/translate";
@@ -101,7 +101,7 @@ const getName = (passage: string) => {
 };
 const getNames = (step: number) => getPassages(plan.value!.readings, step).map(getName).join(", ");
 
-/* A long plan opens at the reading that comes next. */
+/* A long plan opens near the reading that comes next. */
 const first = ref(0);
 const limit = ref(PAGE);
 const shown = computed(() => {
@@ -109,6 +109,12 @@ const shown = computed(() => {
 	const steps = readings.map((_reading, place) => place + 1).slice(first.value, first.value + limit.value);
 	return steps.map((step) => ({ step, isDone: !getOpen(readings, step, done.value).length }));
 });
+
+function showBefore(): void {
+	const count = Math.min(first.value, PAGE);
+	first.value -= count;
+	limit.value += count;
+}
 
 const failed = ref(false);
 async function load(): Promise<void> {
@@ -141,8 +147,11 @@ function read(step: number): void {
 function start(): void {
 	if (isRunning.value) return read(next.value!.step);
 	if (done.value.length) return openSheet("goon", { name: props.name });
-	startPlan(props.name);
-	read(1);
+	begin();
+}
+function begin(): void {
+	startPlan(props.name, true);
+	router.push(`/${getOwnBible()!.name}/${chooseNext(props.name)}`);
 }
 function toggle(step: number, isDone: boolean): void {
 	const ticks = getPassages(plan.value!.readings, step).map((_passage, place) => `${step}.${place + 1}`);
@@ -154,6 +163,8 @@ function stop(): void {
 }
 function remove(): void {
 	savePlan({ ...plan.value! }, props.name, true);
+	if (progress.value) stopPlan(props.name);
+	toast.success(__("The plan is off your list"));
 	router.replace("/today");
 }
 const print = () => window.print();

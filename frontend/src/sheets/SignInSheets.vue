@@ -55,19 +55,19 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 <script setup lang="ts">
 import { Button, ErrorMessage, TextInput } from "frappe-ui";
-import { computed, ref, watch } from "vue";
+import { ref, watch } from "vue";
 
 import { ApiError } from "@/data/api";
 import { boot } from "@/data/boot";
-import { addGuestMarks, declineGuestMarks, forgetNotes, guestCount, waitingCount } from "@/data/notes";
-import { addGuestPlans, declineGuestPlans, forgetPlans, guestPlanCount, waitingPlanCount } from "@/data/plans";
+import { addGuest, declineGuest, forgetMine, waitingCount as waiting } from "@/data/mine";
+import { guestCount } from "@/data/notes";
+import { guestPlanCount } from "@/data/plans";
 import { forgetPerson, getSignInPage, signIn, signOut } from "@/data/person";
 import { isEnded } from "@/data/server";
 import { __ } from "@/data/translate";
 import FormSheet from "@/parts/FormSheet.vue";
 import { closeSheet, isPhone, sheet, showError } from "@/ui";
 
-const waiting = computed(() => waitingCount.value + waitingPlanCount.value);
 const email = ref("");
 const password = ref("");
 const isShown = ref(false);
@@ -102,9 +102,7 @@ async function submit(): Promise<void> {
 
 async function answerMine(isMine: boolean): Promise<void> {
 	try {
-		if (isMine) addGuestPlans();
-		else declineGuestPlans();
-		await (isMine ? addGuestMarks() : declineGuestMarks());
+		await (isMine ? addGuest() : declineGuest());
 		closeSheet();
 	} catch (failure) {
 		showError(failure);
@@ -115,8 +113,7 @@ async function leave(): Promise<void> {
 	isBusy.value = true;
 	try {
 		if (!isEnded.value) await signOut();
-		await forgetNotes();
-		forgetPlans();
+		await forgetMine();
 		forgetPerson();
 		window.location.assign("/read");
 	} catch (failure) {

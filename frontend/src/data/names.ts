@@ -36,16 +36,21 @@ export function findPassage(typed: string, bible: Bible): string | undefined {
 	return found.length === 1 ? found[0] : undefined;
 }
 
+/** The names of the books of a Bible, ready to compare. Making them takes a moment, and a long plan asks for each line. */
+const known = new WeakMap<Bible, { code: string; names: string[] }[]>();
+function getNames(bible: Bible): { code: string; names: string[] }[] {
+	const shortNames = NAMES[bible.language]?.names ?? {};
+	const make = () => bible.books.map(({ code, name, short_name }) => ({ code, names: [code, name, short_name, ...(shortNames[code] ?? [])].map(squeeze) }));
+	if (!known.has(bible)) known.set(bible, make());
+	return known.get(bible)!;
+}
+
 /** The codes of the books with exactly this name, else of all whose name starts like this. */
 export function findBooks(name: string, bible: Bible): string[] {
 	const typed = squeeze(name);
 	if (!typed) return [];
 
-	const shortNames = NAMES[bible.language]?.names ?? {};
-	const books = bible.books.map(({ code, name, short_name }) => ({
-		code,
-		names: [code, name, short_name, ...(shortNames[code] ?? [])].map(squeeze),
-	}));
+	const books = getNames(bible);
 	const exact = books.filter((book) => book.names.includes(typed));
 	const found = exact.length ? exact : books.filter((book) => book.names.some((one) => one.startsWith(typed)));
 	return found.map((book) => book.code);

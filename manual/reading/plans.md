@@ -16,7 +16,7 @@ You can follow more than one plan. While you follow none, **Today** shows a shor
 ## Read with it
 
 1. Open **Today** and tap **Read**. When you are already in the Bible, tap the line **Next** at the top.
-2. Read, and tap **Done** at the end of the passage. When the day has more than one passage, the next one opens.
+2. Read, and tap **Done** at the end of the passage. When a passage has several chapters, **Done** stands under the last one. When the day has more than one passage, the next one opens.
 3. When you see **That was today's reading**, you are finished. **Undo** takes the last tick away.
 
 You can read ahead: go back to **Today** and tap **Read** again.
@@ -37,11 +37,11 @@ After the last reading, **Read it again** begins from the start.
 1. Tap **Start a plan** and then **Make a plan**.
 2. Type the books, such as **Romans to Philemon** or **Ruth, Esther**.
 3. Choose how many chapters you want to read at a time, and whether for each day or each week. The app says how many days that takes.
-4. Type a title if you like, and tap **Start**.
+4. Type a title if you like, and tap **Start**. Without one, the plan is called like the books.
 
-To choose every passage yourself, tap **Write the readings yourself**. Each line is one reading. Put a semicolon between two passages, such as **Genesis 1; Matthew 1** in the first line and **Genesis 2; Matthew 2** in the second.
+To choose every passage yourself, tap **Write the readings yourself** and type a title. Each line is one reading. Put a semicolon between two passages, such as **Genesis 1; Matthew 1** in the first line and **Genesis 2; Matthew 2** in the second.
 
-**Change it** at the end of the plan's page opens the same window again. Once you have started, you can change lines and add more at the end, but not take one away. **Take it off my list** removes the plan from your list. Whoever follows it can go on.
+**Change it** at the end of the plan's page opens the same window again. Once you have started, you can change lines and add more at the end, but not take one away. **Take it off my list** stops the plan and removes it from your list. Whoever follows it can go on.
 
 ## Give a plan to others
 
@@ -51,7 +51,7 @@ Open the plan and tap **Share**. Others point the camera of their phone at the c
 
 ## A reminder
 
-When you are signed in and follow a plan, you can get one email a day. Tap the round button at the top right, then **Reminder**, choose the hour and tap **Save**. No email comes on a day on which you have already read, and none when you have not opened the app for two weeks. When the website cannot send email, **Reminder** is not there.
+When you are signed in and follow a plan, you can get one email a day. Tap the round button at the top right, or **You** at the bottom left on a wide screen. Then tap **Reminder**, choose the hour and tap **Save**. No email comes on a day on which you have already read, and none when you have not opened the app for two weeks. When the website cannot send email, **Reminder** is not there.
 
 ## Where it is kept
 

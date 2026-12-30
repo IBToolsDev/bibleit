@@ -10,9 +10,8 @@ import App from "./App.vue";
 import { getChapter, getChapterTitle } from "./data/bible";
 import { getSpan } from "./data/dress";
 import { loadWanted } from "./data/library";
-import { hasNewGuestMarks, startNotes } from "./data/notes";
+import { startMine } from "./data/mine";
 import { startPlace } from "./data/place";
-import { hasNewGuestPlans, startPlans } from "./data/plans";
 import { keepStop } from "./data/settings";
 import { __, translation } from "./data/translate";
 import router from "./router";
@@ -23,11 +22,8 @@ export function mountApp(): void {
 	keepScrolledPlace();
 	createApp(App).use(router).use(translation).mount("#app");
 
-	startNotes()
-		.then(async () => {
-			startPlans();
-			if ((await hasNewGuestMarks()) || hasNewGuestPlans()) openSheet("mine");
-		})
+	startMine()
+		.then((hasGuest) => hasGuest && openSheet("mine"))
 		.catch(showError)
 		.finally(() =>
 			startPlace((bible, passage) =>

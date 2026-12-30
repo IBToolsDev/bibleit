@@ -16,6 +16,7 @@ from bibleit.api import plans
 from bibleit.api.member import save_reminder
 from bibleit.jobs import reminders
 from bibleit.tests.test_plans import PlansTestCase, save_plan
+from bibleit.tests.users import make_user
 
 SENDMAIL = frappe.sendmail
 DEFAULTS = ("bit_reminder_hour", "bit_time_zone", "bit_reminded_for")
@@ -142,6 +143,25 @@ class TestWhen(RemindersTestCase):
 		frappe.db.delete("Bit Plan", self.plan)
 		self.assertEqual(self.get_mails("2026-12-28 07:00"), [])
 
+	def test_a_plan_that_somebody_starts_in_the_evening_waits_for_the_next_morning(self):
+		self.start(self.ruth, "2026-12-20 12:00", 7, "UTC")
+		plans.save_progress(self.plan, done="3.1")
+		mornings = [f"2026-12-{day} {hour:02}:00" for day in range(21, 25) for hour in range(7, 21)]
+		self.assertEqual(self.get_mails(*mornings), [])
+
+		plans.save_progress(self.plan, undone="3.1")
+		self.assertEqual(
+			self.get_mails("2026-12-24 21:00", "2026-12-25 07:00"), [f"2026-12-25 07:00 {self.RUTH}"]
+		)
+
+	def test_whoever_comes_back_in_the_evening_gets_no_email_that_night(self):
+		self.start(self.ruth, "2026-12-01 12:00", 7, "UTC")
+		self.get_mails(*(f"2026-12-{day:02} 07:00" for day in range(2, 25)))
+		frappe.db.set_value("User", self.ruth, "last_active", get_site_time("2026-12-24 21:10"))
+		self.assertEqual(
+			self.get_mails("2026-12-24 22:00", "2026-12-25 07:00"), [f"2026-12-25 07:00 {self.RUTH}"]
+		)
+
 	def test_a_plan_that_its_maker_took_off_goes_on(self):
 		self.start(self.daniel, "2026-12-24 12:00", 7, "UTC")
 		save_plan(self.plan, removed=True)
@@ -192,6 +212,18 @@ class TestChoice(RemindersTestCase):
 
 		self.assertEqual(save_reminder(None, "Asia/Manila"), {"hour": None, "time_zone": None})
 		self.assertFalse(frappe.db.exists("DefaultValue", {"parent": self.ruth, "defkey": ("in", DEFAULTS)}))
+
+	def test_it_goes_along_when_the_address_of_the_person_changes(self):
+		chosen = save_reminder(7, "Asia/Manila")
+		with self.set_user("Administrator"):
+			old = make_user("bit-old@example.com", "Hannah")
+			frappe.defaults.set_user_default("bit_place", '{"work": "kjv"}', old)
+			frappe.defaults.set_user_default("bit_reminder_hour", 6, old)
+			new = frappe.rename_doc("User", old, "bit-new@example.com", force=True)
+		self.assertEqual(frappe.defaults.get_user_default("bit_reminder_hour", new), "6")
+		self.assertEqual(frappe.defaults.get_user_default("bit_place", new), '{"work": "kjv"}')
+		self.assertFalse(frappe.db.exists("DefaultValue", {"parent": old, "defkey": ("like", "bit%")}))
+		self.assertEqual(plans.get_mine()["reminder"], chosen)
 
 	def test_what_is_no_hour_or_no_time_zone_is_refused(self):
 		for hour, time_zone in (

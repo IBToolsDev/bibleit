@@ -11,7 +11,6 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.rate_limiter import rate_limit
 from frappe.utils import add_days, cstr, getdate, nowdate
-from frappe.utils.html_utils import unescape_html
 
 from bibleit.api.member import get_reminder
 from bibleit.bibleit.doctype.bit_mark.bit_mark import write_time
@@ -65,6 +64,7 @@ def save_progress(
 	plan: str, done: str = "", undone: str = "", on: date | None = None, removed: bool | None = None
 ) -> dict:
 	"""Add the ticks of *done* and take those of *undone* away. A second try changes nothing, and two phones add up.
+	A tick that the plan does not have, because its maker changed it, counts for nothing and holds up no other.
 	*on* is the day of the reading, and *removed* says whether the person stopped the plan. The last three work also
 	when the plan is gone from the site."""
 	forget_form()
@@ -72,10 +72,8 @@ def save_progress(
 		throw_gone()
 
 	row = lock_progress(plan)
-	if done:
-		check_ticks(plan, done)
-
-	ticks = {*cstr(row.done).split(), *done.split()} - {*undone.split()}
+	new = get_valid_ticks(plan, done) if done else set()
+	ticks = {*cstr(row.done).split(), *new} - {*undone.split()}
 	values = {
 		"done": " ".join(sorted(ticks, key=lambda tick: [int(number) for number in tick.split(".")])),
 		"last_read_on": get_last_day(row.last_read_on, on),
@@ -113,9 +111,7 @@ def read_plans(filters: dict) -> list[dict]:
 	return [
 		{
 			**plan,
-			# Frappe writes "&lt;" for a sign in the words of a person. The app shows them as plain text.
-			"title": unescape_html(plan.title),
-			"about": unescape_html(cstr(plan.about)),
+			"about": cstr(plan.about),
 			"readings": plan.readings.split("\n"),
 			"removed": bool(plan.removed),
 			"modified": write_time(plan.modified),
@@ -137,14 +133,12 @@ def lock_progress(plan: str) -> Document:
 	return frappe.new_doc("Bit Plan Progress", plan=plan)
 
 
-def check_ticks(plan: str, done: str) -> None:
+def get_valid_ticks(plan: str, done: str) -> set[str]:
 	readings = frappe.db.get_value("Bit Plan", plan, "readings")
 	if not readings:
 		throw_gone()
 
-	ticks = {tick for step in get_ticks(readings.split("\n")) for tick in step}
-	if not ticks.issuperset(done.split()):
-		frappe.throw(_("This plan has no such reading."))
+	return {tick for step in get_ticks(readings.split("\n")) for tick in step} & {*done.split()}
 
 
 def get_last_day(known: date | None, on: date | None) -> date | None:
