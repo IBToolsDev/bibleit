@@ -29,6 +29,7 @@ export function mountApp(): void {
 		.finally(() =>
 			startPlace((bible, passage) =>
 				toast(__("You were at {0}", [getChapterTitle(bible, getChapter(passage))]), {
+					id: "place",
 					duration: 12_000,
 					action: { label: __("Go there"), onClick: () => router.push(`/${bible.name}/${getChapter(passage)}`) },
 				}),

@@ -73,7 +73,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 </template>
 
 <script setup lang="ts">
-import { Button, LoadingIndicator } from "frappe-ui";
+import { Button, LoadingIndicator, toast } from "frappe-ui";
 import { computed, nextTick, onUnmounted, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
@@ -215,6 +215,8 @@ const verseFoot = ref<InstanceType<typeof VerseFoot>>();
 const noteFoot = ref<InstanceType<typeof Foot>>();
 
 function onTap(event: MouseEvent): void {
+	// The offer of another place would cover the buttons at the foot.
+	toast.dismiss("place");
 	const target = event.target as HTMLElement;
 	const mark = target.closest<HTMLElement>(".foot-mark");
 	if (mark) {
