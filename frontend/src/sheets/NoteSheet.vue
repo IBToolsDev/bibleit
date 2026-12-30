@@ -3,31 +3,46 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 <template>
 	<FormSheet name="note" typing :title="reference">
-		<Textarea id="note-box" :model-value="note" size="lg" class="note-box" :rows="isMobile ? 5 : 9" :aria-label="__('Note')" :placeholder="__('Your own words')" dir="auto" @update:model-value="(text: string) => type(text)" />
+		<div class="min-h-20"><NoteEditor v-if="start !== null" :note="start" @type="type" /></div>
 		<p v-if="reason" class="mt-2 text-p-base text-ink-red-7" role="status">
 			{{ isPhone ? __("Not saved on the server. It stays on this phone.") : __("Not saved on the server. It stays on this device.") }} {{ reason }}
 		</p>
 		<template #actions>
-			<div class="flex gap-2.5">
-				<Button v-if="note" size="lg" variant="ghost" class="big px-4" :label="__('Delete')" @click="remove()" />
-				<Button size="lg" variant="solid" class="big flex-1" :label="__('Done')" @click="closeSheet()" />
+			<!-- A tap here must not take the keys away first, because the buttons would move under the thumb. -->
+			<div class="note-foot" @mousedown.prevent>
+				<div id="note-tools" />
+				<div class="flex gap-2.5">
+					<Button v-if="note" size="lg" variant="ghost" class="note-delete big px-4" :label="__('Delete')" @click="remove()" />
+					<Button size="lg" variant="solid" class="big flex-1" :label="__('Done')" @click="closeSheet()" />
+				</div>
 			</div>
 		</template>
 	</FormSheet>
 </template>
 
 <script setup lang="ts">
-import { Button, Textarea, toast } from "frappe-ui";
-import { computed, ref, watch } from "vue";
+import { Button, toast } from "frappe-ui";
+import { computed, defineAsyncComponent, ref, watch } from "vue";
 
 import { getReference } from "@/data/bible";
+import { getText } from "@/data/note";
 import { closeNote, marks, openNote, typeNote } from "@/data/notes";
 import { readPassage } from "@/data/passages";
 import { __ } from "@/data/translate";
 import FormSheet from "@/parts/FormSheet.vue";
-import { closeSheet, isMobile, isPhone, sheet, showError } from "@/ui";
+import { closeSheet, isPhone, sheet, showError } from "@/ui";
+
+const NoteEditor = defineAsyncComponent({
+	loader: () => import("@/parts/NoteEditor.vue"),
+	onError(error, _retry, fail) {
+		showError(error);
+		fail();
+	},
+});
 
 const note = ref("");
+/** What the editor starts with. Each note gets a new editor, so that nobody undoes into another one. */
+const start = ref<string | null>(null);
 const reference = ref("");
 const reason = computed(() => marks.value.find((mark) => mark.name === sheet.name)?.reason ?? "");
 
@@ -38,17 +53,16 @@ watch(
 		if (name !== "note") return close();
 		const { bible, passage } = sheet;
 		reference.value = getReference(bible!, readPassage(passage)!);
-		note.value = "";
-		note.value = await openNote(sheet.name || null, { bible: bible!.name, passage });
+		start.value = null;
+		note.value = start.value = await openNote(sheet.name || null, { bible: bible!.name, passage });
 		isOpen = true;
-		// An empty note wants words at once. Over one that is there, the keys would cover what a person wants to read.
-		if (!note.value) requestAnimationFrame(() => document.getElementById("note-box")?.focus());
 	},
 );
 
 function type(text: string): void {
-	note.value = text;
-	if (isOpen) typeNote(text);
+	// An editor with no words still holds an empty paragraph.
+	note.value = getText(text).trim() ? text : "";
+	if (isOpen) typeNote(note.value);
 }
 
 /** Every way out of the sheet keeps the last words. */

@@ -25,8 +25,11 @@ class TestMarks(PrivacyTestCase):
 		super().setUp()
 		self.enterContext(self.set_user(self.ruth))
 
-	def test_a_note_comes_back_as_it_was_typed(self):
+	def test_a_note_comes_back_as_it_was_written(self):
+		"""Another phone would take a note that Frappe had cleaned for the note of somebody else."""
 		for note in (
+			'<p style="text-align: center;">See <a target="_blank" rel="noopener noreferrer" href="https://example.org">'
+			'<mark style="background-color: var(--prose-highlight-yellow);">this</mark></a>&nbsp;1 &lt; 2</p>',
 			"1 < 2 > 0 <b>",
 			"  two spaces\n\n\tand a tab \n",
 			"<script>alert(1)</script>",

@@ -8,13 +8,28 @@ Tap a verse, and the colors and the button **Note** show at the foot of the page
 - **Highlight:** tap a color. Tap it again to take it away, or tap another one to change it.
 - **Write a note:** tap **Note**, write, and tap **Done**. Your words are kept while you type, so nothing is lost when the phone rings or its battery dies.
 
+## Make your note easy to read
+
+The buttons under your words change how they look. Swipe the row of buttons to the side to see all of them.
+
+- **For the words that you write next:** tap **Bold**, for example, write, and tap it again.
+- **For words that are there:** select them first, then tap the button. **Link** and the colors need selected words.
+- **For the whole line:** **Heading**, **List**, **Numbered list**, **Checklist** and **Quote** change the line that you are in.
+- **Checklist** gives each line a box that you can tick, such as a list of people to pray for.
+- **Table** makes three columns and three rows. While you are in it, the first buttons add or delete a row or a column.
+- **Undo** and **Redo** are the last two buttons.
+
+On a computer, hold the pointer over a button to see its name. Words that you paste from another app keep their look. Pictures are left out.
+
+## Read and change your notes
+
 A small red dot beside the number of a verse shows that there is a note. Tap the verse to read it, and tap the note to change it. **Delete** takes the note away, and **Undo** brings it back while the message shows.
 
 ## Find your notes
 
 Tap **Notes** at the bottom of the page. On a wide screen it is on the left. You see your highlights and notes, the newest first. Search for a word, tap a color to see only that one, or tap **Newest first** to change to the order of the Bible. Tap a note to open its verse.
 
-**Save all as a text file** gives you a copy that opens anywhere.
+**Save all as a text file** gives you a copy that opens anywhere. It holds your words without their colors and sizes.
 
 ## Where your notes are kept
 

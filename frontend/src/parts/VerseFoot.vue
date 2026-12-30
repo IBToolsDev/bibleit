@@ -7,7 +7,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		<ul v-if="notes.length" class="mb-1">
 			<li v-for="mark in notes" :key="mark.name">
 				<button type="button" class="-mx-2 flex min-h-12 w-[calc(100%+1rem)] flex-col justify-center rounded-5 px-2 py-2 text-start hover:bg-surface-gray-2" @click="openSheet('note', { bible, passage: mark.passage, name: mark.name })">
-					<span class="line-clamp-3 whitespace-pre-line text-p-lg text-ink-gray-9" dir="auto">{{ mark.note }}</span>
+					<span class="line-clamp-3 whitespace-pre-line text-p-lg text-ink-gray-9" dir="auto">{{ getText(mark.note) }}</span>
 					<span v-if="secondNotes.has(mark.name)" class="text-base text-ink-gray-6">{{ isPhone ? __("From this phone") : __("From this device") }}</span>
 				</button>
 			</li>
@@ -39,6 +39,7 @@ import { computed, ref, watch } from "vue";
 
 import { type Bible, getChapter, getReference } from "@/data/bible";
 import { boot } from "@/data/boot";
+import { getText } from "@/data/note";
 import { findMark, marks, secondNotes, tapColor } from "@/data/notes";
 import { readPassage } from "@/data/passages";
 import Foot from "@/parts/Foot.vue";

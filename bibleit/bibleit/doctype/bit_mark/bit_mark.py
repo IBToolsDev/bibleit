@@ -11,7 +11,7 @@ from frappe.utils.data import DATETIME_FORMAT
 from bibleit.passages import read_passage
 from bibleit.private import PrivateDocument
 
-LONGEST_NOTE = 50_000
+LONGEST_NOTE = 100_000
 MOST_VERSIONS = 20
 CODE_OF_BIBLE = re.compile(r"[a-z0-9_-]{1,40}")
 
@@ -31,7 +31,7 @@ class BitMark(PrivateDocument):
 		if not CODE_OF_BIBLE.fullmatch(cstr(self.bible)):
 			frappe.throw(_("A note needs the code of its Bible, such as kjv."))
 		if len(cstr(self.note)) > LONGEST_NOTE:
-			frappe.throw(_("This note is too long. The most is {0} letters.").format(LONGEST_NOTE))
+			frappe.throw(_("This note is too long. Please make two notes of it."))
 
 	def before_save(self):
 		"""Name the versions that this one replaces: a phone sees by them whether a newer note knew its own."""

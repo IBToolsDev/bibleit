@@ -38,7 +38,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 							<bdi class="min-w-0 flex-1">{{ getTitle(mark) }}</bdi>
 							<time class="shrink-0 text-base text-ink-gray-6" :datetime="mark.changed">{{ writeDay(mark.changed) }}</time>
 						</span>
-						<span v-if="mark.note" dir="auto" class="mt-1.5 line-clamp-6 whitespace-pre-line text-p-lg text-ink-gray-9">{{ mark.note }}</span>
+						<span v-if="mark.note" dir="auto" class="mt-1.5 line-clamp-6 whitespace-pre-line text-p-lg text-ink-gray-9">{{ texts.get(mark.name) }}</span>
 						<span v-if="words[mark.name]" class="quote mt-1.5 line-clamp-2 text-[17px] leading-relaxed text-ink-gray-7" dir="auto">{{ words[mark.name] }}</span>
 						<span v-if="secondNotes.has(mark.name)" class="mt-1 block text-base text-ink-gray-6">{{ isPhone ? __("From this phone") : __("From this device") }}</span>
 						<span v-if="mark.reason" class="mt-1 block text-base text-ink-red-7">{{ __("Not saved on the server") }}</span>
@@ -70,6 +70,7 @@ import { onBeforeRouteLeave } from "vue-router";
 import { type Bible, getReference } from "@/data/bible";
 import { boot } from "@/data/boot";
 import { getKeptWords } from "@/data/library";
+import { getText } from "@/data/note";
 import { isGuest, marks, secondNotes } from "@/data/notes";
 import { BOOKS, EXTRA_BOOKS, readPassage } from "@/data/passages";
 import type { Mark } from "@/data/phone";
@@ -94,8 +95,9 @@ const getPlace = ({ passage }: Mark) => {
 	return ORDER.indexOf(book) * 1e6 + chapter * 1e3 + verse!;
 };
 
+const texts = computed(() => new Map(marks.value.map((mark) => [mark.name, getText(mark.note)])));
 /** What a search looks through, folded once for each note. */
-const folded = computed(() => new Map(marks.value.map((mark) => [mark.name, fold(`${getTitle(mark)} ${mark.note}`)])));
+const folded = computed(() => new Map(marks.value.map((mark) => [mark.name, fold(`${getTitle(mark)} ${texts.value.get(mark.name)}`)])));
 const found = computed(() => {
 	const wanted = fold(question.value);
 	const list = marks.value.filter((mark) => (!color.value || mark.color === color.value) && (!wanted || folded.value.get(mark.name)!.includes(wanted)));
@@ -129,7 +131,7 @@ async function saveAll(): Promise<void> {
 		const parts = await Promise.all(
 			marks.value.map(async (mark) => {
 				const label = colors.value.find((one) => one.value === mark.color)?.label;
-				return [`${getTitle(mark)}, ${getBible(mark)?.title ?? mark.bible}`, label, await getWords(mark), mark.note].filter(Boolean).join("\n");
+				return [`${getTitle(mark)}, ${getBible(mark)?.title ?? mark.bible}`, label, await getWords(mark), texts.value.get(mark.name)].filter(Boolean).join("\n");
 			}),
 		);
 		const link = document.createElement("a");

@@ -109,6 +109,11 @@ Notes and highlights (Bit Mark) belong to one person.
   forgets the form before anything can fail.
 - **A change is on the phone first (`data/phone.ts`) and on the server later.** It names the version that it changes,
   so no device writes over another. When both changed the same words, both stay.
+- **A note is HTML that nobody has cleaned.** The app writes it with Frappe UI's editor (`parts/NoteEditor.vue`), and
+  the server keeps each letter, because a cleaned note would look like the note of another device. So show it with
+  that editor, which takes only what it knows, or as plain words with `getText` of `data/note.ts`. Never use `v-html`.
+  On the server, `sanitize_html(note, always_sanitize=True)` comes before anything else.
+- **A tool of the editor needs a button of 44px and must work with no signal.** So a note has no pictures and no files.
 - **A record is never deleted by the app.** `removed` marks it and empties its words, so that the other devices learn
   of it.
 - `data/phone.ts` knows no browser and no Vue. `phone.test.ts` plays random stories of lost answers, two windows and

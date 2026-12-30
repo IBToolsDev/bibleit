@@ -138,12 +138,77 @@ textarea {
 	opacity: 1;
 }
 .note-box {
-	font-size: 17px !important;
-	line-height: 1.5 !important;
-	resize: none;
-	field-sizing: content;
-	min-height: 8.5rem;
-	max-height: 45dvh;
+	/* The title, the tools, the buttons and the keys of a phone stay in view beside it. */
+	--most: max(5rem, calc(90dvh - var(--keys, 0px) - var(--around, 15rem)));
+	min-height: min(8.5rem, var(--most));
+	max-height: var(--most);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	font-size: 17px;
+	line-height: 1.5;
+	color: var(--ink-gray-9);
+}
+.note-box :is(p, li) {
+	font-size: 17px;
+	line-height: 1.5;
+	unicode-bidi: plaintext;
+}
+.note-foot {
+	margin-top: -0.75rem;
+}
+/* Over the keys of a phone the tools and Done share one row, so that more of the note stays in view. */
+@media (pointer: coarse) and (max-width: 1023.98px) {
+	[role="dialog"]:has(.note-box:focus) {
+		--around: 10.5rem;
+	}
+	[role="dialog"]:has(.note-box:focus) .note-foot {
+		display: flex;
+		align-items: center;
+		margin-block: -0.5rem;
+	}
+	[role="dialog"]:has(.note-box:focus) #note-tools {
+		min-width: 0;
+		flex: 1;
+	}
+	[role="dialog"]:has(.note-box:focus) .note-delete {
+		display: none;
+	}
+	[role="dialog"]:has(.note-box:focus) .note-tools {
+		margin-inline-end: 0.25rem;
+	}
+}
+.note-tools {
+	margin-inline: -1.25rem;
+	padding: 0.25rem 1rem;
+	overflow-x: auto;
+	scrollbar-width: none;
+	/* What fades out says that there is more to the side. */
+	mask-image: linear-gradient(to right, transparent, #000 1rem calc(100% - 1.5rem), transparent);
+}
+.note-tools [data-slot="fixed-menu"] {
+	width: max-content;
+	gap: 0;
+}
+.note-tools button {
+	min-width: 44px;
+	height: 44px;
+}
+@media (min-width: 1024px) {
+	.note-tools [data-slot="fixed-menu"] {
+		width: auto;
+		flex-wrap: wrap;
+	}
+	.note-tools button {
+		min-width: 36px;
+		height: 36px;
+	}
+}
+/* The small windows of Frappe UI's editor, for a thumb. */
+@media (pointer: coarse) {
+	.editor-popover button {
+		min-width: 40px;
+		min-height: 40px;
+	}
 }
 /* The bar of places. An installed app gets its room for the home line from Frappe UI. */
 .places {
