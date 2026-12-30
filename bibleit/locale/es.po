@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bibleit VERSION\n"
 "Report-Msgid-Bugs-To: church@meichthys.com\n"
-"POT-Creation-Date: 2026-12-30 11:19-0656\n"
-"PO-Revision-Date: 2026-12-30 03:13-1304\n"
+"POT-Creation-Date: 2026-12-30 15:12-0704\n"
+"PO-Revision-Date: 2026-12-30 03:13-1656\n"
 "Last-Translator: church@meichthys.com\n"
 "Language: es\n"
 "Language-Team: church@meichthys.com\n"
@@ -194,11 +194,11 @@ msgstr "Un pasaje corto para hoy"
 msgid "A verse that one person learns, and when it comes back. Only this person gets it."
 msgstr "Un versículo que una persona memoriza, y cuándo le vuelve a tocar. Solo lo recibe esa persona."
 
-#: frontend/src/sheets/YouSheets.vue:130
+#: frontend/src/sheets/YouSheets.vue:136
 msgid "About 2 MB"
 msgstr "Unos 2 MB"
 
-#: frontend/src/sheets/YouSheets.vue:130
+#: frontend/src/sheets/YouSheets.vue:136
 msgid "About 3 MB, with the related passages"
 msgstr "Unos 3 MB, con los pasajes relacionados"
 
@@ -223,12 +223,12 @@ msgstr "Cuenta"
 msgid "Add"
 msgstr "Agregar"
 
-#: bibleit/bibleit/doctype/bit_work/bit_work_list.js:21
+#: bibleit/bibleit/doctype/bit_work/bit_work_list.js:28
 msgid "Add Bibles"
 msgstr "Agregar Biblias"
 
 #: bibleit/templates/read/body.html:20 bibleit/www/read.html:156
-#: frontend/index.html:50 frontend/src/screens/Read.vue:8
+#: frontend/index.html:50 frontend/src/screens/Read.vue:9
 msgid "Add a Bible"
 msgstr "Agregar una Biblia"
 
@@ -281,11 +281,11 @@ msgstr "Otro líder acaba de cambiar este grupo. Vuelve a mirarlo, por favor."
 msgid "Another plan"
 msgstr "Otro plan"
 
-#: frontend/src/sheets/ReadSheets.vue:149
+#: frontend/src/sheets/ReadSheets.vue:198
 msgid "As the device"
 msgstr "Automático"
 
-#: frontend/src/sheets/ReadSheets.vue:149
+#: frontend/src/sheets/ReadSheets.vue:198
 msgid "As the phone"
 msgstr "Automático"
 
@@ -330,6 +330,7 @@ msgstr "Bibleit no habla este idioma."
 #. Label of a shortcut in the Bibleit Workspace
 #: bibleit/bibleit/sidebar/bibleit/bibleit.json:50
 #: bibleit/bibleit/workspace/bibleit/bibleit.json:39
+#: frontend/src/sheets/ReadSheets.vue:34
 msgid "Bibles"
 msgstr "Biblias"
 
@@ -387,7 +388,7 @@ msgstr "Configuración"
 msgid "Bit Work"
 msgstr "Biblia"
 
-#: frontend/src/ui.ts:92
+#: frontend/src/ui.ts:95
 msgid "Blue"
 msgstr "Azul"
 
@@ -403,7 +404,7 @@ msgstr "Negrita"
 msgid "Books"
 msgstr "Libros"
 
-#: bibleit/library/importer.py:78
+#: bibleit/library/importer.py:79
 #, python-brace-format
 msgid "Books: {0}, chapters: {1}, verses: {2}"
 msgstr "Libros: {0}, capítulos: {1}, versículos: {2}"
@@ -425,7 +426,7 @@ msgid "Change the reading"
 msgstr "Cambiar la lectura"
 
 #: bibleit/templates/read/body.html:72 bibleit/www/read.html:156
-#: frontend/index.html:50 frontend/src/screens/Read.vue:60
+#: frontend/index.html:50 frontend/src/screens/Read.vue:71
 msgid "Chapters"
 msgstr "Capítulos"
 
@@ -437,9 +438,13 @@ msgstr "Capítulos por lectura"
 msgid "Checklist"
 msgstr "Lista con casillas"
 
-#: frontend/src/screens/Learn.vue:30
+#: frontend/src/screens/Learn.vue:31
 msgid "Choose another Bible for this verse"
 msgstr "Elige otra Biblia para este versículo"
+
+#: frontend/src/parts/TwoBibles.vue:18
+msgid "Choose the second Bible"
+msgstr "Elegir la segunda Biblia"
 
 #: bibleit/plans/chronological.json:1
 msgid "Chronological"
@@ -453,6 +458,10 @@ msgstr "Cerrar"
 msgid "Close the invitation"
 msgstr "Cerrar la invitación"
 
+#: frontend/src/parts/TwoBibles.vue:21
+msgid "Close the second Bible"
+msgstr "Cerrar la segunda Biblia"
+
 #. Label of the color (Data) field in DocType 'Bit Mark'
 #: bibleit/bibleit/doctype/bit_mark/bit_mark.json:33
 msgid "Color"
@@ -462,10 +471,14 @@ msgstr "Color"
 msgid "Color of the words"
 msgstr "Color del texto"
 
-#: frontend/src/screens/Learn.vue:43 frontend/src/sheets/MemorySheets.vue:13
+#: frontend/src/screens/Learn.vue:44 frontend/src/sheets/MemorySheets.vue:14
 #, python-brace-format
 msgid "Comes {0}"
 msgstr "Te toca {0}"
+
+#: frontend/src/parts/VerseFoot.vue:73 frontend/src/sheets/CompareSheet.vue:5
+msgid "Compare"
+msgstr "Comparar"
 
 #: frontend/src/share.ts:41
 msgid "Copied"
@@ -473,13 +486,13 @@ msgstr "Copiado"
 
 #: bibleit/bibleit/doctype/bit_settings/bit_settings.js:44
 #: frontend/src/sheets/GroupSheets.vue:47 frontend/src/sheets/PlanSheets.vue:61
-#: frontend/src/sheets/ReadSheets.vue:62
+#: frontend/src/sheets/ReadSheets.vue:80
 msgid "Copy"
 msgstr "Copiar"
 
 #. Label of the credit (Small Text) field in DocType 'Bit Work'
 #: bibleit/bibleit/doctype/bit_work/bit_work.json:126
-#: frontend/src/sheets/ReadSheets.vue:141
+#: frontend/src/sheets/ReadSheets.vue:190
 msgid "Credit"
 msgstr "Créditos"
 
@@ -492,7 +505,7 @@ msgstr "Referencias cruzadas"
 msgid "Cross-references: openbible.info, CC BY 4.0, shortened."
 msgstr "Referencias cruzadas: openbible.info, CC BY 4.0, abreviadas."
 
-#: frontend/src/sheets/ReadSheets.vue:148
+#: frontend/src/sheets/ReadSheets.vue:197
 msgid "Dark"
 msgstr "Oscuro"
 
@@ -504,7 +517,7 @@ msgstr "Oscuro"
 msgid "Day"
 msgstr "Día"
 
-#: bibleit/www/read.py:100 frontend/src/plan.ts:15
+#: bibleit/www/read.py:106 frontend/src/plan.ts:15
 #, python-brace-format
 msgid "Day {0}"
 msgstr "Día {0}"
@@ -561,7 +574,7 @@ msgstr "Cada día"
 msgid "Each next verse is a week later, so the last one is for {0}."
 msgstr "Cada versículo siguiente es para una semana después, así que el último es para el {0}."
 
-#: frontend/src/sheets/ReadSheets.vue:49
+#: frontend/src/sheets/ReadSheets.vue:67
 msgid "Each verse on its own line"
 msgstr "Cada versículo en una línea aparte"
 
@@ -617,7 +630,7 @@ msgstr "Nombre"
 msgid "First day"
 msgstr "Primer día"
 
-#: frontend/src/screens/Learn.vue:93
+#: frontend/src/screens/Learn.vue:94
 msgid "First letters"
 msgstr "Primeras letras"
 
@@ -625,7 +638,7 @@ msgstr "Primeras letras"
 msgid "First reading"
 msgstr "Primera lectura"
 
-#: frontend/src/data/dress.ts:32 frontend/src/screens/Read.vue:73
+#: frontend/src/data/dress.ts:27 frontend/src/screens/Read.vue:84
 #, python-brace-format
 msgid "Footnote {0}"
 msgstr "Nota al pie {0}"
@@ -644,7 +657,7 @@ msgstr "Formato"
 msgid "Four chapters a day for a year"
 msgstr "Cuatro capítulos al día durante un año"
 
-#: frontend/src/screens/Learn.vue:94
+#: frontend/src/screens/Learn.vue:95
 msgid "From memory"
 msgstr "De memoria"
 
@@ -660,7 +673,7 @@ msgstr "De este dispositivo"
 msgid "From this phone"
 msgstr "De este teléfono"
 
-#: bibleit/bibleit/doctype/bit_work/bit_work_list.js:31
+#: bibleit/bibleit/doctype/bit_work/bit_work_list.js:38
 msgid "Get"
 msgstr "Obtener"
 
@@ -681,7 +694,7 @@ msgstr "Seguir"
 msgid "Go on, or from the beginning?"
 msgstr "¿Seguir o empezar de nuevo?"
 
-#: frontend/src/app.ts:33
+#: frontend/src/app.ts:35
 msgid "Go there"
 msgstr "Ir allí"
 
@@ -705,7 +718,7 @@ msgstr "Sube cada vez que se carga el texto. 0: nadie lo puede leer todavía."
 msgid "Goes up with each change of the title, the readings or the verses, so that no leader writes over another."
 msgstr "Sube con cada cambio del título, de las lecturas o de los versículos, para que ningún líder borre los cambios de otro."
 
-#: frontend/src/ui.ts:91
+#: frontend/src/ui.ts:94
 msgid "Green"
 msgstr "Verde"
 
@@ -721,7 +734,7 @@ msgstr "Título"
 msgid "Help"
 msgstr "Ayuda"
 
-#: frontend/src/parts/VerseFoot.vue:16
+#: frontend/src/parts/VerseFoot.vue:15
 msgid "Highlight"
 msgstr "Resaltar"
 
@@ -773,7 +786,7 @@ msgstr "También cierra tu sesión."
 msgid "It cannot clear the history of the browser."
 msgstr "No puede borrar el historial del navegador."
 
-#: frontend/src/sheets/GroupListSheets.vue:94
+#: frontend/src/sheets/GroupListSheets.vue:95
 msgid "It takes the place of the readings that are there, and what everyone has read of those goes."
 msgstr "Esto reemplaza las lecturas que hay ahora, y se borra lo que cada persona ha leído de ellas."
 
@@ -781,7 +794,7 @@ msgstr "Esto reemplaza las lecturas que hay ahora, y se borra lo que cada person
 msgid "Italic"
 msgstr "Cursiva"
 
-#: frontend/src/parts/AddVerse.vue:7 frontend/src/parts/AddVerse.vue:43
+#: frontend/src/parts/AddVerse.vue:7 frontend/src/parts/AddVerse.vue:44
 #: frontend/src/sheets/GroupListSheets.vue:64
 #: frontend/src/sheets/ReadSheets.vue:7
 msgid "John 3:16"
@@ -828,7 +841,7 @@ msgstr "Tipo"
 msgid "Language"
 msgstr "Idioma"
 
-#: frontend/src/sheets/ReadSheets.vue:46
+#: frontend/src/sheets/ReadSheets.vue:64
 msgid "Larger"
 msgstr "Más grande"
 
@@ -870,10 +883,10 @@ msgstr "Los líderes ven cuándo termina una lectura"
 msgid "Leaders: {0}"
 msgstr "Líderes: {0}"
 
-#: frontend/src/parts/GroupCard.vue:19 frontend/src/parts/VerseFoot.vue:32
+#: frontend/src/parts/GroupCard.vue:19 frontend/src/parts/VerseFoot.vue:74
 #: frontend/src/screens/Group.vue:61 frontend/src/screens/Learn.vue:5
-#: frontend/src/screens/Learn.vue:166 frontend/src/screens/Today.vue:35
-#: frontend/src/sheets/MemorySheets.vue:19
+#: frontend/src/screens/Learn.vue:170 frontend/src/screens/Today.vue:35
+#: frontend/src/sheets/MemorySheets.vue:20
 msgid "Learn"
 msgstr "Memorizar"
 
@@ -882,7 +895,7 @@ msgstr "Memorizar"
 msgid "Learn By"
 msgstr "Memorizar para el"
 
-#: frontend/src/screens/Learn.vue:40 frontend/src/screens/Learn.vue:47
+#: frontend/src/screens/Learn.vue:41 frontend/src/screens/Learn.vue:48
 #: frontend/src/screens/Today.vue:47 frontend/src/sheets/MemorySheets.vue:5
 msgid "Learn a verse"
 msgstr "Memorizar un versículo"
@@ -900,15 +913,15 @@ msgstr "Salir del grupo"
 #. Label of the license_section (Section Break) field in DocType 'Bit Work'
 #. Label of the license (Data) field in DocType 'Bit Work'
 #: bibleit/bibleit/doctype/bit_work/bit_work.json:109
-#: frontend/src/sheets/ReadSheets.vue:141
+#: frontend/src/sheets/ReadSheets.vue:190
 msgid "License"
 msgstr "Licencia"
 
-#: frontend/src/sheets/ReadSheets.vue:147
+#: frontend/src/sheets/ReadSheets.vue:196
 msgid "Light"
 msgstr "Claro"
 
-#: frontend/src/sheets/ReadSheets.vue:48
+#: frontend/src/sheets/ReadSheets.vue:66
 msgid "Light or dark"
 msgstr "Claro u oscuro"
 
@@ -1005,15 +1018,15 @@ msgstr "Versículo para memorizar"
 msgid "Memory verse: {0}"
 msgstr "Versículo para memorizar: {0}"
 
-#: frontend/src/screens/Learn.vue:39 frontend/src/screens/Today.vue:31
+#: frontend/src/screens/Learn.vue:40 frontend/src/screens/Today.vue:31
 #: frontend/src/screens/Today.vue:47
 msgid "Memory verses"
 msgstr "Versículos para memorizar"
 
-#: frontend/src/parts/AddVerse.vue:19 frontend/src/screens/Notes.vue:46
+#: frontend/src/parts/AddVerse.vue:20 frontend/src/screens/Notes.vue:46
 #: frontend/src/screens/Plan.vue:41 frontend/src/screens/Search.vue:54
 #: frontend/src/sheets/GroupListSheets.vue:37
-#: frontend/src/sheets/RelatedSheet.vue:21
+#: frontend/src/sheets/RelatedSheet.vue:22
 msgid "More"
 msgstr "Más"
 
@@ -1049,7 +1062,7 @@ msgstr "Siguiente"
 msgid "Next reading"
 msgstr "Próxima lectura"
 
-#: frontend/src/screens/Plan.vue:19 frontend/src/screens/Read.vue:37
+#: frontend/src/screens/Plan.vue:19 frontend/src/screens/Read.vue:46
 #, python-brace-format
 msgid "Next: {0}"
 msgstr "Siguiente: {0}"
@@ -1089,11 +1102,11 @@ msgstr "Este libro no existe: {0}"
 msgid "No such passage"
 msgstr "Ese pasaje no existe"
 
-#: frontend/src/parts/AddVerse.vue:43
+#: frontend/src/parts/AddVerse.vue:44
 msgid "No such passage. It has to be in one chapter."
 msgstr "Ese pasaje no existe. Tiene que estar en un solo capítulo."
 
-#: frontend/src/sheets/GroupListSheets.vue:181
+#: frontend/src/sheets/GroupListSheets.vue:183
 msgid "No such passage. Put a semicolon between two."
 msgstr "Ese pasaje no existe. Si son dos, pon punto y coma entre ellos."
 
@@ -1125,6 +1138,14 @@ msgstr "Nadie en el grupo puede ver tus notas."
 msgid "Nobody new finds this plan. Whoever has started it goes on."
 msgstr "Nadie más encuentra este plan. Quien ya lo empezó puede seguir."
 
+#: frontend/src/parts/AddVerse.vue:16 frontend/src/parts/GroupVerse.vue:10
+#: frontend/src/parts/TwoBibles.vue:43 frontend/src/screens/Learn.vue:30
+#: frontend/src/sheets/CompareSheet.vue:14
+#: frontend/src/sheets/MemorySheets.vue:11
+#: frontend/src/sheets/RelatedSheet.vue:18
+msgid "Not in this translation"
+msgstr "No está en esta versión"
+
 #: frontend/src/sheets/SignInSheets.vue:38
 msgid "Not mine"
 msgstr "No es mío"
@@ -1152,15 +1173,15 @@ msgstr "Todavía no"
 
 #. Label of the note (Long Text) field in DocType 'Bit Mark'
 #: bibleit/bibleit/doctype/bit_mark/bit_mark.json:39
-#: frontend/src/parts/NoteEditor.vue:7 frontend/src/parts/VerseFoot.vue:23
+#: frontend/src/parts/NoteEditor.vue:7 frontend/src/parts/VerseFoot.vue:70
 msgid "Note"
 msgstr "Nota"
 
-#: frontend/src/sheets/NoteSheet.vue:105
+#: frontend/src/sheets/NoteSheet.vue:106
 msgid "Note deleted"
 msgstr "Nota eliminada"
 
-#: frontend/src/App.vue:62 frontend/src/screens/Notes.vue:5
+#: frontend/src/App.vue:64 frontend/src/screens/Notes.vue:5
 #: frontend/src/screens/Notes.vue:139 frontend/src/screens/Notes.vue:147
 msgid "Notes"
 msgstr "Notas"
@@ -1173,7 +1194,7 @@ msgstr "No se ha perdido nada. Lo que escribiste sigue en este dispositivo."
 msgid "Nothing is lost. What you wrote waits on this phone."
 msgstr "No se ha perdido nada. Lo que escribiste sigue en este teléfono."
 
-#: frontend/src/screens/Learn.vue:34
+#: frontend/src/screens/Learn.vue:35
 msgid "Nothing to say today."
 msgstr "Hoy no te toca ningún versículo."
 
@@ -1190,17 +1211,17 @@ msgstr "Apagado"
 msgid "Offer to Everyone"
 msgstr "Ofrecer a todos"
 
-#: frontend/src/screens/Read.vue:51 frontend/src/screens/Search.vue:24
-#: frontend/src/sheets/YouSheets.vue:88
+#: frontend/src/screens/Read.vue:61 frontend/src/screens/Search.vue:24
+#: frontend/src/sheets/YouSheets.vue:89
 msgid "On this device"
 msgstr "En este dispositivo"
 
-#: frontend/src/screens/Read.vue:51 frontend/src/screens/Search.vue:24
-#: frontend/src/sheets/YouSheets.vue:88
+#: frontend/src/screens/Read.vue:61 frontend/src/screens/Search.vue:24
+#: frontend/src/sheets/YouSheets.vue:89
 msgid "On this phone"
 msgstr "En este teléfono"
 
-#: bibleit/bibleit/doctype/bit_work/bit_work_list.js:7
+#: bibleit/bibleit/doctype/bit_work/bit_work_list.js:8
 msgid "On this site"
 msgstr "En este sitio"
 
@@ -1263,6 +1284,14 @@ msgstr "Un versículo en cada línea"
 msgid "Only a leader can change this."
 msgstr "Solo los líderes pueden cambiar esto."
 
+#: frontend/src/sheets/CompareSheet.vue:23
+msgid "Only the Bibles on this device. The others need a signal."
+msgstr "Solo las Biblias guardadas en este dispositivo. Para las demás hace falta señal."
+
+#: frontend/src/sheets/CompareSheet.vue:23
+msgid "Only the Bibles on this phone. The others need a signal."
+msgstr "Solo las Biblias guardadas en este teléfono. Para las demás hace falta señal."
+
 #. Description of the 'Leaders See When They Finish a Reading' (Check) field in
 #. DocType 'Bit Group Member'
 #: bibleit/bibleit/doctype/bit_group_member/bit_group_member.json:41
@@ -1289,10 +1318,15 @@ msgstr "Abrir las cuentas de correo"
 msgid "Open Website Settings"
 msgstr "Abrir la configuración del sitio web"
 
-#: bibleit/www/read.py:148 frontend/src/data/address.ts:56
+#: bibleit/www/read.py:154 frontend/src/data/address.ts:56
 #, python-brace-format
 msgid "Open it in the {0}"
 msgstr "Abrir en la {0}"
+
+#: frontend/src/screens/Read.vue:43
+#, python-brace-format
+msgid "Open it in your {0}."
+msgstr "Abrir en tu {0}."
 
 #. Label of a Sidebar Item
 #. Label of a shortcut in the Bibleit Workspace
@@ -1301,7 +1335,7 @@ msgstr "Abrir en la {0}"
 msgid "Open the app"
 msgstr "Abrir la aplicación"
 
-#: frontend/src/sheets/YouSheets.vue:93
+#: frontend/src/sheets/YouSheets.vue:94
 msgid "Other people who use this site cannot see your notes, what you read or what you learn. In a group the leaders see your first name, and when you finish a reading if you said yes to that. The person who manages this website sees the plans that you make, with your name, and could look in the database for the rest."
 msgstr "Las demás personas que usan este sitio no pueden ver tus notas, ni lo que lees, ni lo que memorizas. En un grupo, los líderes ven tu nombre de pila y, si dijiste que sí a eso, también cuándo terminas una lectura. La persona que administra este sitio web ve los planes que creas, con tu nombre, y podría buscar lo demás en la base de datos."
 
@@ -1353,7 +1387,7 @@ msgstr "Personas que leen juntas y memorizan versículos. Solo lo reciben las pe
 msgid "People's Accounts"
 msgstr "Cuentas de las personas"
 
-#: frontend/src/ui.ts:93
+#: frontend/src/ui.ts:96
 msgid "Pink"
 msgstr "Rosa"
 
@@ -1380,7 +1414,7 @@ msgstr "Plan"
 msgid "Plans"
 msgstr "Planes"
 
-#: bibleit/api/member.py:73
+#: bibleit/api/member.py:84
 msgid "Please choose the hour of the reminder again."
 msgstr "Elige otra vez la hora del recordatorio, por favor."
 
@@ -1401,6 +1435,10 @@ msgid "Psalms in 30 days"
 msgstr "Los Salmos en 30 días"
 
 #: bibleit/library/catalog.json:1
+msgid "Public domain, from BSB Publishing."
+msgstr "Dominio público, de BSB Publishing."
+
+#: bibleit/library/catalog.json:1
 msgid "Public domain. In the United Kingdom the Crown holds the right to print it."
 msgstr "Dominio público. En el Reino Unido, la Corona tiene el derecho de imprimirla."
 
@@ -1417,9 +1455,9 @@ msgstr "Código QR de la dirección"
 msgid "Quote"
 msgstr "Cita"
 
-#: frontend/src/App.vue:60 frontend/src/parts/GroupCard.vue:16
-#: frontend/src/screens/Group.vue:36 frontend/src/screens/Plan.vue:22
-#: frontend/src/screens/Today.vue:19
+#: frontend/src/App.vue:62 frontend/src/parts/GroupCard.vue:16
+#: frontend/src/parts/WhichBible.vue:6 frontend/src/screens/Group.vue:36
+#: frontend/src/screens/Plan.vue:22 frontend/src/screens/Today.vue:19
 msgid "Read"
 msgstr "Leer"
 
@@ -1428,7 +1466,7 @@ msgstr "Leer"
 msgid "Read Together Before"
 msgstr "Leyeron juntos antes"
 
-#: frontend/src/screens/Learn.vue:92
+#: frontend/src/screens/Learn.vue:93
 msgid "Read it"
 msgstr "Leerlo"
 
@@ -1479,7 +1517,7 @@ msgstr "Listo"
 msgid "Redo"
 msgstr "Rehacer"
 
-#: frontend/src/parts/VerseFoot.vue:26
+#: frontend/src/parts/VerseFoot.vue:72
 msgid "Related"
 msgstr "Relacionados"
 
@@ -1498,7 +1536,7 @@ msgstr "Recordatorio"
 
 #: frontend/src/sheets/GroupListSheets.vue:57
 #: frontend/src/sheets/GroupSheets.vue:17
-#: frontend/src/sheets/MemorySheets.vue:18
+#: frontend/src/sheets/MemorySheets.vue:19
 msgid "Remove"
 msgstr "Quitar"
 
@@ -1569,10 +1607,10 @@ msgstr "Envíales la invitación"
 msgid "Settings"
 msgstr "Configuración"
 
-#: frontend/src/parts/VerseFoot.vue:29 frontend/src/screens/Plan.vue:23
+#: frontend/src/parts/VerseFoot.vue:71 frontend/src/screens/Plan.vue:23
 #: frontend/src/sheets/GroupSheets.vue:48 frontend/src/sheets/PlanSheets.vue:47
-#: frontend/src/sheets/PlanSheets.vue:62 frontend/src/sheets/ReadSheets.vue:53
-#: frontend/src/sheets/ReadSheets.vue:63
+#: frontend/src/sheets/PlanSheets.vue:62 frontend/src/sheets/ReadSheets.vue:71
+#: frontend/src/sheets/ReadSheets.vue:81
 msgid "Share"
 msgstr "Compartir"
 
@@ -1634,12 +1672,12 @@ msgstr "Inicia sesión para enviar {0} cambios"
 msgid "Sign out"
 msgstr "Cerrar sesión"
 
-#: frontend/src/sheets/ReadSheets.vue:45
+#: frontend/src/sheets/ReadSheets.vue:63
 #, python-brace-format
 msgid "Size {0} of {1}"
 msgstr "Tamaño {0} de {1}"
 
-#: frontend/src/sheets/ReadSheets.vue:44
+#: frontend/src/sheets/ReadSheets.vue:62
 msgid "Smaller"
 msgstr "Más pequeño"
 
@@ -1661,14 +1699,14 @@ msgstr "Algo salió mal al cargar el texto. El Registro de Errores dice qué fue
 
 #: frontend/src/group.ts:99 frontend/src/screens/Search.vue:139
 #: frontend/src/sheets/PlanSheets.vue:214
-#: frontend/src/sheets/SignInSheets.vue:88 frontend/src/ui.ts:138
+#: frontend/src/sheets/SignInSheets.vue:88 frontend/src/ui.ts:141
 msgid "Something went wrong. Please try again."
 msgstr "Algo salió mal. Por favor, inténtalo de nuevo."
 
 #. Label of the source_section (Section Break) field in DocType 'Bit Work'
 #. Label of the source (Select) field in DocType 'Bit Work'
 #: bibleit/bibleit/doctype/bit_work/bit_work.json:133
-#: frontend/src/sheets/ReadSheets.vue:141
+#: frontend/src/sheets/ReadSheets.vue:190
 msgid "Source"
 msgstr "Fuente"
 
@@ -1781,8 +1819,8 @@ msgstr "Toca cualquier semana para empezar ahí."
 msgid "Text"
 msgstr "Texto"
 
-#: frontend/src/screens/Read.vue:27 frontend/src/sheets/ReadSheets.vue:42
-#: frontend/src/sheets/YouSheets.vue:8
+#: frontend/src/parts/WhichBible.vue:7 frontend/src/screens/Read.vue:32
+#: frontend/src/sheets/ReadSheets.vue:60 frontend/src/sheets/YouSheets.vue:8
 msgid "Text settings"
 msgstr "Ajustes del texto"
 
@@ -1815,10 +1853,6 @@ msgstr "La Biblia que se abre para quien lee aquí por primera vez. Mientras est
 #: bibleit/plans/gospels-30.json:1
 msgid "The Gospels in 30 days"
 msgstr "Los Evangelios en 30 días"
-
-#: bibleit/bibleit/doctype/bit_work/bit_work_list.js:26
-msgid "The King James Version comes with Bibleit, and so do the lists of related passages for each verse. More Bibles will follow."
-msgstr "La King James Version viene con Bibleit, y también las listas de pasajes relacionados de cada versículo. Más adelante habrá más Biblias."
 
 #: bibleit/plans/new-testament-90.json:1
 msgid "The New Testament in 90 days"
@@ -1877,7 +1911,7 @@ msgstr "El grupo está en {0}"
 msgid "The group is deleted"
 msgstr "Grupo eliminado"
 
-#: frontend/src/sheets/YouSheets.vue:97
+#: frontend/src/sheets/YouSheets.vue:98
 msgid "The history of the browser lists every passage and search. The web server writes down which address opened which passage."
 msgstr "En el historial del navegador aparecen todos los pasajes y todas las búsquedas. El servidor web anota desde qué dirección de internet se abrió cada pasaje."
 
@@ -1917,7 +1951,7 @@ msgstr "El nombre en una pantalla pequeña, como KJV."
 msgid "The names, the readings and what everyone has read go for all. This cannot be undone."
 msgstr "Los nombres, las lecturas y lo que cada persona ha leído se borran para todos. Esto no se puede deshacer."
 
-#: frontend/src/screens/Learn.vue:34
+#: frontend/src/screens/Learn.vue:35
 #, python-brace-format
 msgid "The next one comes {0}."
 msgstr "El próximo te toca {0}."
@@ -1934,12 +1968,12 @@ msgstr "El plan ya no está en tu lista"
 msgid "The plan is stopped"
 msgstr "Has dejado el plan"
 
-#: frontend/src/sheets/GroupListSheets.vue:184
+#: frontend/src/sheets/GroupListSheets.vue:186
 #, python-brace-format
 msgid "The reading after this one is for {0}."
 msgstr "La lectura que sigue a esta es para el {0}."
 
-#: frontend/src/sheets/GroupListSheets.vue:184
+#: frontend/src/sheets/GroupListSheets.vue:186
 #, python-brace-format
 msgid "The reading before this one is for {0}."
 msgstr "La lectura anterior a esta es para el {0}."
@@ -1962,7 +1996,7 @@ msgid "The text about a plan has at most {0} letters."
 msgstr "El texto sobre un plan puede tener como máximo {0} letras."
 
 #: bibleit/bibleit/doctype/bit_work/bit_work.js:15
-#: bibleit/bibleit/doctype/bit_work/bit_work_list.js:39
+#: bibleit/bibleit/doctype/bit_work/bit_work_list.js:46
 msgid "The text is on its way. This takes less than a minute."
 msgstr "El texto está en camino. Tarda menos de un minuto."
 
@@ -1974,11 +2008,11 @@ msgstr "El versículo siguiente"
 msgid "The verse before"
 msgstr "El versículo anterior"
 
-#: frontend/src/sheets/MemorySheets.vue:75
+#: frontend/src/sheets/MemorySheets.vue:77
 msgid "The verse is removed"
 msgstr "Se quitó el versículo"
 
-#: frontend/src/sheets/YouSheets.vue:131
+#: frontend/src/sheets/YouSheets.vue:137
 msgid "The whole Bible is here"
 msgstr "Aquí está toda la Biblia"
 
@@ -1986,10 +2020,22 @@ msgstr "Aquí está toda la Biblia"
 msgid "The words of the Bible stay as they are. The rest of this website changes for you too."
 msgstr "Las palabras de la Biblia no cambian. El resto de este sitio web también cambiará para ti."
 
-#: bibleit/www/read.py:166 frontend/src/data/address.ts:46
+#: frontend/src/sheets/GroupListSheets.vue:211
+#, python-brace-format
+msgid "The {0} does not have this verse: {1}."
+msgstr "La {0} no tiene este versículo: {1}."
+
+#: bibleit/www/read.py:172 bibleit/www/read.py:204
+#: frontend/src/data/address.ts:46 frontend/src/parts/TwoBibles.vue:28
+#: frontend/src/screens/Read.vue:42
 #, python-brace-format
 msgid "The {0} has no such passage."
 msgstr "La {0} no tiene ese pasaje."
+
+#: frontend/src/parts/WhichBible.vue:14
+#, python-brace-format
+msgid "The {0} is no longer on this site."
+msgstr "La {0} ya no está en este sitio."
 
 #: frontend/src/sheets/GroupListSheets.vue:41
 msgid "Then the group no longer waits for “We read it together”."
@@ -2008,6 +2054,14 @@ msgstr "No hay señal, así que tu sesión sigue abierta."
 msgid "There is no such kind of record."
 msgstr "No existe ese tipo de registro."
 
+#: bibleit/bibleit/doctype/bit_work/bit_work_list.js:33
+msgid "These Bibles come with Bibleit, and so do the lists of related passages for each verse. You can add another one later."
+msgstr "Estas Biblias vienen con Bibleit, y también las listas de pasajes relacionados de cada versículo. Puedes agregar otra más adelante."
+
+#: frontend/src/sheets/CompareSheet.vue:16
+msgid "These words did not load"
+msgstr "Este texto no se cargó"
+
 #: frontend/src/screens/Search.vue:95
 #, python-brace-format
 msgid "These words together: {0}"
@@ -2021,7 +2075,7 @@ msgstr "Los líderes ven tu nombre de pila en el grupo. Si eliges Sí, tu nombre
 msgid "This Bible has no such chapter."
 msgstr "Esta Biblia no tiene ese capítulo."
 
-#: bibleit/api/library.py:76
+#: bibleit/api/library.py:76 bibleit/api/member.py:61
 msgid "This Bible is not on this site."
 msgstr "Esta Biblia no está en este sitio."
 
@@ -2033,11 +2087,11 @@ msgstr "Este navegador no nos deja copiar. Selecciona las palabras y cópialas t
 msgid "This browser keeps nothing, so what you write and read here goes when you close it."
 msgstr "Este navegador no guarda nada, así que lo que escribes y lees aquí se pierde cuando lo cierras."
 
-#: frontend/src/screens/Read.vue:48
+#: frontend/src/parts/TwoBibles.vue:28 frontend/src/screens/Read.vue:58
 msgid "This chapter did not load"
 msgstr "Este capítulo no se cargó"
 
-#: frontend/src/screens/Read.vue:48
+#: frontend/src/parts/TwoBibles.vue:28 frontend/src/screens/Read.vue:58
 msgid "This chapter needs a signal"
 msgstr "Para este capítulo hace falta señal"
 
@@ -2057,20 +2111,25 @@ msgstr "Esta invitación ya no funciona. Pide un enlace nuevo."
 msgid "This is no verse of a Bible of this site."
 msgstr "Ese versículo no está en ninguna Biblia de este sitio."
 
-#: frontend/src/sheets/MemorySheets.vue:14
+#: frontend/src/sheets/MemorySheets.vue:15
 #, python-brace-format
 msgid "This is not saved on the server: {0}"
 msgstr "Esto no se guardó en el servidor: {0}"
 
-#: bibleit/www/read.py:147 frontend/src/data/address.ts:55
+#: bibleit/www/read.py:153 frontend/src/data/address.ts:55
 #, python-brace-format
 msgid "This link is for the {0}, which is not on this site."
 msgstr "Este enlace es para la {0}, que no está en este sitio."
 
+#: frontend/src/screens/Read.vue:42
+#, python-brace-format
+msgid "This link shows the {0}."
+msgstr "Este enlace muestra la {0}."
+
 #: frontend/src/group.ts:102 frontend/src/screens/Learn.vue:16
-#: frontend/src/sheets/NoteSheet.vue:59 frontend/src/sheets/PlanSheets.vue:214
+#: frontend/src/sheets/NoteSheet.vue:60 frontend/src/sheets/PlanSheets.vue:214
 #: frontend/src/sheets/RelatedSheet.vue:9
-#: frontend/src/sheets/SignInSheets.vue:89 frontend/src/ui.ts:138
+#: frontend/src/sheets/SignInSheets.vue:89 frontend/src/ui.ts:141
 msgid "This needs a signal."
 msgstr "Para esto hace falta señal."
 
@@ -2078,7 +2137,7 @@ msgstr "Para esto hace falta señal."
 msgid "This note is too long. Please make two notes of it."
 msgstr "Esta nota es demasiado larga. Divídela en dos notas, por favor."
 
-#: bibleit/www/read.py:98 frontend/src/screens/Plan.vue:9
+#: bibleit/www/read.py:104 frontend/src/screens/Plan.vue:9
 #: frontend/src/screens/Today.vue:11
 msgid "This plan is no longer here"
 msgstr "Este plan ya no está aquí"
@@ -2125,7 +2184,7 @@ msgstr "Este sitio puede enviar correos"
 msgid "This site cannot send email yet"
 msgstr "Este sitio todavía no puede enviar correos"
 
-#: bibleit/www/read.py:57 frontend/src/screens/Read.vue:7
+#: bibleit/www/read.py:59 frontend/src/screens/Read.vue:8
 msgid "This site has no Bible yet"
 msgstr "Este sitio todavía no tiene ninguna Biblia"
 
@@ -2140,7 +2199,7 @@ msgstr "Este sitio no ofrece planes."
 #: bibleit/bibleit/doctype/bit_group/bit_group.json:25
 #: bibleit/bibleit/doctype/bit_plan/bit_plan.json:23
 #: bibleit/bibleit/doctype/bit_work/bit_work.json:38
-#: frontend/src/sheets/PlanSheets.vue:14 frontend/src/sheets/ReadSheets.vue:141
+#: frontend/src/sheets/PlanSheets.vue:14 frontend/src/sheets/ReadSheets.vue:190
 msgid "Title"
 msgstr "Título"
 
@@ -2164,8 +2223,8 @@ msgstr "A la izquierda"
 msgid "To the right"
 msgstr "A la derecha"
 
-#: frontend/src/App.vue:61 frontend/src/screens/Learn.vue:43
-#: frontend/src/screens/Today.vue:5 frontend/src/screens/Today.vue:116
+#: frontend/src/App.vue:63 frontend/src/screens/Learn.vue:44
+#: frontend/src/screens/Today.vue:5 frontend/src/screens/Today.vue:118
 msgid "Today"
 msgstr "Hoy"
 
@@ -2174,9 +2233,10 @@ msgid "Too many searches. Try again in a minute"
 msgstr "Demasiadas búsquedas. Inténtalo de nuevo en un minuto"
 
 #: bibleit/bibleit/doctype/bit_work/bit_work.js:13 frontend/src/main.ts:43
-#: frontend/src/screens/Group.vue:15 frontend/src/screens/Join.vue:12
-#: frontend/src/screens/Learn.vue:17 frontend/src/screens/Plan.vue:11
-#: frontend/src/screens/Read.vue:49 frontend/src/screens/Search.vue:23
+#: frontend/src/parts/TwoBibles.vue:29 frontend/src/screens/Group.vue:15
+#: frontend/src/screens/Join.vue:12 frontend/src/screens/Learn.vue:17
+#: frontend/src/screens/Plan.vue:11 frontend/src/screens/Read.vue:59
+#: frontend/src/screens/Search.vue:23 frontend/src/sheets/CompareSheet.vue:17
 #: frontend/src/sheets/NoteSheet.vue:12 frontend/src/sheets/RelatedSheet.vue:10
 msgid "Try again"
 msgstr "Intentar de nuevo"
@@ -2189,7 +2249,7 @@ msgstr "Desactiva “Deshabilitar registros” en “Configuración del Sitio We
 msgid "Turn on Disable signups in Website Settings to stop that."
 msgstr "Para impedirlo, activa “Deshabilitar registros” en “Configuración del Sitio Web”."
 
-#: frontend/src/parts/AddVerse.vue:43
+#: frontend/src/parts/AddVerse.vue:44
 #, python-brace-format
 msgid "Type a passage, such as {0}"
 msgstr "Escribe un pasaje, como {0}"
@@ -2203,9 +2263,9 @@ msgid "Underline"
 msgstr "Subrayado"
 
 #: frontend/src/parts/NoteEditor.vue:144 frontend/src/parts/ReadingEnd.vue:16
-#: frontend/src/screens/Group.vue:45 frontend/src/screens/Learn.vue:158
-#: frontend/src/sheets/MemorySheets.vue:75
-#: frontend/src/sheets/NoteSheet.vue:107
+#: frontend/src/screens/Group.vue:45 frontend/src/screens/Learn.vue:162
+#: frontend/src/sheets/MemorySheets.vue:77
+#: frontend/src/sheets/NoteSheet.vue:108
 msgid "Undo"
 msgstr "Deshacer"
 
@@ -2214,7 +2274,7 @@ msgstr "Deshacer"
 msgid "User"
 msgstr "Usuario"
 
-#: frontend/src/data/dress.ts:27
+#: frontend/src/data/dress.ts:34
 #, python-brace-format
 msgid "Verse {0}"
 msgstr "Versículo {0}"
@@ -2231,13 +2291,14 @@ msgstr "Versión"
 msgid "Waiting"
 msgstr "En espera"
 
+#: frontend/src/parts/TwoBibles.vue:31 frontend/src/parts/WhichBible.vue:12
 #: frontend/src/screens/Group.vue:14 frontend/src/screens/Join.vue:14
 #: frontend/src/screens/Learn.vue:19 frontend/src/screens/Plan.vue:9
-#: frontend/src/screens/Read.vue:55
+#: frontend/src/screens/Read.vue:66 frontend/src/sheets/CompareSheet.vue:19
 msgid "Waiting for the signal"
 msgstr "Esperando señal"
 
-#: bibleit/www/read.py:145 bibleit/www/read.py:159
+#: bibleit/www/read.py:151 bibleit/www/read.py:165
 #: frontend/src/data/address.ts:44 frontend/src/data/address.ts:52
 msgid "We could not read this address."
 msgstr "No pudimos leer esta dirección."
@@ -2251,7 +2312,7 @@ msgstr "Lo leímos juntos"
 msgid "Week"
 msgstr "Semana"
 
-#: bibleit/www/read.py:100 frontend/src/plan.ts:15
+#: bibleit/www/read.py:106 frontend/src/plan.ts:15
 #, python-brace-format
 msgid "Week {0}"
 msgstr "Semana {0}"
@@ -2273,7 +2334,8 @@ msgstr "Lo que escribiste se queda en este dispositivo hasta que vuelvas a inici
 msgid "What you wrote stays on this phone until you sign in again."
 msgstr "Lo que escribiste se queda en este teléfono hasta que vuelvas a iniciar sesión."
 
-#: bibleit/www/read.py:87
+#: bibleit/www/read.py:93 frontend/src/parts/WhichBible.vue:15
+#: frontend/src/parts/WhichBible.vue:42
 msgid "Which Bible do you read?"
 msgstr "¿Qué Biblia lees?"
 
@@ -2285,7 +2347,7 @@ msgstr "Quién puede ver qué"
 msgid "Whoever has this address can open the plan. They do not see what you have read."
 msgstr "Quien tenga esta dirección puede abrir el plan. No ve lo que has leído."
 
-#: frontend/src/sheets/YouSheets.vue:95
+#: frontend/src/sheets/YouSheets.vue:96
 msgid "Whoever holds this phone can open the app and read your notes. So use the lock of the phone."
 msgstr "Quien tenga este teléfono en la mano puede abrir la aplicación y leer tus notas. Por eso, usa el bloqueo del teléfono."
 
@@ -2293,7 +2355,7 @@ msgstr "Quien tenga este teléfono en la mano puede abrir la aplicación y leer 
 msgid "Whoever opens this link sees the name of the group, the first names of its leaders, the reading and the memory verse. They need no account for that."
 msgstr "Quien abra este enlace ve el nombre del grupo, los nombres de pila de sus líderes, la lectura y el versículo para memorizar. Para eso no necesita una cuenta."
 
-#: frontend/src/sheets/YouSheets.vue:96
+#: frontend/src/sheets/YouSheets.vue:97
 msgid "Whoever uses this device can open the app and read your notes. Sign out on a device that others use."
 msgstr "Quien use este dispositivo puede abrir la aplicación y leer tus notas. Cierra sesión en un dispositivo que usen otras personas."
 
@@ -2320,7 +2382,7 @@ msgstr "Palabras para la búsqueda"
 msgid "Words in the {0}"
 msgstr "Palabras de la {0}"
 
-#: frontend/src/sheets/ReadSheets.vue:50
+#: frontend/src/sheets/ReadSheets.vue:68
 msgid "Words of Jesus in red"
 msgstr "Palabras de Jesús en rojo"
 
@@ -2328,7 +2390,7 @@ msgstr "Palabras de Jesús en rojo"
 msgid "Write the readings yourself"
 msgstr "Escribir tus propias lecturas"
 
-#: frontend/src/ui.ts:90
+#: frontend/src/ui.ts:93
 msgid "Yellow"
 msgstr "Amarillo"
 
@@ -2349,7 +2411,7 @@ msgstr "No estás en este grupo"
 msgid "You are not in this group."
 msgstr "No estás en este grupo."
 
-#: frontend/src/sheets/YouSheets.vue:92
+#: frontend/src/sheets/YouSheets.vue:93
 msgid "You are not signed in, so your notes, what you read and what you learn are not sent anywhere."
 msgstr "No has iniciado sesión, así que tus notas, lo que lees y lo que memorizas no se envían a ninguna parte."
 
@@ -2378,10 +2440,14 @@ msgstr "Has leído todo el plan “{0}”."
 msgid "You have started this plan, so no reading can go. Change one, or add more at the end."
 msgstr "Ya has empezado este plan, así que no se puede quitar ninguna lectura. Cambia una o agrega más al final."
 
-#: frontend/src/app.ts:30
+#: frontend/src/app.ts:32
 #, python-brace-format
 msgid "You were at {0}"
 msgstr "Te quedaste en {0}"
+
+#: frontend/src/parts/WhichBible.vue:24
+msgid "Your notes stay."
+msgstr "Tus notas se conservan."
 
 #: frontend/src/sheets/SignInSheets.vue:49
 msgid "Your notes, plans and memory verses go from this device and stay in your account."
@@ -2426,6 +2492,10 @@ msgstr "ltr"
 #: bibleit/bibleit/doctype/bit_work/bit_work.json:63
 msgid "ltr: from left to right. rtl: from right to left, as in Hebrew and Arabic."
 msgstr "ltr: de izquierda a derecha. rtl: de derecha a izquierda, como en hebreo y en árabe."
+
+#: frontend/src/sheets/ReadSheets.vue:40
+msgid "needs a signal"
+msgstr "necesita señal"
 
 #: frontend/src/learn.ts:20
 #, python-brace-format
@@ -2484,7 +2554,7 @@ msgstr "{0} capítulos al día"
 msgid "{0} chapters a week"
 msgstr "{0} capítulos a la semana"
 
-#: frontend/src/screens/Learn.vue:158
+#: frontend/src/screens/Learn.vue:162
 #, python-brace-format
 msgid "{0} comes back {1}"
 msgstr "{0} vuelve {1}"
@@ -2524,7 +2594,7 @@ msgstr "{0} notas, planes y versículos para memorizar no se guardaron en el ser
 msgid "{0} notes, plans and memory verses are only here. They are gone for good."
 msgstr "{0} notas, planes y versículos para memorizar solo están aquí. Se perderán para siempre."
 
-#: frontend/src/sheets/YouSheets.vue:132
+#: frontend/src/sheets/YouSheets.vue:138
 #, python-brace-format
 msgid "{0} of {1} books"
 msgstr "{0} de {1} libros"
@@ -2569,12 +2639,17 @@ msgstr "{0}."
 msgid "{0}. 1 other."
 msgstr "{0} y 1 más."
 
-#: frontend/src/screens/Read.vue:19
+#: frontend/src/screens/Read.vue:24
+#, python-brace-format
+msgid "{0}. Bibles"
+msgstr "{0}. Biblias"
+
+#: frontend/src/screens/Read.vue:20
 #, python-brace-format
 msgid "{0}. Go to"
 msgstr "{0}. Ir a"
 
-#: frontend/src/sheets/YouSheets.vue:133
+#: frontend/src/sheets/YouSheets.vue:139
 #, python-brace-format
 msgid "{0}. It goes on when there is a signal."
 msgstr "{0}. Seguirá cuando haya señal."
@@ -2589,7 +2664,8 @@ msgstr "{0} y {1} más."
 msgid "{0}: change the name"
 msgstr "{0}: cambiar el nombre"
 
-#: frontend/src/parts/Credit.vue:6 frontend/src/screens/Read.vue:23
+#: frontend/src/parts/Credit.vue:6 frontend/src/screens/Read.vue:28
+#: frontend/src/sheets/ReadSheets.vue:44
 #, python-brace-format
 msgid "{0}: credit and license"
 msgstr "{0}: créditos y licencia"
