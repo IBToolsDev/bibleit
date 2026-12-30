@@ -6,13 +6,14 @@
 from contextlib import AbstractContextManager
 from datetime import UTC, datetime
 from unittest.mock import Mock, patch
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 import frappe
 from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.utils import get_system_timezone
 
-from bibleit.api import plans
+from bibleit.api import groups, plans
 from bibleit.api.member import save_reminder
 from bibleit.jobs import reminders
 from bibleit.tests.test_plans import PlansTestCase, save_plan
@@ -166,6 +167,29 @@ class TestWhen(RemindersTestCase):
 		self.start(self.daniel, "2026-12-24 12:00", 7, "UTC")
 		save_plan(self.plan, removed=True)
 		self.assertEqual(self.get_mails("2026-12-25 07:00"), ["2026-12-25 07:00 bit-daniel@example.com"])
+
+	def test_a_group_has_a_reading_too(self):
+		readings = ["2026-12-26 MRK.1-2", "2027-01-01 MRK.3"]
+		with self.set_user(self.daniel):
+			group = groups.save(str(uuid4()), title="Friday", readings=readings)
+		self.start(self.ruth, "2026-12-24 12:00", 7, "UTC")
+		plans.save_progress(self.plan, removed=True)
+		groups.join(group["join_key"], False)
+		# The group has not begun.
+		self.assertEqual(self.get_mails("2026-12-25 07:00"), [])
+		self.assertEqual(self.get_mails("2026-12-26 07:00"), [f"2026-12-26 07:00 {self.RUTH}"])
+
+		plans.save_progress(group["progress_key"], done="1.1", on="2026-12-26")
+		self.assertEqual(self.get_mails("2026-12-26 20:00"), [])
+		# The next one is there as soon as the day is over.
+		self.assertEqual(self.get_mails("2026-12-27 07:00"), [f"2026-12-27 07:00 {self.RUTH}"])
+		plans.save_progress(group["progress_key"], done="2.1", on="2026-12-27")
+		self.assertEqual(self.get_mails("2026-12-28 07:00"), [])
+
+		plans.save_progress(group["progress_key"], undone="2.1")
+		with self.set_user(self.daniel):
+			groups.save_together(group["name"], group["progress_key"], 2, on="2026-12-28")
+		self.assertEqual(self.get_mails("2026-12-29 07:00"), [])
 
 	def test_whoever_was_away_for_two_weeks_gets_no_more(self):
 		self.start(self.ruth, "2026-12-01 12:00", 7, "UTC")

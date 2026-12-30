@@ -10,9 +10,10 @@ import frappe
 from frappe import _
 from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.translate import get_user_lang
-from frappe.utils import add_days, cstr, get_url, now_datetime
+from frappe.utils import add_days, cint, cstr, get_url, now_datetime
 
-from bibleit.plans import get_next_reading
+from bibleit.groups import get_group_names, get_place
+from bibleit.plans import get_next_reading, get_ticks
 
 # Whoever has not been here for so long gets no more emails.
 MOST_DAYS_AWAY = 14
@@ -57,7 +58,9 @@ def remind(person: dict) -> None:
 	frappe.defaults.set_user_default("bit_reminded_for", str(day), user)
 	lately = add_days(now_datetime(), -MOST_DAYS_AWAY)
 	is_active = person.last_active and person.last_active >= lately
-	if is_active and not has_read(user, day) and has_open_plan(user):
+	if not is_active or has_read(user, day):
+		return
+	if has_open_plan(user) or has_open_group(user, day):
 		send_reminder(person.email, get_user_lang(user))
 
 
@@ -70,7 +73,11 @@ def get_reminder_day(hour: int, time_zone: str) -> date:
 
 def has_read(user: str, day: date) -> bool:
 	"""Whether the person has read since the reminder time, or earlier on its day."""
-	return bool(frappe.db.exists("Bit Plan Progress", {"owner": user, "last_read_on": [">=", day]}))
+	groups = {"name": ["in", get_group_names(user)], "last_read_on": [">=", day]}
+	return bool(
+		frappe.db.exists("Bit Plan Progress", {"owner": user, "last_read_on": [">=", day]})
+		or frappe.db.exists("Bit Group", groups)
+	)
 
 
 def has_open_plan(user: str) -> bool:
@@ -78,6 +85,22 @@ def has_open_plan(user: str) -> bool:
 	plans = frappe.get_all("Bit Plan", {"name": ["in", [row.plan for row in rows]]}, ["name", "readings"])
 	readings = {plan.name: plan.readings.split("\n") for plan in plans}
 	return any(get_next_reading(readings.get(row.plan, []), cstr(row.done)) for row in rows)
+
+
+def has_open_group(user: str, day: date) -> bool:
+	"""Whether a group of the person has begun and has a reading that they have not finished."""
+	fields = ["readings", "read_together", "read_before", "progress_key"]
+	for group in frappe.get_all("Bit Group", {"name": ["in", get_group_names(user)]}, fields):
+		steps = get_ticks([line.partition(" ")[2] for line in cstr(group.readings).split("\n") if line])
+		place = get_place(group.readings, group.read_together, str(day))
+		if place <= cint(group.read_before) or (
+			not group.read_together and str(day) < cstr(group.readings)[:10]
+		):
+			continue
+		done = frappe.db.get_value("Bit Plan Progress", {"owner": user, "plan": group.progress_key}, "done")
+		if place <= len(steps) and not {*cstr(done).split()}.issuperset(steps[place - 1]):
+			return True
+	return False
 
 
 def send_reminder(email: str, lang: str) -> None:

@@ -15,6 +15,10 @@
 <meta property="og:title" content="{{ title | e }}">
 <meta property="og:description" content="{{ (about or '') | e }}">
 <meta property="og:type" content="website">
+{%- elif view == "invitation" %}
+<title>{{ title | e }}</title>
+<meta property="og:title" content="{{ title | e }}">
+<meta property="og:type" content="website">
 {%- else %}
 <title>{{ title | e }}</title>
 {%- endif %}

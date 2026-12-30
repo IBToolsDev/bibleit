@@ -9,11 +9,13 @@ from datetime import date
 import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
-from frappe.utils import add_days, cstr, getdate, nowdate
+from frappe.utils import cstr
 
+from bibleit.api.groups import get_groups
 from bibleit.api.member import get_reminder
 from bibleit.bibleit.doctype.bit_mark.bit_mark import write_time
-from bibleit.plans import SHIPPED, get_ticks, is_plan_name
+from bibleit.groups import get_readings
+from bibleit.plans import SHIPPED, get_last_day, get_ticks, is_plan_name
 from bibleit.private import forget_form, lock_own
 
 
@@ -41,7 +43,8 @@ def get_plan(name: str) -> dict:
 
 @frappe.whitelist(methods=["GET"])
 def get_mine() -> dict:
-	"""Everything about plans that a phone keeps of this person, and the version of each plan that they follow."""
+	"""Everything about plans and groups that a phone keeps of this person, and the version of each plan that they
+	follow. The phone forgets each group that is not in it."""
 	user = frappe.session.user
 	fields = ["plan", "done", "last_read_on", "removed", "modified"]
 	rows = frappe.get_all("Bit Plan Progress", {"owner": user}, fields, order_by="creation")
@@ -54,6 +57,7 @@ def get_mine() -> dict:
 		"progress": [write_progress(row) for row in rows],
 		"plans": plans,
 		"followed": {plan.name: write_time(plan.modified) for plan in versions},
+		"groups": get_groups(),
 		"reminder": get_reminder(),
 	}
 
@@ -65,9 +69,9 @@ def save_progress(
 	"""Add the ticks of *done* and take those of *undone* away. A second try changes nothing, and two phones add up.
 	A tick that the plan does not have, because its maker changed it, counts for nothing and holds up no other.
 	*on* is the day of the reading, and *removed* says whether the person stopped the plan. The last three work also
-	when the plan is gone from the site."""
+	when the plan is gone from the site. For a group, *plan* is the key of its progress."""
 	forget_form()
-	if not is_plan_name(plan):
+	if not is_plan_name(plan) and not get_readings(plan, frappe.session.user):
 		throw_gone()
 
 	row = lock_own("Bit Plan Progress", plan=plan)
@@ -120,19 +124,12 @@ def read_plans(filters: dict) -> list[dict]:
 
 
 def get_valid_ticks(plan: str, done: str) -> set[str]:
-	readings = frappe.db.get_value("Bit Plan", plan, "readings")
+	text = frappe.db.get_value("Bit Plan", plan, "readings")
+	readings = text.split("\n") if text else get_readings(plan, frappe.session.user)
 	if not readings:
 		throw_gone()
 
-	return {tick for step in get_ticks(readings.split("\n")) for tick in step} & {*done.split()}
-
-
-def get_last_day(known: date | None, on: date | None) -> date | None:
-	"""The day never goes back. A phone can be a day ahead of the site, and one with a wrong clock counts as that."""
-	if not on:
-		return known
-	on = min(on, getdate(add_days(nowdate(), 1)))
-	return max(known, on) if known else on
+	return {tick for step in get_ticks(readings) for tick in step} & {*done.split()}
 
 
 def write_progress(row) -> dict:

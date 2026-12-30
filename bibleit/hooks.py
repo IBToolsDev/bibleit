@@ -57,11 +57,15 @@ has_permission = {
 	"Bit Mark": "bibleit.private.has_permission",
 	"Bit Plan Progress": "bibleit.private.has_permission",
 	"Bit Memory Verse": "bibleit.private.has_permission",
+	"Bit Group": "bibleit.groups.has_permission",
 }
 permission_query_conditions = {
 	"Bit Mark": "bibleit.private.get_permission_query_conditions",
 	"Bit Plan Progress": "bibleit.private.get_permission_query_conditions",
 	"Bit Memory Verse": "bibleit.private.get_permission_query_conditions",
+	"Bit Group": "bibleit.groups.get_permission_query_conditions",
+	"Bit Group Member": "bibleit.groups.get_permission_query_conditions",
+	"Bit Group Verse": "bibleit.groups.get_permission_query_conditions",
 }
 doc_events = {
 	"Assignment Rule": {"validate": "bibleit.private.refuse_private_reference"},
@@ -95,6 +99,7 @@ user_data_fields = [
 	{"doctype": "Bit Mark", "redact_fields": ["note"]},
 	{"doctype": "Bit Plan Progress", "redact_fields": ["plan", "done", "last_read_on"]},
 	{"doctype": "Bit Memory Verse", "redact_fields": ["passage", "bible", "due_on", "last_said_on"]},
+	{"doctype": "Bit Group Member", "filter_by": "user"},
 	# Whoever follows it still needs it.
 	{"doctype": "Bit Plan"},
 ]

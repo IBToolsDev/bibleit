@@ -1,0 +1,116 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "UUID",
+ "creation": "2026-12-30 01:24:00.000000",
+ "description": "People who read together and learn verses. Only the people in it get it, through the app.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "version",
+  "join_key",
+  "readings",
+  "progress_key",
+  "read_together",
+  "read_before",
+  "last_read_on",
+  "members",
+  "verses"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "reqd": 1,
+   "ignore_xss_filter": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "version",
+   "fieldtype": "Int",
+   "label": "Version",
+   "default": "0",
+   "description": "Goes up with each change of the title, the readings or the verses, so that no leader writes over another."
+  },
+  {
+   "fieldname": "join_key",
+   "fieldtype": "Data",
+   "label": "Key of the Invitation",
+   "unique": 1,
+   "description": "Empty when the invitation is closed."
+  },
+  {
+   "fieldname": "readings",
+   "fieldtype": "Long Text",
+   "label": "Readings",
+   "description": "One in each line, with its day first: 2027-01-05 MRK.4-6"
+  },
+  {
+   "fieldname": "progress_key",
+   "fieldtype": "Data",
+   "label": "Key of the Progress",
+   "unique": 1,
+   "description": "A Plan Progress with this name as its plan is a person in these readings. New readings get a new one."
+  },
+  {
+   "fieldname": "read_together",
+   "fieldtype": "Int",
+   "label": "Last Reading Read Together",
+   "default": "0",
+   "description": "0 when the group goes by its days."
+  },
+  {
+   "fieldname": "read_before",
+   "fieldtype": "Int",
+   "label": "Read Together Before",
+   "default": "0",
+   "description": "The last reading that the group read together before it went by its days again."
+  },
+  {
+   "fieldname": "last_read_on",
+   "fieldtype": "Date",
+   "label": "Last Read On"
+  },
+  {
+   "fieldname": "members",
+   "fieldtype": "Table",
+   "label": "Members",
+   "options": "Bit Group Member"
+  },
+  {
+   "fieldname": "verses",
+   "fieldtype": "Table",
+   "label": "Memory Verses",
+   "options": "Bit Group Verse"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-30 02:22:25.900095",
+ "modified_by": "Administrator",
+ "module": "Bibleit",
+ "name": "Bit Group",
+ "naming_rule": "UUID",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "Administrator",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "exclude_from_linked_with": 1,
+ "in_create": 1,
+ "title_field": "title"
+}

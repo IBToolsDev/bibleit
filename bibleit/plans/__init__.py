@@ -9,9 +9,11 @@ A plan has steps, days or weeks, with one or more passages in each. A tick names
 
 import json
 import re
+from datetime import date
 from pathlib import Path
 
 import frappe
+from frappe.utils import add_days, getdate, nowdate
 
 # In the order in which a person sees them.
 SHIPPED = (
@@ -63,3 +65,11 @@ def get_next_reading(readings: list[str], done: str) -> dict | None:
 			return {"step": place + 1, "open": unread}
 
 	return None
+
+
+def get_last_day(known: date | None, on: date | None) -> date | None:
+	"""The day never goes back. A phone can be a day ahead of the site, and one with a wrong clock counts as that."""
+	if not on:
+		return known
+	on = min(on, getdate(add_days(nowdate(), 1)))
+	return max(known, on) if known else on

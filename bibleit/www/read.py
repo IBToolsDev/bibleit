@@ -4,7 +4,8 @@
 """The page /read and every address under it, for anyone and with no JavaScript.
 
 /read/kjv/JHN.10.11-18 is a passage in one Bible, /read/JHN.10 is one in the Bible for new readers, /read/kjv lists
-the books, /read/plan/john-21 lists the readings of a plan, and /read alone begins with John 1.
+the books, /read/plan/john-21 lists the readings of a plan, /read/join/<key> invites into a group, and /read alone
+begins with John 1.
 
 The build of the app (frontend/) writes read.html. Its page includes templates/read/head.html and body.html, so the
 words are there before the app is. /read?shell is the same page without words: the phone keeps it, and the app draws
@@ -19,6 +20,7 @@ from frappe import _
 from frappe.utils import cstr
 from frappe.utils.jinja_globals import is_rtl
 
+from bibleit.api.groups import get_invitation
 from bibleit.library import get_bibles
 from bibleit.library.names import find_passage, get_chapter_title, get_reference
 from bibleit.library.words import get_verses
@@ -33,7 +35,11 @@ VERSE = re.compile(r'<span data-v="([^"]+)">')
 def get_context(context):
 	path = (frappe.form_dict.app_path or "").strip("/ ")
 	# Only the app can search, has the notes and knows what a person reads.
-	if "shell" in frappe.request.args or path in ("search", "notes", "today", "learn", "plan"):
+	if (
+		"shell" in frappe.request.args
+		or path in ("search", "notes", "today", "learn", "plan")
+		or path.startswith("group/")
+	):
 		context.update({"view": "shell", "title": "Bibleit"})
 	else:
 		context.update(get_page(path))
@@ -59,6 +65,8 @@ def get_page(path: str) -> dict:
 	first, _slash, rest = path.partition("/")
 	if first == "plan":
 		page = get_plan_page(own, rest)
+	elif first == "join":
+		page = get_invitation_page(own, rest)
 	elif first in bibles:
 		page = get_passage_page(bibles[first], rest) if rest else get_books_page(bibles[first])
 	elif rest:
@@ -98,6 +106,25 @@ def get_plan_page(bible: dict, name: str) -> dict:
 	]
 	title, about = plan.title, cstr(plan.about)
 	return {"view": "plan", "title": title, "about": about, "steps": steps}
+
+
+def get_invitation_page(bible: dict, key: str) -> dict:
+	"""What a group reads and learns, for whoever has its link."""
+	try:
+		invitation = get_invitation(key)
+	except frappe.DoesNotExistError as error:
+		frappe.clear_last_message()
+		return {"view": "message", "title": str(error), "http_status_code": 404}
+
+	verse = invitation["verse"]
+	passages = [*invitation["reading"].split(), *([verse["passage"]] if verse else [])]
+	links = [(text, get_reference(bible, read_passage(text))) for text in passages]
+	return {
+		"view": "invitation",
+		"title": invitation["title"],
+		"leaders": invitation["leaders"],
+		"links": links,
+	}
 
 
 def get_start_page(bible: dict, message: str | None = None, link: dict | None = None) -> dict:

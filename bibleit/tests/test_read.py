@@ -9,9 +9,10 @@ from uuid import uuid4
 
 import frappe
 from frappe.tests import IntegrationTestCase
-from frappe.utils import set_request
+from frappe.utils import nowdate, set_request
 from frappe.website.serve import get_response
 
+from bibleit.api import groups
 from bibleit.library import importer
 from bibleit.library.usfm import convert
 from bibleit.passages import OUR_WORDS
@@ -113,7 +114,9 @@ class TestAddresses(ReadTestCase):
 		self.assertIn('<a href="/read/one/JHN.3">Open it in the ONE</a>', page)
 
 	def test_a_word_of_ours_is_no_bible_and_no_book(self):
-		for word in (word for word in OUR_WORDS if word not in ("search", "notes", "today", "learn", "plan")):
+		for word in (
+			word for word in OUR_WORDS if word not in ("search", "notes", "today", "learn", "plan", "join")
+		):
 			with self.subTest(word=word):
 				self.assert_shows(f"read/{word}", "John 1", 404)
 
@@ -267,6 +270,43 @@ class TestPlan(ReadTestCase):
 				self.assertNotIn('class="scripture"', page)
 
 
+class TestInvitation(ReadTestCase):
+	def setUp(self):
+		super().setUp()
+		with self.set_user("Administrator"):
+			add_bible("one", PSALMS, JOHN)
+			verse = {"passage": "JHN.3.16", "bible": "one", "learn_by": nowdate()}
+			readings = [f"{nowdate()} JHN.1-2 PSA.1"]
+			self.group = groups.save(str(uuid4()), title="Tuesday group", readings=readings, verses=[verse])
+
+	def test_an_invitation_shows_what_the_group_reads(self):
+		page = self.assert_shows(f"read/join/{self.group['join_key']}", "Tuesday group")
+		self.assertIn('<p class="about">Leaders: Administrator</p>', page)
+		self.assertEqual(
+			re.findall(r'<a href="/read/([^"]+)">([^<]+)</a>', page),
+			[("JHN.1-2", "John 1-2"), ("PSA.1", "Psalm 1"), ("JHN.3.16", "John 3:16")],
+		)
+		self.assertIn('<meta property="og:title" content="Tuesday group">', page)
+		self.assertIn('<meta name="robots" content="noindex">', page)
+
+	def test_what_a_leader_typed_is_text(self):
+		typed = '"></title><script>alert(1)</script>'
+		frappe.db.set_value("Bit Group", self.group["name"], "title", typed)
+		frappe.db.set_value("Bit Group Member", {"parent": self.group["name"]}, "first_name", typed)
+		page = self.get(f"read/join/{self.group['join_key']}").get_data(as_text=True)
+		self.assertNotIn("<script>alert", page)
+		self.assertEqual(page.count("&lt;script&gt;alert(1)"), 4)
+
+	def test_an_invitation_that_no_longer_works(self):
+		for key in ("", self.group["name"], "<script>alert(1)</script>"):
+			with self.subTest(key):
+				page = self.assert_shows(
+					f"read/join/{key}", "This invitation no longer works. Ask for a new link.", 404
+				)
+				self.assertNotIn("Tuesday group", page)
+				self.assertNotIn("<script>alert", page)
+
+
 class TestAppFiles(ReadTestCase):
 	def test_the_page_that_a_phone_keeps_has_no_words(self):
 		with self.set_user("Administrator"):
@@ -281,7 +321,7 @@ class TestAppFiles(ReadTestCase):
 	def test_the_addresses_that_only_the_app_knows_open_it(self):
 		with self.set_user("Administrator"):
 			add_bible("one", JOHN)
-		for path in ("read/search", "read/notes", "read/today", "read/plan", "read/plan/"):
+		for path in ("read/search", "read/notes", "read/today", "read/plan", "read/plan/", "read/group/1"):
 			with self.subTest(path):
 				answer = self.get(path)
 				self.assertEqual(answer.status_code, 200)

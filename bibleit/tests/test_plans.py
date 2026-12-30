@@ -15,6 +15,7 @@ from frappe.utils import add_days, nowdate
 from bibleit.api import plans
 from bibleit.bibleit.doctype.bit_mark.bit_mark import write_time
 from bibleit.bibleit.doctype.bit_plan.bit_plan import LONGEST_ABOUT, MOST_PASSAGES, MOST_STEPS
+from bibleit.groups import GROUP_DOCTYPES
 from bibleit.plans import get_next_reading
 from bibleit.tests.test_privacy import PrivacyTestCase
 from bibleit.tests.users import make_user
@@ -36,8 +37,8 @@ def offer(name: str, **values) -> None:
 class PlansTestCase(PrivacyTestCase):
 	def setUp(self):
 		super().setUp()
-		frappe.db.delete("Bit Plan Progress")
-		frappe.db.delete("Bit Plan")
+		for doctype in ("Bit Plan Progress", "Bit Plan", *GROUP_DOCTYPES):
+			frappe.db.delete(doctype)
 		self.enterContext(self.set_user(self.ruth))
 
 

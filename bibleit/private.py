@@ -14,6 +14,8 @@ from frappe.cache_manager import clear_defaults_cache
 from frappe.model import default_fields, optional_fields
 from frappe.model.document import Document
 
+from bibleit.groups import GROUP_DOCTYPES, leave_groups, merge_members
+
 PRIVATE_DOCTYPES = ("Bit Mark", "Bit Plan Progress", "Bit Memory Verse")
 
 # The field that names the target, for each doctype that can point to, show, copy or send records. A saved Report
@@ -77,6 +79,9 @@ class PrivateDocument(Document):
 			if fieldname not in default_fields:
 				self.set(fieldname, None)
 
+		for table in self.meta.get_table_fields():
+			self.set(table.fieldname, [])
+
 		for fieldname in optional_fields:
 			self.set(fieldname, None)
 
@@ -118,7 +123,7 @@ def refuse_private_reference(doc, method=None) -> None:
 
 
 def refuse_private(target: str | None, doctype: str) -> None:
-	if target in PRIVATE_DOCTYPES:
+	if target in (*PRIVATE_DOCTYPES, *GROUP_DOCTYPES):
 		frappe.throw(
 			_("{0} records are private, so {1} records cannot use them.").format(_(target), _(doctype)),
 			PrivateRecordError,
@@ -147,14 +152,21 @@ def move_user_defaults(user, method, old: str, new: str, merge: bool = False) ->
 	kept = {"parent": old, "defkey": ("like", r"bit\_%")}
 	if merge:
 		frappe.db.delete("DefaultValue", kept)
+		merge_members(new)
 	else:
 		frappe.db.set_value("DefaultValue", kept, "parent", new, update_modified=False)
 	for name in (old, new):
 		clear_defaults_cache(name)
 
+	# Frappe's data deletion request gives the user such a name.
+	if new.startswith("deleted-user-"):
+		frappe.db.delete("DefaultValue", {**kept, "parent": new})
+		leave_groups(new)
+
 
 def delete_user_records(user, method=None) -> None:
 	"""The private rows of a deleted user go too, and no Deleted Document keeps a copy."""
+	leave_groups(user.name)
 	frappe.db.delete("DefaultValue", {"parent": user.name, "defkey": ("like", r"bit\_%")})
 	for doctype in PRIVATE_DOCTYPES:
 		frappe.db.delete(doctype, {"owner": user.name})

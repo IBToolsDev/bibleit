@@ -56,6 +56,13 @@
 			</li>
 			{%- endfor %}
 		</ol>
+		{%- elif view == "invitation" %}
+		<p class="about">{{ _("Leaders: {0}").format(leaders | join(", ")) | e }}</p>
+		<ul class="rows">
+			{%- for passage, reference in links %}
+			<li><a href="/read/{{ passage | e }}">{{ reference | e }}</a></li>
+			{%- endfor %}
+		</ul>
 		{%- elif view == "chapter" %}
 		{%- if has_mark %}
 		<p class="to-passage"><a href="#passage">{{ _("Go to {0}").format(reference) | e }}</a></p>

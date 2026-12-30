@@ -27,6 +27,7 @@ from frappe.utils.error import get_error_metadata
 from frappe.website.doctype.personal_data_download_request.personal_data_download_request import get_user_data
 
 from bibleit.api import memory, mine, plans
+from bibleit.groups import GROUP_DOCTYPES
 from bibleit.private import (
 	CHART_METHOD,
 	PRIVATE_DOCTYPES,
@@ -203,7 +204,7 @@ class TestPrivacy(PrivacyTestCase):
 		for doctype, field in REFERENCE_FIELDS.items():
 			with self.subTest(doctype):
 				self.assertIn("bibleit.private.refuse_private_reference", events[doctype]["validate"])
-				for private in PRIVATE_DOCTYPES:
+				for private in (*PRIVATE_DOCTYPES, *GROUP_DOCTYPES):
 					with self.assertRaises(PrivateRecordError):
 						refuse_private_reference(frappe._dict({"doctype": doctype, field: private}))
 				refuse_private_reference(frappe._dict({"doctype": doctype, field: "ToDo"}))
