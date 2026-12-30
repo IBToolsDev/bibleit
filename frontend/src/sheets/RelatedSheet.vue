@@ -5,20 +5,22 @@ and is licensed under MIT No Attribution (MIT-0). -->
 	<FormSheet name="related" :title="__('Related passages')">
 		<template v-if="sheet.bible && verse">
 			<p class="text-lg text-ink-gray-7"><bdi>{{ getReference(sheet.bible, readPassage(verse)!) }}, {{ sheet.bible.short_title }}</bdi></p>
-			<div v-if="isFailed" class="py-4" role="status">
-				<p class="text-p-lg text-ink-gray-8">{{ __("This needs a signal.") }}</p>
-				<Button size="lg" class="big mt-3" :label="__('Try again')" @click="load()" />
+			<div ref="box" tabindex="-1" class="outline-none">
+				<div v-if="isFailed" class="py-4" role="status">
+					<p class="text-p-lg text-ink-gray-8">{{ __("This needs a signal.") }}</p>
+					<Button size="lg" class="big mt-3" :label="__('Try again')" @click="again()" />
+				</div>
+				<p v-else-if="passages && !passages.length" class="py-4 text-p-lg text-ink-gray-8" role="status">{{ __("No related passages for this verse") }}</p>
+				<ul v-else class="mt-1 divide-y divide-outline-gray-1" :lang="sheet.bible.language" :dir="sheet.bible.direction">
+					<li v-for="passage in passages?.slice(0, limit)" :key="passage">
+						<button type="button" class="-mx-2 block min-h-14 w-[calc(100%+1rem)] rounded-5 px-2 py-3.5 text-start hover:bg-surface-gray-2" @click="go(passage)">
+							<bdi class="text-lg-semibold text-ink-gray-9">{{ getReference(sheet.bible, readPassage(passage)!) }}</bdi>
+							<span v-if="words[passage]" class="quote mt-1 line-clamp-4 text-[17px] leading-relaxed text-ink-gray-8">{{ words[passage] }}</span>
+							<span v-else-if="passage in words" class="mt-1 block text-p-base text-ink-gray-6" :lang="boot.lang">{{ __("Not in this translation") }}</span>
+						</button>
+					</li>
+				</ul>
 			</div>
-			<p v-else-if="passages && !passages.length" class="py-4 text-p-lg text-ink-gray-8" role="status">{{ __("No related passages for this verse") }}</p>
-			<ul v-else class="mt-1 divide-y divide-outline-gray-1" :lang="sheet.bible.language" :dir="sheet.bible.direction">
-				<li v-for="passage in passages?.slice(0, limit)" :key="passage">
-					<button type="button" class="-mx-2 block min-h-14 w-[calc(100%+1rem)] rounded-5 px-2 py-3.5 text-start hover:bg-surface-gray-2" @click="go(passage)">
-						<bdi class="text-lg-semibold text-ink-gray-9">{{ getReference(sheet.bible, readPassage(passage)!) }}</bdi>
-						<span v-if="words[passage]" class="quote mt-1 line-clamp-4 text-[17px] leading-relaxed text-ink-gray-8">{{ words[passage] }}</span>
-						<span v-else-if="passage in words" class="mt-1 block text-p-base text-ink-gray-6" :lang="boot.lang">{{ __("Not in this translation") }}</span>
-					</button>
-				</li>
-			</ul>
 			<Button v-if="passages && passages.length > limit" size="lg" class="big mt-2 w-full" :label="__('More')" @click="more()" />
 			<p v-if="passages?.length" class="mt-4 text-p-base text-ink-gray-7">{{ __(boot.cross_references?.credit ?? "") }}</p>
 		</template>
@@ -27,7 +29,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 <script setup lang="ts">
 import { Button } from "frappe-ui";
-import { ref, watch } from "vue";
+import { nextTick, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { getReference, hasStart } from "@/data/bible";
@@ -47,6 +49,7 @@ const passages = ref<string[]>();
 const words = ref<Record<string, string>>({});
 const limit = ref(PAGE);
 const isFailed = ref(false);
+const box = ref<HTMLElement>();
 
 watch(
 	() => sheet.open,
@@ -72,9 +75,17 @@ async function load(): Promise<void> {
 	}
 }
 
-function more(): void {
+/* The button that was tapped goes, so the words or the first new row get the focus. */
+function again(): void {
+	load();
+	box.value?.focus({ preventScroll: true });
+}
+async function more(): Promise<void> {
+	const first = limit.value;
 	limit.value += PAGE;
 	addWords();
+	await nextTick();
+	box.value?.querySelectorAll<HTMLElement>("li button")[first]?.focus({ preventScroll: true });
 }
 
 async function addWords(): Promise<void> {
