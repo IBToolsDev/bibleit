@@ -8,6 +8,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		<template v-if="verse">
 			<div v-if="bible" :lang="bible.language" :dir="bible.direction">
 				<p v-if="words" class="quote text-[19px] leading-relaxed text-ink-gray-9">{{ words }}</p>
+				<p v-else-if="words === ''" class="text-p-lg text-ink-gray-6" :lang="boot.lang">{{ __("Not in this translation") }}</p>
 				<Credit :bible="bible" />
 			</div>
 			<p class="text-p-lg text-ink-gray-7">{{ __("Comes {0}", [getDayText(verse.comes)]) }}</p>
@@ -27,7 +28,7 @@ import { Button, toast } from "frappe-ui";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
-import { getOwnBible } from "@/data/boot";
+import { boot, getOwnBible } from "@/data/boot";
 import { loadWords } from "@/data/library";
 import { type Verse, getBible, getVerse, getVerseName, learn, setRemoved } from "@/data/memory";
 import { __ } from "@/data/translate";
@@ -47,15 +48,16 @@ watch(
 );
 const bible = computed(() => verse.value && getBible(verse.value));
 
-const words = ref("");
+/** Nothing until an answer came. */
+const words = ref<string>();
 watch(
 	() => sheet.open === "verse" && verse.value?.key,
 	async (key) => {
-		words.value = "";
+		words.value = undefined;
 		if (!key || !bible.value) return;
 		const { passage } = verse.value!;
 		const loaded = await loadWords(bible.value, [passage]);
-		if (key === sheet.name) words.value = loaded[passage] ?? "";
+		if (key === sheet.name) words.value = loaded[passage];
 	},
 );
 

@@ -15,6 +15,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 					<button type="button" class="-mx-2 block min-h-14 w-[calc(100%+1rem)] rounded-5 px-2 py-3.5 text-start hover:bg-surface-gray-2" @click="go(passage)">
 						<bdi class="text-lg-semibold text-ink-gray-9">{{ getReference(sheet.bible, readPassage(passage)!) }}</bdi>
 						<span v-if="words[passage]" class="quote mt-1 line-clamp-4 text-[17px] leading-relaxed text-ink-gray-8">{{ words[passage] }}</span>
+						<span v-else-if="passage in words" class="mt-1 block text-p-base text-ink-gray-6" :lang="boot.lang">{{ __("Not in this translation") }}</span>
 					</button>
 				</li>
 			</ul>

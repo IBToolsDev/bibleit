@@ -8,7 +8,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 		<section v-if="verse" :aria-label="__('Learn {0}', [getVerseName(verse)])">
 			<h2 class="quote break-words text-[2rem] leading-tight text-ink-gray-9"><bdi>{{ getVerseName(verse) }}</bdi></h2>
-			<template v-if="bible">
+			<template v-if="bible && !isMissing">
 				<p><Credit :bible="bible" /></p>
 				<TabButtons v-model="step" class="segments mt-2 w-full" size="md" fluid :options="steps" :aria-label="__('Steps')" />
 				<div ref="box" tabindex="-1" class="mt-6 min-h-44 outline-none">
@@ -27,6 +27,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				<Button v-else size="lg" variant="solid" class="big mt-6 w-full" :label="__('Next')" @click="goOn()" />
 			</template>
 			<template v-else>
+				<p v-if="bible"><Credit :bible="bible" /> {{ __("Not in this translation") }}</p>
 				<p class="mt-4 text-p-xl text-ink-gray-9">{{ __("Choose another Bible for this verse") }}</p>
 				<div class="mt-3"><Row v-for="one in others" :key="one.name" :label="one.title" @click="router.replace(getLearnRoute(moveVerse(verse.key, one.name)))" /></div>
 			</template>
@@ -85,7 +86,7 @@ watch(
 	{ immediate: true },
 );
 const bible = computed(() => verse.value && getBible(verse.value));
-const others = computed(() => boot.bibles.filter((one) => hasPassage(one, readPassage(verse.value!.passage)!)));
+const others = computed(() => boot.bibles.filter((one) => one.name !== bible.value?.name && hasPassage(one, readPassage(verse.value!.passage)!)));
 const next = computed(() => verses.value[0]);
 
 const steps = computed(() => [
@@ -97,6 +98,8 @@ const step = ref("read");
 const isShown = ref(false);
 const words = ref("");
 const isFailed = ref(false);
+/** The Bible does not have this verse. */
+const isMissing = ref(false);
 const box = ref<HTMLElement>();
 
 /** Whoever taps twice does not answer for the next verse, or for the next step. */
@@ -122,7 +125,7 @@ watch(step, () => {
 
 async function load(): Promise<void> {
 	words.value = "";
-	isFailed.value = false;
+	isFailed.value = isMissing.value = false;
 	if (!verse.value || !bible.value) return;
 	const { passage } = verse.value;
 	const loading = key.value;
@@ -131,7 +134,8 @@ async function load(): Promise<void> {
 		.catch(() => undefined);
 	if (loading !== key.value) return;
 	words.value = loaded ?? "";
-	isFailed.value = !loaded;
+	isFailed.value = loaded === undefined;
+	isMissing.value = loaded === "";
 }
 
 /* The button that was tapped goes, so the words get the focus. */

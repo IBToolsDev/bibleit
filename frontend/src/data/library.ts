@@ -89,15 +89,20 @@ export async function getKeptWords(bible: Bible, passage: string): Promise<strin
 	return getQuote(getWords(pages, asked));
 }
 
-/** The words of passages of verses: from this phone, and the rest from the server. What no answer came for is left out. */
+/** So many passages the server answers at once. */
+const MOST_PASSAGES = 20;
+
+/** The words of passages of verses: from this phone, and the rest from the server. A verse that the Bible does not have
+ * has "". What no answer came for is left out. */
 export async function loadWords(bible: Bible, passages: string[]): Promise<Record<string, string>> {
 	const kept = await Promise.all(passages.map(async (passage) => [passage, await getKeptWords(bible, passage)] as const));
-	const missing = kept.filter(([, words]) => words === undefined).map(([passage]) => passage);
-	const words = Object.fromEntries(kept.filter(([, found]) => found)) as Record<string, string>;
-	if (missing.length) {
-		const params = { work: bible.name, passages: missing.join(" ") };
-		const answer = await get<Record<string, string>>("library.get_passages", params).catch(() => ({}));
-		for (const [passage, found] of Object.entries(answer)) words[passage] = getQuote(found);
+	const words = Object.fromEntries(kept.filter(([, found]) => found !== undefined)) as Record<string, string>;
+	const missing = passages.filter((passage) => !(passage in words));
+	for (let start = 0; start < missing.length; start += MOST_PASSAGES) {
+		const asked = missing.slice(start, start + MOST_PASSAGES);
+		const params = { work: bible.name, passages: asked.join(" ") };
+		const answer = await get<Record<string, string>>("library.get_passages", params).catch(() => undefined);
+		if (answer) for (const passage of asked) words[passage] = getQuote(answer[passage] ?? "");
 	}
 	return words;
 }

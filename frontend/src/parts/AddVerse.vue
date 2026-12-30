@@ -3,16 +3,17 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 <template>
 	<div v-if="bible">
-		<form @submit.prevent="found.length === 1 && emit('pick', found[0])">
+		<form @submit.prevent="found.length === 1 && pick(found[0])">
 			<TextInput v-model="typed" size="lg" class="tall" :label="label" :placeholder="__('John 3:16')" autocomplete="off" enterkeyhint="go" />
 		</form>
 		<p v-if="typed.trim() && !found.length" class="mt-3 text-p-lg text-ink-gray-7" role="status">{{ fault }}</p>
 		<ul class="mt-2 divide-y divide-outline-gray-1" :lang="bible.language" :dir="bible.direction">
 			<li v-for="passage in shown" :key="passage">
-				<button type="button" class="-mx-2 block min-h-14 w-[calc(100%+1rem)] rounded-5 px-2 py-3 text-start hover:bg-surface-gray-2" @click="emit('pick', passage)">
+				<button type="button" class="-mx-2 block min-h-14 w-[calc(100%+1rem)] rounded-5 px-2 py-3 text-start hover:bg-surface-gray-2" @click="pick(passage)">
 					<bdi class="text-lg-medium text-ink-gray-9">{{ getName(bible, passage) }}</bdi>
 					<bdi class="ms-1.5 text-base text-ink-gray-6">{{ bible.short_title }}</bdi>
 					<span v-if="words[passage]" class="quote mt-0.5 line-clamp-2 text-[17px] leading-relaxed text-ink-gray-7">{{ words[passage] }}</span>
+					<span v-else-if="passage in words" class="mt-0.5 block text-p-base text-ink-gray-6" :lang="boot.lang">{{ __("Not in this translation") }}</span>
 				</button>
 			</li>
 		</ul>
@@ -25,7 +26,7 @@ import { Button, TextInput } from "frappe-ui";
 import { computed, ref, watch } from "vue";
 
 import STARTERS from "../../../bibleit/library/memory_verses.json";
-import { getOwnBible } from "@/data/boot";
+import { boot, getOwnBible } from "@/data/boot";
 import { loadWords } from "@/data/library";
 import { findVerses, getName } from "@/data/readings";
 import { __ } from "@/data/translate";
@@ -44,12 +45,23 @@ const fault = computed(() => (/\p{L}.*\d/u.test(typed.value) ? __("No such passa
 const shown = computed(() => (typed.value.trim() ? found.value : STARTERS.slice(0, limit.value)));
 
 const words = ref<Record<string, string>>({});
+// The Bible of the person can come from their account in the meantime.
 watch(
-	shown,
-	async (passages) => {
+	() => bible.value?.name,
+	() => (words.value = {}),
+);
+watch(
+	[shown, () => bible.value?.name],
+	async ([passages, name]) => {
 		const missing = passages.filter((passage) => !(passage in words.value));
-		if (missing.length) words.value = { ...(await loadWords(bible.value!, missing)), ...words.value };
+		const loaded = missing.length ? await loadWords(bible.value!, missing) : {};
+		if (name === bible.value?.name) words.value = { ...loaded, ...words.value };
 	},
 	{ immediate: true },
 );
+
+/** Nobody can learn a verse that this Bible does not have. */
+function pick(passage: string): void {
+	if (words.value[passage] !== "") emit("pick", passage);
+}
 </script>
