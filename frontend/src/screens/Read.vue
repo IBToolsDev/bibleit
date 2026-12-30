@@ -52,7 +52,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 			<TwoBibles v-if="page && second" ref="twoBibles" :chapter="chapter!" :first="address.bible" :words="page.words" :second="second" :second-words="secondPage?.words ?? ''" :failure="secondFailure" :bar="barHeight" :aria-label="title" @click="onTap" @close="router.replace({ path: route.path })" @again="loadSecond()" />
 			<!-- eslint-disable-next-line vue/no-v-html -->
-			<article v-else-if="page" class="scripture" :class="{ lines: text.lines, red: text.red }" v-bind="language" :data-work="address.bible.name" :aria-label="title" @click="onTap" v-html="page.words" />
+			<article v-else-if="page" class="scripture" tabindex="-1" :class="{ lines: text.lines, red: text.red }" v-bind="language" :data-work="address.bible.name" :aria-label="title" @click="onTap" v-html="page.words" />
 			<div v-else-if="failure" role="status">
 				<Drawing name="cloud" class="mb-4 [&_svg]:!ms-0" />
 				<p class="text-xl-semibold text-ink-gray-9">{{ failure === "signal" ? __("This chapter needs a signal") : __("This chapter did not load") }}</p>
@@ -205,6 +205,7 @@ const key = computed(() => address.value && `${address.value.bible.name}/${chapt
 
 async function load(): Promise<void> {
 	const opening = key.value;
+	const hadFocus = Boolean(document.querySelector("main :focus"));
 	failure.value = html.value = "";
 	if (!address.value || address.value.redirect) return;
 	const { bible, message } = address.value;
@@ -218,7 +219,11 @@ async function load(): Promise<void> {
 		failure.value = error instanceof ApiError && error.isNoAnswer ? "signal" : "other";
 		return;
 	}
-	if (opening === key.value) await arrive();
+	if (opening === key.value) {
+		await arrive();
+		// The button that was tapped can go with the page before it, so the words get the focus.
+		if (hadFocus && document.activeElement === document.body) getWordsBox()?.focus({ preventScroll: true });
+	}
 	// Nobody asked for the page that a wrong address shows.
 	if (!message) Object.assign(myBible, takeFirst(myBible, bible));
 	keepRelated(chapter.value!).catch(() => {});

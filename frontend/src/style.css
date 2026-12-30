@@ -40,6 +40,10 @@ body {
 .scripture {
 	color: var(--ink-gray-9);
 }
+/* The focus comes here only by itself, and a ring around a whole chapter helps nobody. */
+.scripture:focus {
+	outline: none;
+}
 .scripture > :first-child {
 	margin-top: 0;
 }

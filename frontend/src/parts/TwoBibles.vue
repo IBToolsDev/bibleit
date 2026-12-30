@@ -31,7 +31,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				<p v-else-if="bible === second && !secondWords" class="is-late absolute inset-x-0 top-full flex items-center gap-2.5 pt-4 text-p-lg text-ink-gray-7" role="status"><LoadingIndicator class="size-4" />{{ __("Waiting for the signal") }}</p>
 			</div>
 		</div>
-		<div role="rowgroup" class="scripture beside" :class="{ lines: text.lines, red: text.red }">
+		<div role="rowgroup" class="scripture beside" tabindex="-1" :class="{ lines: text.lines, red: text.red }">
 			<template v-for="{ verse, cells } in rows" :key="verse">
 				<!-- The headings have a row of their own, so that the verses under them begin at the same height. -->
 				<div v-if="cells.some((cell) => cell.headings)" role="row" class="grid grid-cols-2 items-end gap-x-12 pt-5">
