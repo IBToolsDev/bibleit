@@ -193,10 +193,12 @@ class TestPrivacy(PrivacyTestCase):
 		user = make_user("bit-clara@example.com", "Clara")
 		with self.set_user(user):
 			insert_mark()
+			frappe.defaults.set_user_default("bit_place", "{}")
 		with patch.object(frappe.local, "login_manager", None, create=True):
 			frappe.delete_doc("User", user)
 
 		self.assertFalse(frappe.db.exists("Bit Mark", {"owner": user}))
+		self.assertFalse(frappe.db.exists("DefaultValue", {"parent": user, "defkey": "bit_place"}))
 		self.assertTrue(frappe.db.exists("Bit Mark", self.mark))
 
 	def test_a_private_doctype_has_one_row_for_the_owner(self):

@@ -35,7 +35,10 @@ def convert(path: Path) -> tuple[dict[str, str], Counter]:
 
 	for source, target, votes in read_pairs(path):
 		first, _dash, last = target.partition("-")
-		(book, chapter, verse), (last_book, last_chapter, last_verse) = read_place(first), read_place(last or first)
+		(book, chapter, verse), (last_book, last_chapter, last_verse) = (
+			read_place(first),
+			read_place(last or first),
+		)
 		# A passage stays in one book.
 		if votes < FEWEST_VOTES or book != last_book:
 			counts["left out"] += 1
@@ -45,11 +48,15 @@ def convert(path: Path) -> tuple[dict[str, str], Counter]:
 		found[read_place(source)].append((votes, passage))
 
 	chapters = defaultdict(dict)
-	for (book, chapter, verse), rows in sorted(found.items(), key=lambda item: (BOOKS.index(item[0][0]), item[0])):
+	for (book, chapter, verse), rows in sorted(
+		found.items(), key=lambda item: (BOOKS.index(item[0][0]), item[0])
+	):
 		# The sort keeps the order of the file for equal votes.
 		rows.sort(key=lambda row: row[0], reverse=True)
 		chapters[f"{book}.{chapter}"][verse] = " ".join(passage for _votes, passage in rows[:MOST_PASSAGES])
-	return {chapter: json.dumps(verses, separators=(",", ":")) for chapter, verses in chapters.items()}, counts
+	return {
+		chapter: json.dumps(verses, separators=(",", ":")) for chapter, verses in chapters.items()
+	}, counts
 
 
 def read_pairs(path: Path) -> Iterator[tuple[str, str, int]]:

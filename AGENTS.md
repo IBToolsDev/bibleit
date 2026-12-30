@@ -21,7 +21,7 @@ a site manager adds the KJV and the cross-references, and everyone reads at `/re
 | `bibleit/translations/en.csv` | The plain name of each doctype, because nobody knows what a Bit Work is. |
 | `bibleit/dock/`, `bibleit/bibleit/sidebar/`, `bibleit/bibleit/workspace/` | The place of Bibleit in the desk. |
 | `bibleit/__init__.py` | The version, and `MANUAL_URL`, the address of the manual. |
-| `bibleit/api/` | `permission.py`: who has the tile on the Apps screen. `boot.py`: what the app needs to start. `library.py`: the chapters for the app, and what the window Add Bibles calls. `member.py`: whose session this is. `mine.py`: what changed in a person's own records. |
+| `bibleit/api/` | `permission.py`: who has the tile on the Apps screen. `boot.py`: what the app needs to start. `library.py`: the chapters for the app, and what the window Add Bibles calls. `member.py`: whose session this is, and where the person stopped. `mine.py`: what changed in a person's own records. |
 | `bibleit/private.py`, `frontend/src/data/phone.ts` | The records that only their owner gets, and their copy on the phone. See [Private records](#private-records). |
 | `bibleit/setup/uninstall.py` | Removes what Frappe's uninstall leaves behind. |
 | `bibleit/tests/` | `test_files.py` checks every file of the repository, and `test_manual.py` checks `manual/`. |

@@ -13,6 +13,10 @@ If you have no account, tap **Make an account**. When that is not there, ask the
 
 If you wrote notes before you signed in, the app asks whether to add them to your account. Tap **Not mine** when somebody else wrote them.
 
+## Read on where you stopped
+
+When you read on your phone and later open the app on another device, one line says where you were, such as **You were at Mark 5**. Tap **Go there** to read on. The page never jumps by itself.
+
 ## Sign out
 
 Tap the round button and then **Sign out**. Your notes go from this phone and stay in your account. A note that was not sent yet waits on the phone until you sign in again.

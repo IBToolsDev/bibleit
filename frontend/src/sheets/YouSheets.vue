@@ -77,7 +77,7 @@ const deviceLabel = computed(() => (isPhone.value ? __("On this phone") : __("On
 const sees = computed(() => [
 	isGuest.value
 		? __("You are not signed in, so your notes are not sent anywhere.")
-		: __("Other people who use this site cannot see your notes. The person who manages this website could look in the database."),
+		: __("Other people who use this site cannot see your notes or where you read. The person who manages this website could look in the database."),
 	isPhone.value
 		? __("Whoever holds this phone can open the app and read your notes. So use the lock of the phone.")
 		: __("Whoever uses this device can open the app and read your notes. Sign out on a device that others use."),

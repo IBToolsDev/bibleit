@@ -56,10 +56,10 @@ export async function request(path: string, init: RequestInit = {}, seconds = 20
 	throw new ApiError(getMessage(body) || `${path.split("?")[0]}: ${response.status}`, response.status, body.exc_type, isEnded);
 }
 
-/** Send values with the token that Frappe asks for. */
-export function send(method: "POST" | "PUT", path: string, values: object, token = ""): Promise<Body> {
+/** Send values with the token that Frappe asks for. With *isLast* the request outlives the page. */
+export function send(method: "POST" | "PUT", path: string, values: object, token = "", isLast = false): Promise<Body> {
 	const headers = { "Content-Type": "application/json", "X-Frappe-CSRF-Token": token };
-	return request(path, { method, headers, body: JSON.stringify(values) });
+	return request(path, { method, headers, body: JSON.stringify(values), keepalive: isLast });
 }
 
 /** Who is signed in, from the cookie that Frappe sends with each answer: "Guest", or "" before the first answer. */

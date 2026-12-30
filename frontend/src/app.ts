@@ -3,14 +3,17 @@
 
 import "./style.css";
 
+import { toast } from "frappe-ui";
 import { createApp } from "vue";
 
 import App from "./App.vue";
+import { getChapter, getChapterTitle } from "./data/bible";
 import { getSpan } from "./data/dress";
 import { loadWanted } from "./data/library";
 import { hasNewGuestMarks, startNotes } from "./data/notes";
+import { startPlace } from "./data/place";
 import { keepStop } from "./data/settings";
-import { translation } from "./data/translate";
+import { __, translation } from "./data/translate";
 import router from "./router";
 import { openSheet, showError } from "./ui";
 
@@ -22,7 +25,15 @@ export function mountApp(): void {
 	startNotes()
 		.then(hasNewGuestMarks)
 		.then((isNew) => isNew && openSheet("mine"))
-		.catch(showError);
+		.catch(showError)
+		.finally(() =>
+			startPlace((bible, passage) =>
+				toast(__("You were at {0}", [getChapterTitle(bible, getChapter(passage))]), {
+					duration: 12_000,
+					action: { label: __("Go there"), onClick: () => router.push(`/${bible.name}/${getChapter(passage)}`) },
+				}),
+			),
+		);
 
 	const goOn = () => loadWanted().catch(() => {});
 	goOn();

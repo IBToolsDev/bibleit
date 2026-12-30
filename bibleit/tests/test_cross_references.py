@@ -55,7 +55,9 @@ class TestFile(UnitTestCase):
 		self.assertEqual(sum(counts.values()), 344_799)
 		self.assertTrue(json.loads(chapters["JHN.3"])["16"].startswith("ROM.5.8 "))
 
-		passages = {one for part in chapters.values() for verse in json.loads(part).values() for one in verse.split()}
+		passages = {
+			one for part in chapters.values() for verse in json.loads(part).values() for one in verse.split()
+		}
 		self.assertEqual([passage for passage in passages if not read_passage(passage)], [])
 
 
@@ -63,7 +65,10 @@ class TestSite(ReadTestCase):
 	def load(self):
 		[row] = [dict(row) for row in get_catalog() if row["kind"] == "Cross-references"]
 		work = frappe.new_doc("Bit Work", **row)
-		with patch.object(cross_references, "read_pairs", return_value=ROWS), patch.object(frappe.db, "commit"):
+		with (
+			patch.object(cross_references, "read_pairs", return_value=ROWS),
+			patch.object(frappe.db, "commit"),
+		):
 			work.insert(set_name=row["code"])
 			importer.store(work, importer.read_cross_references(Path()))
 		return work

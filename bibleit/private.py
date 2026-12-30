@@ -105,5 +105,6 @@ def refuse_private_reference(doc, method=None) -> None:
 
 def delete_user_records(user, method=None) -> None:
 	"""The private rows of a deleted user go too, and no Deleted Document keeps a copy."""
+	frappe.db.delete("DefaultValue", {"parent": user.name, "defkey": ("like", r"bit\_%")})
 	for doctype in PRIVATE_DOCTYPES:
 		frappe.db.delete(doctype, {"owner": user.name})

@@ -8,6 +8,7 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import set_request
 
+from bibleit.api import member
 from bibleit.api.boot import get_boot
 from bibleit.api.library import get_chapters, search
 from bibleit.tests.test_read import FIRST_JOHN, JOHN, ReadTestCase, add_bible
@@ -120,3 +121,32 @@ class TestSearch(ReadTestCase):
 				search("one", "word")
 			with self.assertRaises(frappe.RateLimitExceededError):
 				search("one", "word")
+
+
+class TestPlace(ReadTestCase):
+	def setUp(self):
+		super().setUp()
+		with self.set_user("Administrator"):
+			add_bible("one", JOHN)
+			self.people = [make_user(f"bit-{name}@example.com", name.title()) for name in ("ruth", "daniel")]
+
+	def test_a_person_finds_their_place_on_another_device(self):
+		ruth, daniel = self.people
+		with self.set_user(ruth):
+			self.assertIsNone(member.get_place())
+			member.save_place("one", "JHN.1.4")
+			time = member.save_place("one", "JHN.2.5")
+			self.assertEqual(member.get_place(), {"work": "one", "passage": "JHN.2.5", "time": time})
+		with self.set_user(daniel):
+			self.assertIsNone(member.get_place())
+
+	def test_only_a_verse_of_a_bible_of_the_site(self):
+		with self.set_user(self.people[0]):
+			for work, passage in (("two", "JHN.1.4"), ("one", "JHN.1"), ("one", "<script>")):
+				with self.subTest(passage), self.assertRaises(frappe.ValidationError):
+					member.save_place(work, passage)
+
+	def test_a_guest_keeps_it_on_the_phone(self):
+		for method in (member.save_place, member.get_place):
+			with self.set_user("Guest"), self.assertRaises(frappe.PermissionError):
+				frappe.is_whitelisted(method)
