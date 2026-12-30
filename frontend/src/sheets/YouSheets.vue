@@ -75,6 +75,7 @@ import { eraseAll } from "@/data/erase";
 import { deleteBible, hasBook, isLoading, loadWanted, wanted } from "@/data/library";
 import { keepWords, onlyHereCount, otherCount as others, waitingCount as waiting } from "@/data/mine";
 import { isGuest } from "@/data/notes";
+import { BOOKS } from "@/data/passages";
 import { hasSession, person, signOut } from "@/data/person";
 import { open, reminder } from "@/data/plans";
 import { change, isEnded } from "@/data/server";
@@ -125,9 +126,14 @@ async function erase(): Promise<void> {
 	}
 }
 
+/** The related passages come once, with the first Bible. */
+const needsRelated = computed(() => {
+	const lists = boot.cross_references;
+	return Boolean(lists) && !wanted.size && !BOOKS.every((book) => hasBook(lists!, book));
+});
 function getState(bible: Bible): string {
 	const count = bible.books.filter((book) => hasBook(bible, book.code)).length;
-	if (!wanted.has(bible.name)) return boot.cross_references ? __("About 3 MB, with the related passages") : __("About 2 MB");
+	if (!wanted.has(bible.name)) return needsRelated.value ? __("About 3 MB, with the related passages") : __("About 2 MB");
 	if (count === bible.books.length) return __("The whole Bible is here");
 	const progress = __("{0} of {1} books", [count, bible.books.length]);
 	return isLoading.value ? progress : __("{0}. It goes on when there is a signal.", [progress]);

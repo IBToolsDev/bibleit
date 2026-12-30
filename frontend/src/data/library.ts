@@ -139,21 +139,31 @@ async function loadPassage(bible: Work, passage: string, seconds: number): Promi
 
 /** True while wanted Bibles are on their way to this phone. */
 export const isLoading = ref(false);
+/** The person can want a second Bible while the first one loads. */
+let isAskedAgain = false;
 
 /** Load what is missing of the Bibles that the person wants, book by book. It goes on where it stopped. */
 export async function loadWanted(): Promise<void> {
+	isAskedAgain = true;
 	if (isLoading.value) return;
 	isLoading.value = true;
 	try {
-		for (const bible of boot.bibles) {
-			for (const book of bible.books) {
-				if (wanted.has(bible.name)) await loadBook(bible, book.code);
-			}
+		while (isAskedAgain) {
+			isAskedAgain = false;
+			await loadMissing();
 		}
-		if (wanted.size) for (const book of BOOKS) await keepRelated(book);
 	} finally {
 		isLoading.value = false;
 	}
+}
+
+async function loadMissing(): Promise<void> {
+	for (const bible of boot.bibles) {
+		for (const book of bible.books) {
+			if (wanted.has(bible.name)) await loadBook(bible, book.code);
+		}
+	}
+	if (wanted.size) for (const book of BOOKS) await keepRelated(book);
 }
 
 /** What a search in a whole Bible needs. It stays for this visit, because making it takes a moment. */
