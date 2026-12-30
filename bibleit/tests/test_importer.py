@@ -145,18 +145,18 @@ class TestCatalog(IntegrationTestCase):
 				self.assertIn(bible["license"], ("Public Domain", "CC BY", "CC BY-SA"))
 
 
-CODES = ["kjv", "openbible-references"]
-
-
 class TestApi(IntegrationTestCase):
 	def setUp(self):
 		super().setUp()
 		self.addCleanup(frappe.db.rollback)
-		frappe.db.delete("Bit Work", {"name": ["in", CODES]})
+		frappe.db.delete("Bit Work")
 		self.enqueue = self.enterContext(patch.object(frappe, "enqueue"))
 
+	def get_here(self) -> list[str]:
+		return [bible["code"] for bible in api.get_catalog() if bible["is_here"]]
+
 	def test_a_bible_is_added_once(self):
-		self.assertEqual([bible["is_here"] for bible in api.get_catalog()], [False, False])
+		self.assertEqual(self.get_here(), [])
 		api.add_works(["kjv"])
 		# A browser sends a list as text.
 		api.add_works('["kjv"]')
@@ -164,7 +164,7 @@ class TestApi(IntegrationTestCase):
 		work = frappe.get_doc("Bit Work", "kjv")
 		self.assertEqual((work.short_title, work.status, work.version), ("KJV", "Waiting", 0))
 		self.enqueue.assert_called_once()
-		self.assertEqual([bible["is_here"] for bible in api.get_catalog()], [True, False])
+		self.assertEqual(self.get_here(), ["kjv"])
 
 	def test_only_a_bible_of_the_catalog_can_be_added(self):
 		self.assertRaises(frappe.ValidationError, api.add_works, ["../kjv"])

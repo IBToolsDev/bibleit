@@ -12,6 +12,18 @@
 		"credit": "Public domain. In the United Kingdom the Crown holds the right to print it."
 	},
 	{
+		"code": "bsb",
+		"kind": "Bible",
+		"title": "Berean Standard Bible",
+		"short_title": "BSB",
+		"language": "en",
+		"direction": "ltr",
+		"source": "eBible.org",
+		"source_id": "engbsb",
+		"license": "Public Domain",
+		"credit": "Public domain, from BSB Publishing."
+	},
+	{
 		"code": "openbible-references",
 		"kind": "Cross-references",
 		"title": "Cross-references",
