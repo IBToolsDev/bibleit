@@ -2,10 +2,12 @@
 // and is licensed under MIT No Attribution (MIT-0).
 
 import { eraseLibrary } from "./library";
+import { eraseNotes } from "./notes";
 
-/** Delete everything of Bibleit on this device: the words, the worker with its files, the settings and the place. */
+/** Delete everything of Bibleit on this device: Bibles, notes, the worker with its files, the settings and the place. */
 export async function eraseAll(): Promise<void> {
 	await eraseLibrary();
+	await eraseNotes();
 	const worker = await navigator.serviceWorker?.getRegistration("/read");
 	await worker?.unregister();
 	for (const key of (await window.caches?.keys()) ?? []) if (key.startsWith("bibleit-")) await caches.delete(key);

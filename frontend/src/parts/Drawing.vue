@@ -8,9 +8,9 @@ and is licensed under MIT No Attribution (MIT-0). -->
 </template>
 
 <script lang="ts">
-const files = import.meta.glob<string>("../drawings/{bible,cloud,search}.svg", { query: "?raw", import: "default", eager: true });
+const files = import.meta.glob<string>("../drawings/{bible,cloud,quill,search}.svg", { query: "?raw", import: "default", eager: true });
 </script>
 
 <script setup lang="ts">
-defineProps<{ name: "bible" | "cloud" | "search" }>();
+defineProps<{ name: "bible" | "cloud" | "quill" | "search" }>();
 </script>

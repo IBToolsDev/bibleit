@@ -12,7 +12,8 @@ Bible study tools · part of the [IBTools](https://github.com/IBToolsDev) suite 
 
 > [!NOTE]
 > **Bibleit is still being built.** People can read the King James Version on a Frappe site with it, share
-> verses and keep the whole Bible on their phone. The [manual](manual/README.md) says how. Notes, plans, memory verses and groups are not there yet. If your
+> verses, write notes and keep the whole Bible on their phone. The [manual](manual/README.md) says how. Plans,
+> memory verses and groups are not there yet. If your
 > ministry needs it, or you would like to help build it, please
 > [open an issue](https://github.com/IBToolsDev/bibleit/issues/new) and tell us.
 

@@ -8,14 +8,21 @@ import { createApp } from "vue";
 import App from "./App.vue";
 import { getSpan } from "./data/dress";
 import { loadWanted } from "./data/library";
+import { hasNewGuestMarks, startNotes } from "./data/notes";
 import { keepStop } from "./data/settings";
 import { translation } from "./data/translate";
 import router from "./router";
+import { openSheet, showError } from "./ui";
 
 /** Start the app after the start data is there (main.ts). */
 export function mountApp(): void {
 	keepScrolledPlace();
 	createApp(App).use(router).use(translation).mount("#app");
+
+	startNotes()
+		.then(hasNewGuestMarks)
+		.then((isNew) => isNew && openSheet("mine"))
+		.catch(showError);
 
 	const goOn = () => loadWanted().catch(() => {});
 	goOn();

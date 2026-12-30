@@ -12,7 +12,7 @@ People need only one thing from you: the address. Open **Settings** on the left,
 
 ## Accounts
 
-Reading needs no account. Later, people will need one to keep notes and plans when they change phones, and to join a group. Those parts are not there yet, so you can leave this for now.
+Reading needs no account. People need one to keep their notes and highlights when they change phones, and to have them on more than one device. Without an account, notes stay on the one phone.
 
 **Settings** shows whether your website is ready for it:
 

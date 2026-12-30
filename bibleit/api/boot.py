@@ -5,9 +5,11 @@
 nothing private is in it. The keys are a contract with frontend/src/data/boot.ts."""
 
 import frappe
+from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.rate_limiter import rate_limit
 from frappe.translate import get_translations_from_apps, get_user_translations
 from frappe.utils.jinja_globals import is_rtl
+from frappe.website.utils import is_signup_disabled
 
 from bibleit import MANUAL_URL
 from bibleit.library import get_bibles
@@ -21,6 +23,7 @@ def get_boot() -> dict:
 		"bibles": get_bibles(frappe.session.user),
 		"starting_bible": frappe.db.get_single_value("Bit Settings", "starting_bible"),
 		"can_add_bibles": frappe.has_permission("Bit Work", "create"),
+		"can_sign_up": not is_signup_disabled() and bool(EmailAccount.find_default_outgoing()),
 		"manual_url": MANUAL_URL,
 		"lang": lang,
 		"rtl": bool(is_rtl()),

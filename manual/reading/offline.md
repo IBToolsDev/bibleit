@@ -1,7 +1,7 @@
 ---
 title: Read with No Signal
 emoji: 📶
-sidebar_position: 5
+sidebar_position: 6
 ---
 After your first visit, the page also opens with no signal, and so does every book that you have opened. To have the whole Bible with you, keep it on your phone.
 
@@ -18,7 +18,11 @@ A chapter that is not on your phone says **This chapter needs a signal** and lis
 
 ## Erase everything
 
-When you give the phone away, or read on a computer that others use too, tap **Erase all** at the end of the same list, and once more to confirm. This erases the kept Bibles, the settings and your place on this phone. It cannot clear the history of the browser.
+When you give the phone away, or read on a computer that others use too, tap **Erase all** at the end of the same list, and once more to confirm. This erases the kept Bibles, your notes, the settings and your place on this phone, and signs you out. Notes in your account stay there. It cannot clear the history of the browser.
+
+:::danger[Notes without an account]
+Notes that are only on this phone are gone for good. The app says how many there are before you confirm.
+:::
 
 :::note[Phones make room by themselves]
 A phone that is nearly full can delete what a website keeps, and an iPhone can do so when you have not opened the page for a week or more. So look at **On this phone** before you travel.

@@ -12,10 +12,18 @@
 :root:not([data-theme="dark"]) {
 	--ink-gray-5: oklch(0.53 0 0);
 	--found: #fbe9a0;
+	--yellow: #fbe9a0;
+	--green: #cdebc8;
+	--blue: #cfe3f8;
+	--pink: #f9d5e2;
 }
 [data-theme="dark"] {
 	--ink-gray-5: oklch(0.66 0 0);
 	--found: #55470f;
+	--yellow: #55470f;
+	--green: #23482a;
+	--blue: #1f4061;
+	--pink: #5b2a40;
 }
 
 body {
@@ -47,6 +55,32 @@ body {
 .scripture [data-v] {
 	cursor: pointer;
 	border-radius: 3px;
+}
+.is-Yellow {
+	background-color: var(--yellow);
+}
+.is-Green {
+	background-color: var(--green);
+}
+.is-Blue {
+	background-color: var(--blue);
+}
+.is-Pink {
+	background-color: var(--pink);
+}
+:is(.is-Yellow, .is-Green, .is-Blue, .is-Pink) .number {
+	color: inherit;
+}
+/* A small dot beside the number of a verse with a note. */
+.has-note .number::after {
+	content: "";
+	display: inline-block;
+	width: 0.42em;
+	height: 0.42em;
+	margin-inline-start: 0.22em;
+	border-radius: 50%;
+	background-color: var(--accent);
+	vertical-align: middle;
 }
 .scripture .is-picked {
 	text-decoration: underline 2px var(--accent);
@@ -102,6 +136,32 @@ textarea {
 ::placeholder {
 	color: var(--ink-gray-5) !important;
 	opacity: 1;
+}
+.note-box {
+	font-size: 17px !important;
+	line-height: 1.5 !important;
+	resize: none;
+	field-sizing: content;
+	min-height: 8.5rem;
+	max-height: 45dvh;
+}
+/* The bar of places. An installed app gets its room for the home line from Frappe UI. */
+.places {
+	padding-bottom: env(safe-area-inset-bottom);
+}
+/* Over the keys of a phone it would only take room. */
+@media (pointer: coarse) {
+	body:has(input[type="search"]:focus) .places {
+		display: none;
+	}
+}
+.places [data-slot="mobile-nav-item"] {
+	font-size: 12px;
+}
+.places [data-slot="mobile-nav-item"] > :last-child {
+	font-size: 12px;
+	line-height: 1.2;
+	color: var(--ink-gray-8);
 }
 /* A thumb needs 44px, and a button grows with larger text. */
 .tall,

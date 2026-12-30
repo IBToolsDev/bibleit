@@ -14,6 +14,8 @@ export interface Boot {
 	/** The code of the Bible for new readers, when the site has chosen one. */
 	starting_bible: string | null;
 	can_add_bibles: boolean;
+	/** Whether people can make an account themselves, which needs a site that sends email. */
+	can_sign_up: boolean;
 	manual_url: string;
 	lang: string;
 	rtl: boolean;

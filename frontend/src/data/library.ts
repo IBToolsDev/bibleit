@@ -64,6 +64,12 @@ export async function loadChapter(bible: Bible, chapter: string): Promise<string
 	return chapters.get(key)!.html;
 }
 
+/** The HTML of a chapter that is on this phone, without a request. */
+export async function getKeptChapter(bible: Bible, chapter: string): Promise<string | undefined> {
+	const key = `${bible.name}/${chapter}`;
+	return (chapters.get(key) ?? (await read<Chapter>(key, store).catch(() => undefined)))?.html;
+}
+
 async function loadBook(bible: Bible, book: string): Promise<void> {
 	if (hasBook(bible, book)) return;
 	const key = `${bible.name}/${book}`;

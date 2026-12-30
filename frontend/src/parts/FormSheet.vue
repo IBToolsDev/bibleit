@@ -11,9 +11,10 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		>
 			<slot name="actions" />
 		</div>
+		<div v-if="typing" class="h-[var(--keys,0px)]" />
 	</BottomSheet>
 	<Dialog v-else :open="open" :title="title" size="lg" @update:open="(value: boolean) => !value && closeSheet()">
-		<slot />
+		<div :autofocus="typing || undefined" @focusin.once="moveToEnd"><slot /></div>
 		<template v-if="$slots.actions" #actions>
 			<div class="w-full"><slot name="actions" /></div>
 		</template>
@@ -26,6 +27,11 @@ import { computed } from "vue";
 
 import { closeSheet, isMobile, sheet, type SheetName } from "@/ui";
 
-const props = defineProps<{ name: SheetName; title: string }>();
+const props = defineProps<{ name: SheetName; title: string; typing?: boolean }>();
 const open = computed(() => sheet.open === props.name);
+
+/* A dialog selects what stands in its first field, and one key would then wipe a note that is there. */
+function moveToEnd({ target }: FocusEvent): void {
+	if (target instanceof HTMLTextAreaElement) requestAnimationFrame(() => target.setSelectionRange(target.value.length, target.value.length));
+}
 </script>

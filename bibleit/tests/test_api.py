@@ -35,6 +35,7 @@ class TestBoot(ReadTestCase):
 						"bibles",
 						"starting_bible",
 						"can_add_bibles",
+						"can_sign_up",
 						"manual_url",
 						"lang",
 						"rtl",

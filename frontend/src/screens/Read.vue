@@ -27,9 +27,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				<button type="button" class="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-gray-7 hover:bg-surface-gray-2" :aria-label="__('Text settings')" @click="openSheet('text')">
 					<span class="lucide-a-large-small size-6" aria-hidden="true" />
 				</button>
-				<button v-if="isMobile" type="button" class="flex size-11 shrink-0 items-center justify-center rounded-full" :aria-label="__('You')" @click="openSheet('you')">
-					<span class="flex size-8 items-center justify-center rounded-full bg-surface-gray-3 text-ink-gray-8"><span class="lucide-user-round size-[18px]" aria-hidden="true" /></span>
-				</button>
+				<YouButton v-if="isMobile" />
 			</div>
 			<p v-if="address.message" class="flex min-h-11 flex-wrap items-center justify-center gap-x-2.5 border-t border-outline-gray-1 px-4 text-base text-ink-gray-8" role="status">
 				<span class="py-1">{{ address.message }}</span>
@@ -37,7 +35,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			</p>
 		</header>
 
-		<div class="mx-auto w-full max-w-[40rem] px-6 pb-14 pt-6 lg:pt-10" :style="{ paddingBottom: room ? `${room}px` : '' }">
+		<div class="mx-auto w-full max-w-[40rem] px-6 pb-28 pt-6 lg:pb-14 lg:pt-10" :style="{ paddingBottom: room ? `${room}px` : '' }">
 			<h1 class="quote mb-5 text-balance text-[2rem] leading-tight text-ink-gray-9" v-bind="language"><bdi>{{ title }}</bdi></h1>
 
 			<!-- eslint-disable-next-line vue/no-v-html -->
@@ -66,13 +64,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			</div>
 		</div>
 
-		<Foot ref="verseFoot" :open="Boolean(picked)" :title="shownReference" @close="drop()">
-			<div class="-mx-2 flex pb-1">
-				<button type="button" class="flex min-h-14 min-w-16 flex-col items-center justify-center gap-1.5 rounded-5 px-2 py-1.5 text-[13px] text-ink-gray-8 hover:bg-surface-gray-2" @click="sharePicked()">
-					<span class="lucide-share size-5 text-ink-gray-7" aria-hidden="true" />{{ __("Share") }}
-				</button>
-			</div>
-		</Foot>
+		<VerseFoot ref="verseFoot" :bible="address.bible" :passage="picked" @close="drop()" @share="sharePicked()" />
 		<Foot ref="noteFoot" :open="note > 0" :title="__('Footnote {0}', [noteLetter])" @close="note = 0">
 			<!-- eslint-disable-next-line vue/no-v-html -->
 			<p class="quote pb-3 pt-1 text-[18px] leading-relaxed text-ink-gray-9" v-bind="language" v-html="shownNote" />
@@ -91,6 +83,7 @@ import { getChapter, getChapterTitle, getNeighbor, getReference } from "@/data/b
 import { boot, getOwnBible } from "@/data/boot";
 import { dress, getSpan } from "@/data/dress";
 import { hasBook, loadChapter } from "@/data/library";
+import { COLORS, marks } from "@/data/notes";
 import { readPassage, writePassage } from "@/data/passages";
 import { getStop, keepStop, place, text } from "@/data/settings";
 import { __ } from "@/data/translate";
@@ -99,6 +92,8 @@ import Credit from "@/parts/Credit.vue";
 import Drawing from "@/parts/Drawing.vue";
 import Foot from "@/parts/Foot.vue";
 import Row from "@/parts/Row.vue";
+import VerseFoot from "@/parts/VerseFoot.vue";
+import YouButton from "@/parts/YouButton.vue";
 import { isBarHidden, isMobile, isPhone, moveTo, openSheet } from "@/ui";
 
 const route = useRoute();
@@ -215,7 +210,7 @@ function drop(): void {
 	anchor = null;
 }
 const note = ref(0);
-const verseFoot = ref<InstanceType<typeof Foot>>();
+const verseFoot = ref<InstanceType<typeof VerseFoot>>();
 const noteFoot = ref<InstanceType<typeof Foot>>();
 
 function onTap(event: MouseEvent): void {
@@ -241,6 +236,8 @@ function onTap(event: MouseEvent): void {
 function paint(): void {
 	const asked = readPassage(address.value?.passage);
 	const chosen = readPassage(picked.value);
+	// Marks come newest first, so the newer color shows where two lie on one verse.
+	const own = marks.value.flatMap((mark) => (getChapter(mark.passage) === chapter.value ? [{ ...mark, at: readPassage(mark.passage) }] : []));
 	for (const node of getVerseNodes()) {
 		const [first, last] = getSpan(node.dataset.v!);
 		const isIn = (passage: typeof asked) => {
@@ -248,17 +245,21 @@ function paint(): void {
 			const end = passage.lastChapter === passage.chapter ? passage.lastVerse! : Infinity;
 			return last >= passage.verse && first <= end;
 		};
-		node.classList.toggle("is-passage", Boolean(address.value?.isAsked) && isIn(asked));
+		const here = own.filter((mark) => isIn(mark.at));
+		const color = here.find((mark) => mark.color)?.color;
+		for (const one of COLORS) node.classList.toggle(`is-${one}`, one === color);
+		node.classList.toggle("has-note", here.some((mark) => mark.note));
+		node.classList.toggle("is-passage", !color && Boolean(address.value?.isAsked) && isIn(asked));
 		node.classList.toggle("is-picked", isIn(chosen));
 	}
 }
 
 /* What was tapped stands above the sheet: the page gets room for it, and moves only as far as it must. */
 const room = ref(0);
-watch([picked, note], async () => {
+watch([picked, note, marks], async () => {
 	await nextTick();
 	paint();
-	const foot = (picked.value ? verseFoot : noteFoot).value?.box;
+	const foot = picked.value ? verseFoot.value?.getBox() : noteFoot.value?.box;
 	room.value = foot ? foot.offsetHeight + 32 : 0;
 	if (!foot) return;
 	await nextTick();
@@ -271,8 +272,6 @@ watch([picked, note], async () => {
 });
 
 /* The words stay while a sheet slides away. */
-const shownReference = ref("");
-watch(picked, () => picked.value && (shownReference.value = getReference(address.value!.bible, readPassage(picked.value)!)));
 const shownNote = ref("");
 const noteLetter = ref("");
 watch(note, () => {

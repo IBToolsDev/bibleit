@@ -8,24 +8,44 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				<template #prefix><Mark class="size-8" /></template>
 			</SidebarHeader>
 			<div class="flex-1 px-2 pt-1">
-				<SidebarItem :label="__('Read')" icon="lucide-book-open" active @click="router.push('/')" />
+				<SidebarItem v-for="place in places" :key="place.route" :label="place.label" :icon="place.icon" :active="place.isActive" @click="router.push(place.route)" />
 			</div>
-			<div class="p-2"><SidebarItem :label="__('You')" icon="lucide-circle-user-round" @click="openSheet('you')" /></div>
+			<div class="p-2"><SidebarItem :label="person.full_name || __('You')" icon="lucide-circle-user-round" @click="openSheet('you')" /></div>
 		</Sidebar>
 		<main class="min-h-dvh lg:ps-60 print:!ps-0"><RouterView /></main>
+		<MobileNav v-if="isMobile" :aria-label="__('Places')" class="places fixed inset-x-0 bottom-0 z-20 transition-transform duration-200 print:hidden" :class="isBarHidden ? 'translate-y-full' : ''" @focusin="isBarHidden = false">
+			<MobileNavItem v-for="place in places" :key="place.route" :label="place.label" :route="place.route" :active="place.isActive" @click="isBarHidden = false">
+				<span :class="[place.icon, place.isActive ? 'text-[var(--accent)]' : 'text-ink-gray-6']" class="size-6" aria-hidden="true" />
+			</MobileNavItem>
+		</MobileNav>
 		<ReadSheets />
 		<YouSheets />
+		<NoteSheet />
+		<SignInSheets />
 	</FrappeUIProvider>
 </template>
 
 <script setup lang="ts">
-import { FrappeUIProvider, Sidebar, SidebarHeader, SidebarItem } from "frappe-ui";
-import { useRouter } from "vue-router";
+import { FrappeUIProvider, MobileNav, MobileNavItem, Sidebar, SidebarHeader, SidebarItem } from "frappe-ui";
+import { computed } from "vue";
+import { useRoute, useRouter } from "vue-router";
 
+import { person } from "@/data/person";
+import { __ } from "@/data/translate";
 import Mark from "@/parts/Mark.vue";
+import NoteSheet from "@/sheets/NoteSheet.vue";
 import ReadSheets from "@/sheets/ReadSheets.vue";
+import SignInSheets from "@/sheets/SignInSheets.vue";
 import YouSheets from "@/sheets/YouSheets.vue";
-import { isMobile, openSheet } from "@/ui";
+import { isBarHidden, isMobile, openSheet } from "@/ui";
 
+const route = useRoute();
 const router = useRouter();
+const places = computed(() => {
+	const isNotes = route.path === "/notes";
+	return [
+		{ route: "/", label: __("Read"), icon: "lucide-book-open", isActive: !isNotes },
+		{ route: "/notes", label: __("Notes"), icon: "lucide-notebook-pen", isActive: isNotes },
+	];
+});
 </script>

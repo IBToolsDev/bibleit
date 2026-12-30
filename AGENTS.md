@@ -21,7 +21,8 @@ a site manager adds the KJV, and everyone reads it at `/read`.
 | `bibleit/translations/en.csv` | The plain name of each doctype, because nobody knows what a Bit Work is. |
 | `bibleit/dock/`, `bibleit/bibleit/sidebar/`, `bibleit/bibleit/workspace/` | The place of Bibleit in the desk. |
 | `bibleit/__init__.py` | The version, and `MANUAL_URL`, the address of the manual. |
-| `bibleit/api/` | `permission.py`: who has the tile on the Apps screen. `boot.py`: what the app needs to start. `library.py`: the chapters for the app, and what the window Add Bibles calls. |
+| `bibleit/api/` | `permission.py`: who has the tile on the Apps screen. `boot.py`: what the app needs to start. `library.py`: the chapters for the app, and what the window Add Bibles calls. `member.py`: whose session this is. `mine.py`: what changed in a person's own records. |
+| `bibleit/private.py`, `frontend/src/data/phone.ts` | The records that only their owner gets, and their copy on the phone. See [Private records](#private-records). |
 | `bibleit/setup/uninstall.py` | Removes what Frappe's uninstall leaves behind. |
 | `bibleit/tests/` | `test_files.py` checks every file of the repository, and `test_manual.py` checks `manual/`. |
 | `manual/` | The user manual, in the format that Frappe Wiki syncs from a repository. |
@@ -88,11 +89,31 @@ page need a build.
   `get_boot` holds nothing about the person.
 - **The words are in IndexedDB (`data/library.ts`), never in the worker's cache,** because another app on the site
   can clear that. `version` of the Bible says whether a kept chapter is still right.
-- **A browser can refuse its storage.** Read and write it only through `data/settings.ts` and `data/library.ts`.
+- **A browser can refuse its storage.** Read and write it only through `data/settings.ts`, `data/library.ts` and `data/notes.ts`.
 - **An error is said on the screen.** A chapter that did not come has the button **Try again**.
 - These files have twins in Python with the same cases: `names.ts`, `search.ts`, `words.ts` and `passages.ts`.
   No expression in them looks behind itself, because older iPhones refuse the whole file for one.
 - `frontend/src/drawings/README.md` has the rules for the small drawings.
+
+## Private records
+
+Notes and highlights (Bit Mark) belong to one person.
+
+- **A private doctype is a `PrivateDocument`** and has a line in `PRIVATE_DOCTYPES`, in `has_permission`,
+  `permission_query_conditions` and `user_data_fields` of `hooks.py`, and one permission row: All, only for the
+  owner. `tests/test_privacy.py` fails when one of them is missing. Frappe's code rules refuse the role All, so name
+  the file of the doctype in `--exclude` of `.github/workflows/linter.yml` too.
+- **Nothing in Frappe may show, copy or send them:** no share, comment, tag, assignment, report, notification or
+  webhook. When Frappe gets a new doctype that points to any other, add it to `REFERENCE_FIELDS` and to `doc_events`.
+- **No log holds their words.** Frappe writes the form of a failed request to the Error Log, so `PrivateDocument`
+  forgets the form before anything can fail.
+- **A change is on the phone first (`data/phone.ts`) and on the server later.** It names the version that it changes,
+  so no device writes over another. When both changed the same words, both stay.
+- **A record is never deleted by the app.** `removed` marks it and empties its words, so that the other devices learn
+  of it.
+- `data/phone.ts` knows no browser and no Vue. `phone.test.ts` plays random stories of lost answers, two windows and
+  two people. After a change there, run it with `STORIES=2500`.
+- An ended session is not another person: the notes stay and wait. A person who signs out takes their copy along.
 
 ## Bible files
 
@@ -148,6 +169,6 @@ Run them before a commit. GitHub runs the same ones (`.github/workflows/`). Test
 | Tests | `bench --site <test site> run-tests --app bibleit` |
 | Tests of the frontend | `cd frontend && node --test && yarn typecheck` |
 | Uninstall leaves nothing behind | in the folder `sites` of the bench: `../env/bin/python ../apps/bibleit/scripts/check_uninstall.py <test site without Bibleit>` |
-| Frappe's code rules | `uvx semgrep scan --metrics=off --error --config <clone of frappe/semgrep-rules>/rules --config r/python.lang.correctness .` |
+| Frappe's code rules | `uvx semgrep scan --metrics=off --error --config <clone of frappe/semgrep-rules>/rules --config r/python.lang.correctness --exclude bit_mark.json .` |
 | Known faults in the packages | `uvx pip-audit .` |
 | IBTools standards | `python3 <clone of IBToolsDev/.github>/scripts/check_standards.py --repo IBToolsDev/bibleit .` |

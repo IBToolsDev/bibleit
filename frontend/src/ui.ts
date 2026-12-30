@@ -2,7 +2,7 @@
 // and is licensed under MIT No Attribution (MIT-0).
 
 import { toast } from "frappe-ui";
-import { type Ref, reactive, ref } from "vue";
+import { type Ref, computed, reactive, ref } from "vue";
 
 import type { Bible } from "@/data/bible";
 import { __ } from "@/data/translate";
@@ -21,10 +21,10 @@ export const isMobile = media("(max-width: 1023.98px)");
 /** What the words call it: this phone, and on a tablet or a computer this device. */
 export const isPhone = media("(max-width: 639.98px)");
 
-export type SheetName = "" | "goto" | "text" | "credit" | "share" | "you" | "device" | "erase";
+export type SheetName = "" | "goto" | "text" | "credit" | "share" | "you" | "device" | "erase" | "note" | "signin" | "mine" | "signout" | "sees";
 
 /** The open sheet and what it is about. One is open at a time. */
-export const sheet = reactive({ open: "" as SheetName, bible: null as Bible | null, passage: "", words: "" });
+export const sheet = reactive({ open: "" as SheetName, bible: null as Bible | null, passage: "", words: "", name: "" });
 
 export function openSheet(name: SheetName, about: Partial<Omit<typeof sheet, "open">> = {}): void {
 	Object.assign(sheet, about, { open: name });
@@ -34,7 +34,21 @@ export function closeSheet(): void {
 	sheet.open = "";
 }
 
-/** The top bar slides away on the way down the page. */
+/** The four colors of a highlight, with their names for whoever does not see them. */
+export const colors = computed(() => [
+	{ value: "Yellow", label: __("Yellow") },
+	{ value: "Green", label: __("Green") },
+	{ value: "Blue", label: __("Blue") },
+	{ value: "Pink", label: __("Pink") },
+]);
+
+/** The keys of an iPhone lie over the page and do not make it smaller, so a sheet with a box makes room for them. */
+const view = window.visualViewport;
+const onKeys = () => document.documentElement.style.setProperty("--keys", `${Math.max(0, Math.round(window.innerHeight - view!.height - view!.offsetTop))}px`);
+view?.addEventListener("resize", onKeys);
+view?.addEventListener("scroll", onKeys);
+
+/** The bars slide away on the way down the page. */
 export const isBarHidden = ref(false);
 
 let ownMove = 0;
