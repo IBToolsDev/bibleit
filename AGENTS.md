@@ -108,6 +108,8 @@ Notes and highlights (Bit Mark), how far a person is in a plan (Bit Plan Progres
   the file of the doctype in `--exclude` of `.github/workflows/linter.yml` too.
 - **Nothing in Frappe may show, copy or send them:** no share, comment, tag, assignment, report, notification or
   webhook. When Frappe gets a new doctype that points to any other, add it to `REFERENCE_FIELDS` and to `doc_events`.
+  Frappe counts the records of a heatmap chart with no look at the permissions, so `get_chart` in `private.py` stands
+  before its function.
 - **No log holds their words.** Frappe writes the form of a failed request to the Error Log, so `PrivateDocument`
   forgets the form before anything can fail.
 - **A change of a note is on the phone first (`data/phone.ts`) and on the server later.** It names the version that it changes,
@@ -130,7 +132,7 @@ Notes and highlights (Bit Mark), how far a person is in a plan (Bit Plan Progres
   `frontend/src/data/readings.ts` are twins, held to the same answers by `bibleit/tests/cases/plans.json`.
 - **Only `api/plans.py` writes Bit Plan and Bit Plan Progress for a person.** A person has no right to change either,
   because a record that a phone sends as a whole would write over the ticks of another phone. `save_progress` takes only
-  the ticks that come and go, locks the User and the row, and can come twice.
+  the ticks that come and go, locks the row (`lock_own` in `private.py`), and can come twice.
 - **A tick is a place in the plan, not a passage:** `3.2` is the second passage of step 3. So a plan that somebody
   has started can change a reading or get more, and never lose one.
 - **A plan is no private record.** Whoever has its address can read it, also a guest, and a site manager sees who made

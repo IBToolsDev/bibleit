@@ -25,6 +25,7 @@ REFERENCE_FIELDS = {
 	"Comment": "reference_doctype",
 	"Communication": "reference_doctype",
 	"Custom Field": "dt",
+	"Dashboard Chart": "document_type",
 	"DuckDB Sync": "doc_type",
 	"File": "attached_to_doctype",
 	"Flow Knowledge Source": "reference_doctype",
@@ -36,6 +37,9 @@ REFERENCE_FIELDS = {
 	"ToDo": "reference_type",
 	"Webhook": "webhook_doctype",
 }
+
+
+CHART_METHOD = "frappe.desk.doctype.dashboard_chart.dashboard_chart.get"
 
 
 class PrivateRecordError(frappe.ValidationError):
@@ -85,14 +89,15 @@ def forget_form() -> None:
 def lock_own(doctype: str, **key) -> Document:
 	"""The own record of the person with this key, or a new one.
 
-	The first lock lets one request of a person in at a time, so two phones that begin at once make one record. The
-	locks on the record make each read see its newest state, also when this request had read something before it waited."""
-	user = frappe.session.user
-	frappe.db.get_value("User", user, "name", for_update=True)
-	name = frappe.db.get_value(doctype, {"owner": user, **key}, "name", for_update=True)
-	if name:
-		return frappe.get_doc(doctype, name, for_update=True)
-	return frappe.new_doc(doctype, **key)
+	To look up a record that is not there with a lock also locks the place where others put theirs. So only one request
+	at a time does that, and each one sees what the others made while it waited."""
+	own = {"owner": frappe.session.user, **key}
+	name = frappe.db.get_value(doctype, own, "name")
+	if not name:
+		frappe.db.get_value("DocType", doctype, "name", for_update=True)
+		name = frappe.db.get_value(doctype, own, "name", for_update=True)
+
+	return frappe.get_doc(doctype, name, for_update=True) if name else frappe.new_doc(doctype, **key)
 
 
 def has_permission(doc, ptype=None, user=None) -> bool:
@@ -109,12 +114,32 @@ def get_permission_query_conditions(user: str | None = None, doctype: str | None
 
 def refuse_private_reference(doc, method=None) -> None:
 	"""Refuse a record that points to a private doctype, so that nothing shows, copies or sends its rows."""
-	target = doc.get(REFERENCE_FIELDS[doc.doctype])
+	refuse_private(doc.get(REFERENCE_FIELDS[doc.doctype]), doc.doctype)
+
+
+def refuse_private(target: str | None, doctype: str) -> None:
 	if target in PRIVATE_DOCTYPES:
 		frappe.throw(
-			_("{0} records are private, so {1} records cannot use them.").format(_(target), _(doc.doctype)),
+			_("{0} records are private, so {1} records cannot use them.").format(_(target), _(doctype)),
 			PrivateRecordError,
 		)
+
+
+@frappe.whitelist()
+def get_chart(**values):
+	"""Frappe's `dashboard_chart.get`, but for the private doctypes: since 16.60 a heatmap counts the records of
+	everybody, and the browser can send one with any filter."""
+	name = values.get("chart_name")
+	chart = frappe.get_doc("Dashboard Chart", name) if name else frappe.parse_json(values.get("chart"))
+	refuse_private((chart or {}).get("document_type"), "Dashboard Chart")
+
+	# Another app on this site can replace the method too. The name comes from its hooks, never from the browser.
+	own = f"{__name__}.{get_chart.__name__}"
+	others = [
+		method for method in frappe.get_hooks("override_whitelisted_methods")[CHART_METHOD] if method != own
+	]
+	method = others[-1] if others else CHART_METHOD
+	return frappe.call(method, **values)  # nosemgrep: frappe-codeinjection-eval
 
 
 def move_user_defaults(user, method, old: str, new: str, merge: bool = False) -> None:

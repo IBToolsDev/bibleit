@@ -18,6 +18,7 @@ from frappe.desk.form.utils import add_comment
 from frappe.desk.reportview import export_query
 from frappe.desk.reportview import get as get_report_view
 from frappe.desk.search import search_link
+from frappe.handler import execute_cmd
 from frappe.model.document import Document
 from frappe.share import add_docshare
 from frappe.tests import IntegrationTestCase
@@ -27,6 +28,7 @@ from frappe.website.doctype.personal_data_download_request.personal_data_downloa
 
 from bibleit.api import memory, mine, plans
 from bibleit.private import (
+	CHART_METHOD,
 	PRIVATE_DOCTYPES,
 	REFERENCE_FIELDS,
 	PrivateRecordError,
@@ -209,6 +211,33 @@ class TestPrivacy(PrivacyTestCase):
 		report = {"doctype": "Report", "report_name": "_Test Bit", "ref_doctype": "Bit Mark"}
 		with self.set_user(self.manager), self.assertRaises(PrivateRecordError):
 			frappe.get_doc({**report, "report_type": "Report Builder", "is_standard": "No"}).insert()
+
+	def test_no_chart_counts_private_records(self):
+		"""Since 16.60, Frappe counts a heatmap with no look at the permissions."""
+		set_request(method="POST", path="/api/method/chart")
+		replaced = frappe.get_hooks("override_whitelisted_methods", app_name="bibleit")
+		self.assertIn(CHART_METHOD, replaced)
+		for method in replaced:
+			for doctype in PRIVATE_DOCTYPES:
+				chart = {
+					"type": "Heatmap",
+					"chart_type": "Count",
+					"document_type": doctype,
+					"based_on": "creation",
+				}
+				with self.subTest(method, doctype=doctype), self.set_user(self.daniel):
+					with self.assertRaises(PrivateRecordError):
+						call_with_form(execute_cmd, method, chart=json.dumps({**chart, "filters_json": "[]"}))
+				with self.subTest(doctype), self.assertRaises(PrivateRecordError):
+					frappe.new_doc("Dashboard Chart", chart_name="_Test Bit", **chart).insert()
+
+	def test_every_other_chart_is_that_of_frappe(self):
+		chart = {"type": "Line", "chart_type": "Count", "document_type": "ToDo", "based_on": "creation"}
+		set_request(method="POST", path="/api/method/chart")
+		chart |= {"filters_json": "[]", "timespan": "Last Month", "time_interval": "Weekly"}
+		answer = call_with_form(execute_cmd, CHART_METHOD, chart=json.dumps(chart), no_cache=1)
+		self.assertEqual(len(answer["labels"]), len(answer["datasets"][0]["values"]))
+		self.assertTrue(answer["labels"])
 
 	def test_a_save_sends_no_live_update_and_leaves_no_version(self):
 		with self.set_user(self.ruth), patch("frappe.realtime.publish_realtime") as publish:

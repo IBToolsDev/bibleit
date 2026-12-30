@@ -69,6 +69,7 @@ doc_events = {
 	"Comment": {"validate": "bibleit.private.refuse_private_reference"},
 	"Communication": {"validate": "bibleit.private.refuse_private_reference"},
 	"Custom Field": {"validate": "bibleit.private.refuse_private_reference"},
+	"Dashboard Chart": {"validate": "bibleit.private.refuse_private_reference"},
 	"DuckDB Sync": {"validate": "bibleit.private.refuse_private_reference"},
 	"File": {"validate": "bibleit.private.refuse_private_reference"},
 	"Flow Knowledge Source": {"validate": "bibleit.private.refuse_private_reference"},
@@ -83,6 +84,11 @@ doc_events = {
 		"after_rename": "bibleit.private.move_user_defaults",
 		"on_trash": "bibleit.private.delete_user_records",
 	},
+}
+override_whitelisted_methods = {
+	"frappe.desk.doctype.dashboard_chart.dashboard_chart.get": "bibleit.private.get_chart",
+	# The same function by another name.
+	"frappe.desk.doctype.dashboard_chart.test_dashboard_chart.get": "bibleit.private.get_chart",
 }
 # Frappe's Download My Data gives a person these records, and a data deletion request blanks them.
 user_data_fields = [
