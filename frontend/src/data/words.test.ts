@@ -32,6 +32,14 @@ test("verse numbers and footnotes are buttons that stay with their word", () => 
 	assert.match(words, /<span class="wj"><span class="together"><button[^>]*>2-3<\/button>Come<\/span> unto me<\/span>/);
 });
 
+test("a footnote behind a space, or behind the first word of a verse, stays with its word too", () => {
+	const note = '<a class="n" href="#n1"><sup>a</sup></a>';
+	const getTogether = (html: string) => Array.from(dress(html).words.matchAll(/<span class="together">((?:<span class="together">.*?<\/span>|.)*?)<\/span>/g), ([, line]) => line.replace(/<[^>]*>/g, ""));
+	assert.deepEqual(getTogether(`born again ${note} of water,${note} and`), [" a", "water,a"]);
+	assert.deepEqual(getTogether(`<sup>16</sup>Korah,${note} Gatam`), ["16Korah,a"]);
+	assert.equal(dress(`again ${note}.’ And`).words.replace(/<[^>]*>/g, ""), "again a.’ And");
+});
+
 test("the page of the server without its marks is the stored chapter", () => {
 	const page = CHAPTER.replace("<span data-v", '<span class="is-passage" id="passage" data-v').replace('q1"><span', 'q1"><span class="is-passage"');
 	assert.equal(undress(page), CHAPTER);
