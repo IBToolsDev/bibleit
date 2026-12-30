@@ -4,7 +4,7 @@
 """The page /read and every address under it, for anyone and with no JavaScript.
 
 /read/kjv/JHN.10.11-18 is a passage in one Bible, /read/JHN.10 is one in the Bible for new readers, /read/kjv lists
-the books, and /read alone begins with John 1.
+the books, /read/plan/john-21 lists the readings of a plan, and /read alone begins with John 1.
 
 The build of the app (frontend/) writes read.html. Its page includes templates/read/head.html and body.html, so the
 words are there before the app is. /read?shell is the same page without words: the phone keeps it, and the app draws
@@ -16,10 +16,12 @@ from urllib.parse import quote
 
 import frappe
 from frappe import _
+from frappe.utils import cstr
+from frappe.utils.html_utils import unescape_html
 from frappe.utils.jinja_globals import is_rtl
 
 from bibleit.library import get_bibles
-from bibleit.library.names import find_passage, get_chapter_title
+from bibleit.library.names import find_passage, get_chapter_title, get_reference
 from bibleit.library.words import get_verses
 from bibleit.passages import OUR_WORDS, Passage, read_passage
 
@@ -30,11 +32,12 @@ VERSE = re.compile(r'<span data-v="([^"]+)">')
 
 
 def get_context(context):
-	# Only the app can search and has the notes.
-	if "shell" in frappe.request.args or frappe.form_dict.app_path in ("search", "notes"):
+	path = (frappe.form_dict.app_path or "").strip("/ ")
+	# Only the app can search, has the notes and knows what a person reads.
+	if "shell" in frappe.request.args or path in ("search", "notes", "today", "plan"):
 		context.update({"view": "shell", "title": "Bibleit"})
 	else:
-		context.update(get_page((frappe.form_dict.app_path or "").strip("/ ")))
+		context.update(get_page(path))
 	context.language = frappe.local.lang
 	context.direction = "rtl" if is_rtl() else "ltr"
 
@@ -55,7 +58,9 @@ def get_page(path: str) -> dict:
 		return get_question(bibles.values())
 
 	first, _slash, rest = path.partition("/")
-	if first in bibles:
+	if first == "plan":
+		page = get_plan_page(own, rest)
+	elif first in bibles:
 		page = get_passage_page(bibles[first], rest) if rest else get_books_page(bibles[first])
 	elif rest:
 		page = get_missing_bible_page(own, first, rest)
@@ -76,6 +81,24 @@ def get_question(bibles) -> dict:
 
 def get_books_page(bible: dict) -> dict:
 	return {"view": "books", "title": bible["title"], "bible": bible}
+
+
+def get_plan_page(bible: dict, name: str) -> dict:
+	"""The readings of a plan, with the names that *bible* has for them. Whoever has the address may see it."""
+	plan = frappe.db.get_value("Bit Plan", name, ["title", "about", "pace", "readings"], as_dict=True)
+	if not plan:
+		return {"view": "no_plan", "title": _("This plan is no longer here"), "http_status_code": 404}
+
+	label = _("Week {0}") if plan.pace == "Week" else _("Day {0}")
+	steps = [
+		{
+			"label": label.format(number),
+			"passages": [(text, get_reference(bible, read_passage(text))) for text in line.split()],
+		}
+		for number, line in enumerate(plan.readings.splitlines(), 1)
+	]
+	title, about = unescape_html(plan.title), unescape_html(cstr(plan.about))
+	return {"view": "plan", "title": title, "about": about, "steps": steps}
 
 
 def get_start_page(bible: dict, message: str | None = None, link: dict | None = None) -> dict:
@@ -136,21 +159,15 @@ def get_chapter_page(bible: dict, passage: Passage) -> dict | None:
 
 	name = f"{passage.book}.{number}"
 	content = frappe.db.get_value("Bit Part", f"{bible['name']}/{name}", "content")
-	title = get_chapter_title(bible, book, number)
-	reference, verses = title, get_verses(content)
+	verses = get_verses(content)
 	if passage.verse:
 		last = passage.last_verse if passage.last_chapter == number else last_verse
 		content, verses = mark_verses(content, passage.verse, last), pick_verses(verses, passage.verse, last)
-		reference += f":{passage.verse}"
-		if passage.last_chapter != number:
-			reference += f"-{passage.last_chapter}:{passage.last_verse}"
-		elif last != passage.verse:
-			reference += f"-{last}"
 
 	return {
 		"view": "chapter",
-		"title": title,
-		"reference": reference,
+		"title": get_chapter_title(bible, book, number),
+		"reference": get_reference(bible, passage),
 		"bible": bible,
 		"chapter": name,
 		"content": content,

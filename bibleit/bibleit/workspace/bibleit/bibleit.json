@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\": \"bitApp\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Open the app\", \"col\": 3}}, {\"id\": \"bitBibles\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bibles\", \"col\": 3}}, {\"id\": \"bitSettings\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Settings\", \"col\": 3}}]",
+ "content": "[{\"id\": \"bitApp\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Open the app\", \"col\": 3}}, {\"id\": \"bitBibles\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bibles\", \"col\": 3}}, {\"id\": \"bitPlans\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Plans\", \"col\": 3}}, {\"id\": \"bitSettings\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Settings\", \"col\": 3}}]",
  "creation": "2026-12-23 20:46:48.000000",
  "custom_blocks": [],
  "docstatus": 0,
@@ -13,7 +13,7 @@
  "is_hidden": 0,
  "label": "Bibleit",
  "links": [],
- "modified": "2026-12-24 00:07:12.000000",
+ "modified": "2026-12-30 00:34:23.000000",
  "modified_by": "Administrator",
  "module": "Bibleit",
  "name": "Bibleit",
@@ -38,6 +38,12 @@
    "doc_view": "List",
    "label": "Bibles",
    "link_to": "Bit Work",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Plans",
+   "link_to": "Bit Plan",
    "type": "DocType"
   },
   {

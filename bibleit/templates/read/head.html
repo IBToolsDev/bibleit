@@ -9,6 +9,12 @@
 <meta property="og:title" content="{{ page_title | e }}">
 <meta property="og:description" content="{{ preview | e }}">
 <meta property="og:type" content="article">
+{%- elif view == "plan" %}
+<title>{{ title | e }}</title>
+<meta name="description" content="{{ (about or '') | e }}">
+<meta property="og:title" content="{{ title | e }}">
+<meta property="og:description" content="{{ (about or '') | e }}">
+<meta property="og:type" content="website">
 {%- else %}
 <title>{{ title | e }}</title>
 {%- endif %}
@@ -51,12 +57,24 @@
 	.plain .rows > li > a, .plain summary { display: block; padding: .9rem 0; text-decoration: none; cursor: pointer; }
 	.plain .chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr)); gap: .4rem; padding-bottom: 1rem; }
 	.plain .chapters a { display: grid; place-items: center; min-height: 3rem; border-radius: .6rem; background: var(--soft); font: 1rem system-ui, sans-serif; text-decoration: none; }
+	.plain .about { margin: -.5rem 0 1.5rem; color: var(--quiet); overflow-wrap: break-word; }
+	.plain .plan { margin: 0 0 3rem; padding: 0; list-style: none; }
+	.plain .plan li { display: flex; gap: .75rem; padding-block: .5rem; border-top: 1px solid var(--line); }
+	.plain .plan span { flex: none; min-width: 4.5rem; line-height: 2.75rem; color: var(--quiet); }
+	.plain .plan div { display: flex; flex-wrap: wrap; gap: .4rem; }
+	.plain .plan a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .8rem; border-radius: .6rem; background: var(--soft); text-decoration: none; }
 	.plain footer { padding-block: 2rem 3rem; font-size: .9rem; color: var(--quiet); }
 
 	@media print {
-		:root:root { --paper: #fff; --ink: #000; --quiet: #444; --accent: #000; }
+		:root:root { --paper: #fff; --ink: #000; --quiet: #444; --line: #ccc; --accent: #000; }
 		.plain header, .plain .next, .plain .line, .to-passage { display: none; }
 		.scripture { font-size: 12pt; }
 		.is-passage { background: none; }
+		.plain > main:has(.plan) { max-width: none; padding: 0; }
+		.plain .plan { columns: 2; column-gap: 2rem; margin: 0; font-size: 10pt; }
+		.plain .plan li { break-inside: avoid; padding-block: .2rem; }
+		.plain .plan span { line-height: inherit; }
+		.plain .plan div { column-gap: .9rem; row-gap: 0; }
+		.plain .plan a { min-height: 0; padding: 0; background: none; }
 	}
 </style>

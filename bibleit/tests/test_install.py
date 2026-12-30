@@ -1,7 +1,7 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""What the app adds to a site: the tile, the menu item, the desk pages and the settings."""
+"""What the app adds to a site: the tile, the menu item, the desk pages, the settings and the reading plans."""
 
 from unittest import skipUnless
 from unittest.mock import patch
@@ -12,6 +12,7 @@ from frappe.tests import IntegrationTestCase
 from frappe.website.utils import get_home_page
 
 from bibleit import MANUAL_URL
+from bibleit.plans import SHIPPED, insert_shipped_plans
 from bibleit.tests.users import HAS_PORTAL_MENU, make_user
 
 
@@ -70,3 +71,31 @@ class TestDesk(IntegrationTestCase):
 		for right in ("read", "write"):
 			self.assertTrue(frappe.has_permission("Bit Settings", right, user=manager))
 			self.assertFalse(frappe.has_permission("Bit Settings", right, user=editor))
+
+
+class TestShippedPlans(IntegrationTestCase):
+	def setUp(self):
+		super().setUp()
+		frappe.db.delete("Bit Plan")
+		insert_shipped_plans()
+
+	def test_everyone_sees_each_of_them(self):
+		plans = frappe.get_all(
+			"Bit Plan", {"offered": 1, "removed": 0, "owner": "Administrator"}, pluck="name"
+		)
+		self.assertEqual(sorted(plans), sorted(SHIPPED))
+
+	def test_a_second_run_brings_back_only_what_is_missing(self):
+		"""What the site manager wrote stays."""
+		frappe.db.set_value("Bit Plan", "john-21", {"title": "John with us", "offered": 0})
+		frappe.delete_doc("Bit Plan", "mcheyne")
+		insert_shipped_plans()
+
+		self.assertEqual(
+			frappe.db.get_value("Bit Plan", "john-21", ["title", "offered"]), ("John with us", 0)
+		)
+		self.assertTrue(frappe.db.exists("Bit Plan", "mcheyne"))
+
+	def test_both_hooks_are_there(self):
+		for hook in ("after_install", "after_migrate"):
+			self.assertIn("bibleit.plans.insert_shipped_plans", frappe.get_hooks(hook, app_name="bibleit"))

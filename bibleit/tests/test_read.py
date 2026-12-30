@@ -5,6 +5,7 @@
 
 import re
 from unittest.mock import patch
+from uuid import uuid4
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -99,7 +100,6 @@ class TestAddresses(ReadTestCase):
 			"read/john 3:0": unreadable,
 			"read/" + "1 " * 2000: unreadable,
 			"read/one/JHN.3/JHN.4": unreadable,
-			"read/plan/JHN.3": unreadable,
 			"read/JHN.4": no_passage,
 			"read/JHN.3.21": no_passage,
 			"read/GEN.1": no_passage,
@@ -113,7 +113,7 @@ class TestAddresses(ReadTestCase):
 		self.assertIn('<a href="/read/one/JHN.3">Open it in the ONE</a>', page)
 
 	def test_a_word_of_ours_is_no_bible_and_no_book(self):
-		for word in (word for word in OUR_WORDS if word not in ("search", "notes")):
+		for word in (word for word in OUR_WORDS if word not in ("search", "notes", "today", "plan")):
 			with self.subTest(word=word):
 				self.assert_shows(f"read/{word}", "John 1", 404)
 
@@ -203,6 +203,70 @@ class TestChapter(ReadTestCase):
 				self.assertIn(noindex, self.get(path).get_data(as_text=True))
 
 
+class TestPlan(ReadTestCase):
+	def setUp(self):
+		super().setUp()
+		with self.set_user("Administrator"):
+			add_bible("one", PSALMS, JOHN)
+
+	def add_plan(self, readings: str, **values) -> str:
+		with self.set_user("Administrator"):
+			plan = frappe.new_doc("Bit Plan", title="Three days", readings=readings, **values)
+			return plan.insert(set_name=str(uuid4())).name
+
+	def test_each_reading_is_a_link_with_its_name(self):
+		name = self.add_plan("JHN.3 PSA.1\nJHN.1-2\nPSA.103.8-14 TOB.2", about="Read with a friend.")
+		page = self.assert_shows(f"read/plan/{name}", "Three days")
+		self.assertIn('<p class="about">Read with a friend.</p>', page)
+		self.assertEqual(re.findall(r"<span>(Day \d+)</span>", page), ["Day 1", "Day 2", "Day 3"])
+		self.assertEqual(
+			re.findall(r'<a href="/read/([^"]+)">([^<]+)</a>', page),
+			[
+				("JHN.3", "John 3"),
+				("PSA.1", "Psalm 1"),
+				("JHN.1-2", "John 1-2"),
+				("PSA.103.8-14", "Psalm 103:8-14"),
+				("TOB.2", "TOB 2"),
+			],
+		)
+		self.assertIn('<meta name="robots" content="noindex">', page)
+		self.assertIn('<meta property="og:title" content="Three days">', page)
+		self.assertIn('<meta property="og:description" content="Read with a friend.">', page)
+
+	def test_a_plan_by_weeks(self):
+		page = self.get(f"read/plan/{self.add_plan('JHN.1', pace='Week')}").get_data(as_text=True)
+		self.assertIn("<span>Week 1</span>", page)
+		self.assertNotIn('class="about"', page)
+
+	def test_a_plan_that_its_maker_removed_still_shows(self):
+		self.assert_shows(f"read/plan/{self.add_plan('JHN.1', removed=1)}", "Three days")
+
+	def test_what_a_person_typed_is_text(self):
+		name = self.add_plan("JHN.1")
+		typed = '"></title><script>alert(1)</script>'
+		# Past the cleaning that Frappe does on save.
+		frappe.db.set_value("Bit Plan", name, {"title": typed, "about": typed})
+
+		page = self.get(f"read/plan/{name}").get_data(as_text=True)
+		self.assertNotIn("<script>alert", page)
+		escaped = "&#34;&gt;&lt;/title&gt;&lt;script&gt;alert(1)&lt;/script&gt;"
+		for part in (
+			f"<h1>{escaped}</h1>",
+			f"<title>{escaped}</title>",
+			f'<p class="about">{escaped}</p>',
+			f'<meta property="og:title" content="{escaped}">',
+			f'<meta property="og:description" content="{escaped}">',
+		):
+			self.assertIn(part, page)
+
+	def test_a_plan_that_is_not_there(self):
+		for path in (f"read/plan/{uuid4()}", "read/plan/JHN.3", "read/plan/<script>alert(1)</script>"):
+			with self.subTest(path=path):
+				page = self.assert_shows(path, "This plan is no longer here", 404)
+				self.assertNotIn("<script>alert", page)
+				self.assertNotIn('class="scripture"', page)
+
+
 class TestAppFiles(ReadTestCase):
 	def test_the_page_that_a_phone_keeps_has_no_words(self):
 		with self.set_user("Administrator"):
@@ -214,8 +278,10 @@ class TestAppFiles(ReadTestCase):
 		self.assertIn('class="opening"', page)
 		self.assertNotIn("Word 1:1", page)
 
-	def test_the_address_of_a_search_and_of_the_notes_opens_the_app(self):
-		for path in ("read/search", "read/notes"):
+	def test_the_addresses_that_only_the_app_knows_open_it(self):
+		with self.set_user("Administrator"):
+			add_bible("one", JOHN)
+		for path in ("read/search", "read/notes", "read/today", "read/plan", "read/plan/"):
 			with self.subTest(path):
 				answer = self.get(path)
 				self.assertEqual(answer.status_code, 200)

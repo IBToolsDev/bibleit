@@ -10,9 +10,9 @@ from pathlib import Path
 from frappe.tests import UnitTestCase
 
 from bibleit.library.catalog import get_file
-from bibleit.library.names import NAMES, find_passage, get_chapter_title
+from bibleit.library.names import NAMES, find_passage, get_chapter_title, get_reference
 from bibleit.library.usfm import convert
-from bibleit.passages import BOOKS
+from bibleit.passages import BOOKS, read_passage
 
 CASES = json.loads((Path(__file__).parent / "cases" / "names.json").read_text(encoding="utf-8"))
 KJV = {
@@ -57,3 +57,17 @@ class TestNames(UnitTestCase):
 		)
 		self.assertEqual(get_chapter_title(KJV, psalms, 23), "Psalm 23")
 		self.assertEqual(get_chapter_title(KJV, john, 3), "John 3")
+
+	def test_references(self):
+		# The same answers as in frontend/src/data/names.test.ts.
+		for passage, reference in {
+			"JHN.3": "John 3",
+			"JHN.3.16": "John 3:16",
+			"JHN.3.16-18": "John 3:16-18",
+			"JHN.2.19-3.2": "John 2:19-3:2",
+			"MRK.4-6": "Mark 4-6",
+			"PSA.103.8-14": "Psalm 103:8-14",
+			"TOB.2.1": "TOB 2:1",
+		}.items():
+			with self.subTest(passage=passage):
+				self.assertEqual(get_reference(KJV, read_passage(passage)), reference)

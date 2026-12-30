@@ -32,6 +32,18 @@ def get_chapter_title(bible: dict, book: dict, chapter: int | str) -> str:
 	return f"{name} {chapter}"
 
 
+def get_reference(bible: dict, passage: Passage) -> str:
+	"""Such as "John 3:16-18" or "John 2:19-3:2". A book that the Bible does not have shows its code."""
+	code, chapter, verse, last_chapter, last_verse = passage
+	book = next((book for book in bible["books"] if book["code"] == code), None)
+	title = get_chapter_title(bible, book, chapter) if book else f"{code} {chapter}"
+	if last_chapter != chapter:
+		return f"{title}:{verse}-{last_chapter}:{last_verse}" if verse else f"{title}-{last_chapter}"
+	if not verse:
+		return title
+	return f"{title}:{verse}" if last_verse == verse else f"{title}:{verse}-{last_verse}"
+
+
 def find_passage(typed: str, bible: dict) -> str | None:
 	"""The passage that a person means, or the code of a book when they name no chapter. None when no book has
 	this name, or when more than one can be meant."""

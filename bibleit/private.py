@@ -13,7 +13,7 @@ from frappe import _
 from frappe.model import default_fields, optional_fields
 from frappe.model.document import Document
 
-PRIVATE_DOCTYPES = ("Bit Mark",)
+PRIVATE_DOCTYPES = ("Bit Mark", "Bit Plan Progress")
 
 # The field that names the target, for each doctype that can point to, show, copy or send records. A saved Report
 # runs as any user that an Auto Email Report names. Customize Form makes Property Setters and Custom Fields: one
@@ -108,3 +108,17 @@ def delete_user_records(user, method=None) -> None:
 	frappe.db.delete("DefaultValue", {"parent": user.name, "defkey": ("like", r"bit\_%")})
 	for doctype in PRIVATE_DOCTYPES:
 		frappe.db.delete(doctype, {"owner": user.name})
+	delete_plans(user.name)
+
+
+def delete_plans(user: str) -> None:
+	"""The plans that a deleted user made go too, but one that others need stays with the site."""
+	plans = {"owner": user}
+	offered = frappe.get_all("Bit Plan", {**plans, "offered": 1}, pluck="name")
+	made = frappe.get_all("Bit Plan", plans, pluck="name")
+	followed = frappe.get_all("Bit Plan Progress", {"plan": ["in", made], "removed": 0}, pluck="plan")
+
+	needed = {"name": ["in", [*offered, *followed]], **plans}
+	site = {"owner": "Administrator", "modified_by": "Administrator"}
+	frappe.db.set_value("Bit Plan", needed, site, update_modified=False)
+	frappe.db.delete("Bit Plan", plans)

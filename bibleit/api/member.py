@@ -4,12 +4,14 @@
 """The signed-in person."""
 
 import json
+from zoneinfo import available_timezones
 
 import frappe
 from frappe import _
 from frappe.sessions import get_csrf_token
 from frappe.utils import now
 
+from bibleit.jobs.reminders import can_send_email, get_reminder_day
 from bibleit.library import can_read
 from bibleit.passages import read_passage
 
@@ -39,3 +41,30 @@ def save_place(work: str, passage: str) -> str:
 def get_place() -> dict | None:
 	"""Where the person stopped last, on any device."""
 	return json.loads(frappe.defaults.get_user_default("bit_place") or "null")
+
+
+@frappe.whitelist(methods=["POST"])
+def save_reminder(hour: int | None = None, time_zone: str | None = None) -> dict | None:
+	"""The hour at which the email about a reading comes, in the time zone of the person. None stops it."""
+	reminded_for = None
+	if hour is None:
+		time_zone = None
+	elif hour in range(24) and time_zone in available_timezones():
+		# The hour that has passed today counts as done, so the first email comes at the next one.
+		reminded_for = str(get_reminder_day(hour, time_zone))
+	else:
+		frappe.throw(_("Please choose the hour of the reminder again."))
+
+	frappe.defaults.set_user_default("bit_reminder_hour", hour)
+	frappe.defaults.set_user_default("bit_time_zone", time_zone)
+	frappe.defaults.set_user_default("bit_reminded_for", reminded_for)
+	return get_reminder()
+
+
+def get_reminder() -> dict | None:
+	"""None when the site cannot send an email."""
+	if not can_send_email():
+		return None
+	hour = frappe.defaults.get_user_default("bit_reminder_hour")
+	time_zone = frappe.defaults.get_user_default("bit_time_zone")
+	return {"hour": int(hour) if hour else None, "time_zone": time_zone}

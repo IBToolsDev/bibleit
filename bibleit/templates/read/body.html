@@ -40,7 +40,23 @@
 			</li>
 			{%- endfor %}
 		</ul>
-		{%- else %}
+		{%- elif view == "plan" %}
+		{%- if about %}
+		<p class="about">{{ about | e }}</p>
+		{%- endif %}
+		<ol class="plan">
+			{%- for step in steps %}
+			<li>
+				<span>{{ step.label | e }}</span>
+				<div>
+					{%- for passage, reference in step.passages %}
+					<a href="/read/{{ passage | e }}">{{ reference | e }}</a>
+					{%- endfor %}
+				</div>
+			</li>
+			{%- endfor %}
+		</ol>
+		{%- elif view == "chapter" %}
 		{%- if has_mark %}
 		<p class="to-passage"><a href="#passage">{{ _("Go to {0}").format(reference) | e }}</a></p>
 		{%- endif %}

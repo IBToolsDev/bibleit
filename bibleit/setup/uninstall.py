@@ -1,7 +1,7 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""What Frappe's uninstall leaves behind: the dock, the user defaults and the portal menu item."""
+"""What Frappe's uninstall leaves behind: the dock, the job, the user defaults and the portal menu item."""
 
 import frappe
 
@@ -16,6 +16,12 @@ def remove_leftovers() -> None:
 	# The app's own dock, and the arrangements of it that the site and its users saved.
 	for dock in frappe.get_all("Dock", {"app": "bibleit"}, pluck="name"):
 		frappe.delete_doc("Dock", dock, force=True, ignore_permissions=True, delete_permanently=True)
+
+	# Frappe drops a job only at the next migrate. Until then every run of it would fail.
+	for job in frappe.get_all("Scheduled Job Type", {"method": ("like", "bibleit.%")}, pluck="name"):
+		frappe.delete_doc(
+			"Scheduled Job Type", job, force=True, ignore_permissions=True, delete_permanently=True
+		)
 
 	if frappe.db.exists("DocType", "Portal Settings"):
 		remove_menu_item()

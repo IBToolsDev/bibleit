@@ -32,14 +32,31 @@ standard_portal_menu_items = [
 
 website_route_rules = [{"from_route": "/read/<path:app_path>", "to_route": "read"}]
 
+# The reading plans that come with the app
+# ----------------------------------------
+
+after_install = "bibleit.plans.insert_shipped_plans"
+after_migrate = ["bibleit.plans.insert_shipped_plans"]
+
+# Jobs
+# ----
+
+scheduler_events = {"hourly": ["bibleit.jobs.reminders.send"]}
+
 # Uninstall
 # ---------
 
 after_uninstall = "bibleit.setup.uninstall.remove_leftovers"
 
 # Private records (bibleit/private.py): only the owner gets them.
-has_permission = {"Bit Mark": "bibleit.private.has_permission"}
-permission_query_conditions = {"Bit Mark": "bibleit.private.get_permission_query_conditions"}
+has_permission = {
+	"Bit Mark": "bibleit.private.has_permission",
+	"Bit Plan Progress": "bibleit.private.has_permission",
+}
+permission_query_conditions = {
+	"Bit Mark": "bibleit.private.get_permission_query_conditions",
+	"Bit Plan Progress": "bibleit.private.get_permission_query_conditions",
+}
 doc_events = {
 	"Assignment Rule": {"validate": "bibleit.private.refuse_private_reference"},
 	"Automation Flow": {"validate": "bibleit.private.refuse_private_reference"},
@@ -58,5 +75,8 @@ doc_events = {
 	"Webhook": {"validate": "bibleit.private.refuse_private_reference"},
 	"User": {"on_trash": "bibleit.private.delete_user_records"},
 }
-# Frappe's Download My Data gives a person their notes, and a data deletion request blanks them.
-user_data_fields = [{"doctype": "Bit Mark", "redact_fields": ["note"]}]
+# Frappe's Download My Data gives a person these records, and a data deletion request blanks them.
+user_data_fields = [
+	{"doctype": "Bit Mark", "redact_fields": ["note"]},
+	{"doctype": "Bit Plan Progress", "redact_fields": ["plan", "done", "last_read_on"]},
+]

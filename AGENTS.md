@@ -12,16 +12,18 @@ a site manager adds the KJV and the cross-references, and everyone reads at `/re
 
 | Path | What it holds |
 | --- | --- |
-| `bibleit/bibleit/doctype/` | The doctypes. Bit Work is a Bible or the cross-references, Bit Part one chapter of it, and Bit Settings has the choices for the whole site. |
+| `bibleit/bibleit/doctype/` | The doctypes. Bit Work is a Bible or the cross-references, Bit Part one chapter of it, Bit Plan a reading plan, and Bit Settings has the choices for the whole site. |
 | `bibleit/passages.py`, `frontend/src/data/passages.ts` | Read and write a passage. See [Passages](#passages). |
 | `bibleit/library/` | The Bibles: `can_read` says who may read one. `usfm.py` makes the HTML of each chapter from a Bible file, `words.py` reads the words of a verse out of it, and `search.py` finds them. `cross_references.py` reads the lists of related passages. `importer.py` loads a Bible or these lists in a background job, and `names.py` finds the passage that a person types. |
 | `bibleit/library/catalog.json`, `bibleit/library/texts/` | What a site can add, and the files, unchanged and with a notice. So far the KJV and the cross-references of openbible.info. |
 | `bibleit/www/read.py`, `bibleit/templates/read/` | The page `/read` and every address under it, with the words in it, also for whoever has no JavaScript. |
+| `bibleit/plans/` | The reading plans that come with the app, and what a person reads next. See [Reading plans](#reading-plans). |
+| `bibleit/jobs/` | `reminders.py`: the email that a reading waits, looked at each hour. |
 | `frontend/` | The app that takes over that page: Vue and Frappe UI. See [The app](#the-app). |
 | `bibleit/translations/en.csv` | The plain name of each doctype, because nobody knows what a Bit Work is. |
 | `bibleit/dock/`, `bibleit/bibleit/sidebar/`, `bibleit/bibleit/workspace/` | The place of Bibleit in the desk. |
 | `bibleit/__init__.py` | The version, and `MANUAL_URL`, the address of the manual. |
-| `bibleit/api/` | `permission.py`: who has the tile on the Apps screen. `boot.py`: what the app needs to start. `library.py`: the chapters for the app, and what the window Add Bibles calls. `member.py`: whose session this is, and where the person stopped. `mine.py`: what changed in a person's own records. |
+| `bibleit/api/` | `permission.py`: who has the tile on the Apps screen. `boot.py`: what the app needs to start. `library.py`: the chapters for the app, and what the window Add Bibles calls. `member.py`: whose session this is, where the person stopped, and the hour of their reminder. `mine.py`: what changed in a person's own records. `plans.py`: the plans, and how far the person is in each. |
 | `bibleit/private.py`, `frontend/src/data/phone.ts` | The records that only their owner gets, and their copy on the phone. See [Private records](#private-records). |
 | `bibleit/setup/uninstall.py` | Removes what Frappe's uninstall leaves behind. |
 | `bibleit/tests/` | `test_files.py` checks every file of the repository, and `test_manual.py` checks `manual/`. |
@@ -97,7 +99,7 @@ page need a build.
 
 ## Private records
 
-Notes and highlights (Bit Mark) belong to one person.
+Notes and highlights (Bit Mark), and how far a person is in a plan (Bit Plan Progress), belong to one person.
 
 - **A private doctype is a `PrivateDocument`** and has a line in `PRIVATE_DOCTYPES`, in `has_permission`,
   `permission_query_conditions` and `user_data_fields` of `hooks.py`, and one permission row: All, only for the
@@ -107,18 +109,39 @@ Notes and highlights (Bit Mark) belong to one person.
   webhook. When Frappe gets a new doctype that points to any other, add it to `REFERENCE_FIELDS` and to `doc_events`.
 - **No log holds their words.** Frappe writes the form of a failed request to the Error Log, so `PrivateDocument`
   forgets the form before anything can fail.
-- **A change is on the phone first (`data/phone.ts`) and on the server later.** It names the version that it changes,
+- **A change of a note is on the phone first (`data/phone.ts`) and on the server later.** It names the version that it changes,
   so no device writes over another. When both changed the same words, both stay.
 - **A note is HTML that nobody has cleaned.** The app writes it with Frappe UI's editor (`parts/NoteEditor.vue`), and
   the server keeps each letter, because a cleaned note would look like the note of another device. So show it with
   that editor, which takes only what it knows, or as plain words with `getText` of `data/note.ts`. Never use `v-html`.
   On the server, `sanitize_html(note, always_sanitize=True)` comes before anything else.
 - **A tool of the editor needs a button of 44px and must work with no signal.** So a note has no pictures and no files.
-- **A record is never deleted by the app.** `removed` marks it and empties its words, so that the other devices learn
-  of it.
+- **A record is never deleted by the app.** `removed` marks it, so that the other devices learn of it, and empties the
+  words of a note.
 - `data/phone.ts` knows no browser and no Vue. `phone.test.ts` plays random stories of lost answers, two windows and
   two people. After a change there, run it with `STORIES=2500`.
 - An ended session is not another person: the notes stay and wait. A person who signs out takes their copy along.
+
+## Reading plans
+
+- **A plan has steps, days or weeks, and nobody is ever behind.** The next reading is what is open in the last step
+  with a tick, else the step after it. `get_next_reading` in `bibleit/plans/` and `getNextReading` in
+  `frontend/src/data/readings.ts` are twins, held to the same answers by `bibleit/tests/cases/plans.json`.
+- **Only `api/plans.py` writes Bit Plan and Bit Plan Progress for a person.** A person has no right to change either,
+  because a record that a phone sends as a whole would write over the ticks of another phone. `save_progress` takes only
+  the ticks that come and go, locks the User and the row, and can come twice.
+- **A tick is a place in the plan, not a passage:** `3.2` is the second passage of step 3. So a plan that somebody
+  has started can change a reading or get more, and never lose one.
+- **A plan is no private record.** Whoever has its address can read it, also a guest, and a site manager sees who made
+  it. No endpoint or page says who did.
+- **The files in `bibleit/plans/` are only the first text of each plan.** Every migrate adds the ones that are missing
+  and changes none that is there. So a new text in a file reaches a site that has the plan only with a patch, and to hide
+  one of ours a manager clears **Offer to Everyone**, because a deleted one comes back.
+- **Never change the name of a plan of ours, and never take a reading out of one.** The name is in the progress of every
+  reader, and the ticks count the readings.
+- **The reminder never asks whether it is the right hour now.** A site that sleeps runs the job late. It asks which
+  reminder time was the last one in the person's time zone, and whether it has an email already.
+- **An email names no plan and no passage,** because a site manager can read every email that waits to be sent.
 
 ## Bible files
 
@@ -174,6 +197,6 @@ Run them before a commit. GitHub runs the same ones (`.github/workflows/`). Test
 | Tests | `bench --site <test site> run-tests --app bibleit` |
 | Tests of the frontend | `cd frontend && node --test && yarn typecheck` |
 | Uninstall leaves nothing behind | in the folder `sites` of the bench: `../env/bin/python ../apps/bibleit/scripts/check_uninstall.py <test site without Bibleit>` |
-| Frappe's code rules | `uvx semgrep scan --metrics=off --error --config <clone of frappe/semgrep-rules>/rules --config r/python.lang.correctness --exclude bit_mark.json .` |
+| Frappe's code rules | `uvx semgrep scan --metrics=off --error --config <clone of frappe/semgrep-rules>/rules --config r/python.lang.correctness --exclude bit_mark.json --exclude bit_plan_progress.json .` |
 | Known faults in the packages | `uvx pip-audit .` |
 | IBTools standards | `python3 <clone of IBToolsDev/.github>/scripts/check_standards.py --repo IBToolsDev/bibleit .` |

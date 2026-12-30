@@ -1,0 +1,50 @@
+[
+	{
+		"why": "Nothing is read yet",
+		"readings": ["MRK.1", "MRK.2", "MRK.3"],
+		"done": "",
+		"next": { "step": 1, "open": ["MRK.1"] }
+	},
+	{
+		"why": "After three weeks away only the next one shows",
+		"readings": ["MRK.1", "MRK.2", "MRK.3", "MRK.4", "MRK.5"],
+		"done": "1.1 2.1 3.1",
+		"next": { "step": 4, "open": ["MRK.4"] }
+	},
+	{
+		"why": "Two of the four passages of a day are open",
+		"readings": ["GEN.1 MAT.1 EZR.1 ACT.1", "GEN.2 MAT.2 EZR.2 ACT.2"],
+		"done": "1.1 1.3",
+		"next": { "step": 1, "open": ["MAT.1", "ACT.1"] }
+	},
+	{
+		"why": "A person who began in the middle goes on there, and nothing before it is missing",
+		"readings": ["MRK.1", "MRK.2", "MRK.3", "MRK.4"],
+		"done": "3.1",
+		"next": { "step": 4, "open": ["MRK.4"] }
+	},
+	{
+		"why": "The last one is read, so the plan is finished",
+		"readings": ["MRK.1", "MRK.2", "MRK.3"],
+		"done": "1.1 3.1",
+		"next": null
+	},
+	{
+		"why": "Step 10 comes after step 9",
+		"readings": ["PSA.1", "PSA.2", "PSA.3", "PSA.4", "PSA.5", "PSA.6", "PSA.7", "PSA.8", "PSA.9", "PSA.10", "PSA.11"],
+		"done": "10.1 9.1",
+		"next": { "step": 11, "open": ["PSA.11"] }
+	},
+	{
+		"why": "The plan has fewer passages in a step than before, so the tick of the one that is gone counts for nothing",
+		"readings": ["MRK.1", "MRK.2 MRK.3", "MRK.4"],
+		"done": "1.1 2.3",
+		"next": { "step": 2, "open": ["MRK.2", "MRK.3"] }
+	},
+	{
+		"why": "A tick of a step that the plan does not have counts for nothing",
+		"readings": ["MRK.1", "MRK.2"],
+		"done": "1.1 7.1",
+		"next": { "step": 2, "open": ["MRK.2"] }
+	}
+]
