@@ -424,13 +424,15 @@ async function keepInSight(): Promise<void> {
 	await nextTick();
 	paint();
 	const foot = picked.value ? verseFoot.value?.getBox() : noteFoot.value?.box;
-	room.value = foot ? foot.offsetHeight + 32 : 0;
+	// On a wide page the foot floats above the edge.
+	const height = foot ? foot.offsetHeight + parseFloat(getComputedStyle(foot).bottom) : 0;
+	room.value = foot ? height + 32 : 0;
 	if (!foot) return;
 	await nextTick();
 	const selector = picked.value ? ".is-picked" : getNoteSelector();
 	const boxes = Array.from(getWordsBox()?.querySelectorAll(selector) ?? [], (node) => node.getBoundingClientRect());
 	const [top, bottom] = [Math.min(...boxes.map((box) => box.top)), Math.max(...boxes.map((box) => box.bottom))];
-	const [first, last] = [getBarHeight() + 12, window.innerHeight - foot.offsetHeight - 16];
+	const [first, last] = [getBarHeight() + 12, window.innerHeight - height - 16];
 	if (top < first || bottom - top > last - first) moveTo(window.scrollY + top - first);
 	else if (bottom > last) moveTo(window.scrollY + bottom - last);
 }
