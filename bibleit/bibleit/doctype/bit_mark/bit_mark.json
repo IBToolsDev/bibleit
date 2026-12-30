@@ -1,0 +1,82 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "UUID",
+ "creation": "2026-12-29 22:57:44.000000",
+ "description": "A highlight, a note, or both, on verses of one chapter. Only its writer gets it.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "passage",
+  "bible",
+  "color",
+  "note",
+  "removed",
+  "earlier"
+ ],
+ "fields": [
+  {
+   "fieldname": "passage",
+   "fieldtype": "Data",
+   "label": "Passage",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "bible",
+   "fieldtype": "Data",
+   "label": "Bible",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "color",
+   "fieldtype": "Select",
+   "label": "Color",
+   "in_list_view": 1,
+   "options": "\nYellow\nGreen\nBlue\nPink"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Long Text",
+   "label": "Note",
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "removed",
+   "fieldtype": "Check",
+   "label": "Taken Away",
+   "default": "0"
+  },
+  {
+   "fieldname": "earlier",
+   "fieldtype": "Small Text",
+   "label": "Earlier Versions",
+   "hidden": 1,
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-29 22:57:44.000000",
+ "modified_by": "Administrator",
+ "module": "Bibleit",
+ "name": "Bit Mark",
+ "naming_rule": "UUID",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "if_owner": 1,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "All",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

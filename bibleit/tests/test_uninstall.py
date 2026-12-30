@@ -21,6 +21,7 @@ class TestUninstall(IntegrationTestCase):
 		self.enterContext(patch.object(installer, "_sync_installed_apps_to_site_config"))
 		# Runs last: clear_cache itself can store the hooks again without the app that this test took away.
 		self.addCleanup(frappe.client_cache.delete_value, "app_hooks")
+		self.addCleanup(setattr, frappe.local, "doc_events_hooks", None)
 		self.addCleanup(frappe.clear_cache)
 		self.addCleanup(frappe.db.rollback)
 

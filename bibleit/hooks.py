@@ -36,3 +36,27 @@ website_route_rules = [{"from_route": "/read/<path:app_path>", "to_route": "read
 # ---------
 
 after_uninstall = "bibleit.setup.uninstall.remove_leftovers"
+
+# Private records (bibleit/private.py): only the owner gets them.
+has_permission = {"Bit Mark": "bibleit.private.has_permission"}
+permission_query_conditions = {"Bit Mark": "bibleit.private.get_permission_query_conditions"}
+doc_events = {
+	"Assignment Rule": {"validate": "bibleit.private.refuse_private_reference"},
+	"Automation Flow": {"validate": "bibleit.private.refuse_private_reference"},
+	"Comment": {"validate": "bibleit.private.refuse_private_reference"},
+	"Communication": {"validate": "bibleit.private.refuse_private_reference"},
+	"Custom Field": {"validate": "bibleit.private.refuse_private_reference"},
+	"DuckDB Sync": {"validate": "bibleit.private.refuse_private_reference"},
+	"File": {"validate": "bibleit.private.refuse_private_reference"},
+	"Flow Knowledge Source": {"validate": "bibleit.private.refuse_private_reference"},
+	"Milestone Tracker": {"validate": "bibleit.private.refuse_private_reference"},
+	"Notification": {"validate": "bibleit.private.refuse_private_reference"},
+	"Property Setter": {"validate": "bibleit.private.refuse_private_reference"},
+	"Report": {"validate": "bibleit.private.refuse_private_reference"},
+	"Tag Link": {"validate": "bibleit.private.refuse_private_reference"},
+	"ToDo": {"validate": "bibleit.private.refuse_private_reference"},
+	"Webhook": {"validate": "bibleit.private.refuse_private_reference"},
+	"User": {"on_trash": "bibleit.private.delete_user_records"},
+}
+# Frappe's Download My Data gives a person their notes, and a data deletion request blanks them.
+user_data_fields = [{"doctype": "Bit Mark", "redact_fields": ["note"]}]
