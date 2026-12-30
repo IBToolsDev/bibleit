@@ -4,7 +4,7 @@
 import { computed, ref, shallowRef, watch } from "vue";
 
 import { ApiError } from "@/data/api";
-import { boot, getOwnBible } from "@/data/boot";
+import { boot, findBible, getOwnBible } from "@/data/boot";
 import { getDate } from "@/data/days";
 import type { Group, GroupVerse } from "@/data/group";
 import { today } from "@/data/memory";
@@ -27,7 +27,7 @@ export const getNames = (passages: string[]): string => passages.map((passage) =
 /** The names of the passages of a step. */
 export const getStepNames = ({ readings }: Group, step: number): string => getNames(getPassages(readings, step).slice(1));
 
-export const getVerseBible = (verse: GroupVerse) => boot.bibles.find((bible) => bible.name === verse.bible) ?? getOwnBible();
+export const getVerseBible = (verse: GroupVerse) => findBible(verse.bible) ?? getOwnBible();
 export const getVerseName = (verse: GroupVerse): string => getNames([verse.passage]);
 
 /** Such as "Ann, Bob. 7 others." Nothing while nobody has finished, because a leader does not need to hear that. */

@@ -3,12 +3,15 @@
 
 import { get, send } from "./api";
 import { type Bible, getChapter, hasStart } from "./bible";
-import { boot } from "./boot";
+import { findBible } from "./boot";
+import { choose, takeAccount } from "./mybible";
 import { readPassage } from "./passages";
 import { getToken, hasSession, person } from "./person";
-import { keep, place, readKept } from "./settings";
+import { call } from "./server";
+import { keep, myBible, place, readKept } from "./settings";
 
-// Where the person stopped, for their other devices. The page never jumps by itself: it only offers the way.
+// The Bible of the person and where they stopped, for their other devices. The page never jumps by itself: it only offers
+// the way.
 
 interface Known {
 	user: string;
@@ -43,12 +46,22 @@ async function sendPlace(): Promise<void> {
 
 async function findPlace(offer: (bible: Bible, passage: string) => void): Promise<void> {
 	if (!hasSession()) return;
-	const there = await get<{ work: string; passage: string; time: string } | null>("member.get_place");
+	const there = await get<{ bible?: string; work?: string; passage?: string; time?: string } | null>("member.get_place");
+	Object.assign(myBible, takeAccount(myBible, findBible(there?.bible)));
+	if (!there?.passage) return;
+
 	const known = readKept<Known>(KNOWN);
-	if (!there || (known?.user === person.user && known.time === there.time)) return;
+	if (known?.user === person.user && known.time === there.time) return;
 	keep(KNOWN, { user: person.user, time: there.time });
 
-	const isHere = there.work === place.work && readPassage(place.passage) && getChapter(place.passage) === getChapter(there.passage);
-	const bible = boot.bibles.find((one) => one.name === there.work);
-	if (!isHere && bible && hasStart(bible, readPassage(there.passage)!)) offer(bible, there.passage);
+	const passage = readPassage(there.passage)!;
+	const isHere = readPassage(place.passage) && getChapter(place.passage) === getChapter(there.passage);
+	const bible = [myBible.work, there.work].map(findBible).find((one) => one && hasStart(one, passage));
+	if (!isHere && bible) offer(bible, there.passage);
+}
+
+/** The person chose this Bible here. Their account gets it for a new device, and this one does not need the answer. */
+export function chooseBible(bible: Bible): void {
+	Object.assign(myBible, choose(bible));
+	if (hasSession()) call("member.save_bible", { work: bible.name }).catch(() => {});
 }

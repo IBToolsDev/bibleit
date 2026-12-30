@@ -3,6 +3,8 @@
 
 import { reactive, ref, watch, watchEffect } from "vue";
 
+import type { MyBible } from "./mybible";
+
 // What stays on this device. When the browser refuses its storage, the values last until the page closes.
 
 /** The sizes of the words of a Bible, in pixels. */
@@ -51,6 +53,12 @@ watchEffect(() => {
 /** Where the person stopped: the code of the Bible, and the verse at the top of the screen, such as "JHN.3.16". */
 export const place = reactive({ work: "", passage: "", ...readKept<object>("bibleit-place") });
 watch(place, () => keep("bibleit-place", place));
+
+/** My Bible. Whoever read here before the app kept it has it from their place. */
+export const myBible = reactive<MyBible>({ work: place.work, short_title: "", isChosen: false, ...readKept<object>("bibleit-bible") });
+watch(myBible, () => keep("bibleit-bible", myBible), { immediate: true });
+// Another window must not write over a choice.
+window.addEventListener("storage", (event) => event.key === "bibleit-bible" && Object.assign(myBible, readKept("bibleit-bible")));
 
 /** Where the person stopped on this page of the browser's history, so that Back and a reload return to the verse. */
 export const getStop = (): typeof place | undefined => window.history.state?.place;

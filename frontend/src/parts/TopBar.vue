@@ -8,6 +8,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				<span class="lucide-chevron-left size-6 rtl:-scale-x-100" aria-hidden="true" />
 			</RouterLink>
 			<h1 class="min-w-0 flex-1 break-words text-xl-semibold text-ink-gray-9" :class="back ? 'ps-1' : 'ps-3.5'">{{ title }}</h1>
+			<slot />
 			<YouButton v-if="isMobile" />
 		</div>
 	</header>

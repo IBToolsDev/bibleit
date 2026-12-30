@@ -163,6 +163,11 @@ watch(
 	},
 	{ immediate: true },
 );
+// The Bible of the person can come from their account in the meantime.
+watch(
+	() => bible.value?.name,
+	() => run(),
+);
 onBeforeRouteLeave(() => void (seen.top = window.scrollY));
 </script>
 

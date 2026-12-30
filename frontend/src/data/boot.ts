@@ -5,7 +5,7 @@ import { reactive } from "vue";
 
 import { get } from "./api";
 import type { Bible, Work } from "./bible";
-import { keep, readKept } from "./settings";
+import { keep, myBible, readKept } from "./settings";
 import { setNamesLanguage } from "./names";
 import { setTranslations } from "./translate";
 
@@ -51,6 +51,7 @@ export async function refreshBoot(): Promise<void> {
 
 function applyBoot(loaded: Boot): void {
 	Object.assign(boot, loaded);
+	myBible.short_title = findBible(myBible.work)?.short_title ?? myBible.short_title;
 	setTranslations(loaded.translations);
 	setNamesLanguage(loaded.lang);
 	document.documentElement.lang = loaded.lang;
@@ -58,7 +59,9 @@ function applyBoot(loaded: Boot): void {
 	keep(KEPT, loaded);
 }
 
-/** The Bible of the person: the one for new readers, else the first one that the site added. */
+export const findBible = (code: string | null | undefined): Bible | undefined => boot.bibles.find((bible) => bible.name === code);
+
+/** The Bible of the person. While there is none, the one for new readers, else the first one that the site added. */
 export function getOwnBible(): Bible | undefined {
-	return boot.bibles.find((bible) => bible.name === boot.starting_bible) ?? boot.bibles[0];
+	return findBible(myBible.work) ?? findBible(boot.starting_bible) ?? boot.bibles[0];
 }

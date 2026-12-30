@@ -50,6 +50,11 @@ async function readChapter(key: string): Promise<Chapter | undefined> {
 	return chapters.get(key) ?? (await read<Chapter>(key, store).catch(() => undefined));
 }
 
+/** Whether a chapter such as "JHN.3" opens with no signal. */
+export async function hasChapter(bible: Work, chapter: string): Promise<boolean> {
+	return Boolean(await readChapter(`${bible.name}/${chapter}`));
+}
+
 /** Get the newest text of one chapter, without the rest of its book. */
 export async function keepChapter(bible: Work, chapter: string): Promise<void> {
 	const kept = await readChapter(`${bible.name}/${chapter}`);

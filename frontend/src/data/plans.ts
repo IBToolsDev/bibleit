@@ -1,10 +1,10 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
-import { computed, ref, shallowRef } from "vue";
+import { computed, ref, shallowRef, watch } from "vue";
 
 import { ApiError, get, isOffline } from "./api";
-import { boot, getOwnBible } from "./boot";
+import { findBible, getOwnBible } from "./boot";
 import { getChapter } from "./bible";
 import { countDays, getToday } from "./days";
 import { type Group, type Together, addTogether, applyTogether, getGroupPlan, getGroupReading, getPlace, getVersePlace, isGroupKey } from "./group";
@@ -342,6 +342,7 @@ export async function loadOffered(): Promise<void> {
 export function startPlans(): void {
 	store.start();
 	keepInSync(syncPlans);
+	watch(() => getOwnBible()?.name, keepAhead);
 }
 
 /** Send what waits, then take what changed elsewhere. */
@@ -491,7 +492,7 @@ export const keepAhead = makeSync("bibleit-plans-ahead", async () => {
 
 	for (const { verses } of Object.values(groups.value)) {
 		const verse = verses[getVersePlace(verses, today.value)];
-		const own = verse && boot.bibles.find((one) => one.name === verse.bible);
+		const own = verse && findBible(verse.bible);
 		if (own) await keepChapter(own, getChapter(verse.passage)).catch(() => {});
 	}
 });

@@ -2,7 +2,8 @@
 and is licensed under MIT No Attribution (MIT-0). -->
 
 <template>
-	<div v-if="!address" class="mx-auto max-w-[40rem] px-6 py-16 text-center">
+	<WhichBible v-if="question" :is-gone="question === 'gone'" />
+	<div v-else-if="!address" class="mx-auto max-w-[40rem] px-6 py-16 text-center">
 		<Drawing name="bible" />
 		<h1 class="mt-6 text-xl-semibold text-ink-gray-9">{{ __("This site has no Bible yet") }}</h1>
 		<a v-if="boot.can_add_bibles" class="link mt-3" href="/desk/bit-work">{{ __("Add a Bible") }}</a>
@@ -20,7 +21,11 @@ and is licensed under MIT No Attribution (MIT-0). -->
 						<bdi class="line-clamp-2 break-words text-start">{{ title }}</bdi>
 						<span class="lucide-chevron-down size-4 shrink-0 text-ink-gray-6" aria-hidden="true" />
 					</button>
-					<button type="button" class="flex min-h-11 min-w-11 items-center rounded-5 px-2 text-lg text-ink-gray-7 hover:bg-surface-gray-2" :aria-label="__('{0}: credit and license', [address.bible.title])" @click="openSheet('credit', { bible: address.bible })">
+					<button v-if="boot.bibles.length > 1" type="button" class="flex min-h-11 min-w-11 items-center gap-1 rounded-5 px-2 text-lg text-ink-gray-7 hover:bg-surface-gray-2" :aria-label="__('{0}. Bibles', [address.bible.title])" @click="openSheet('bibles', { bible: address.bible, passage: asked })">
+						<bdi>{{ address.bible.short_title }}</bdi>
+						<span class="lucide-chevron-down size-4 shrink-0 text-ink-gray-6" aria-hidden="true" />
+					</button>
+					<button v-else type="button" class="flex min-h-11 min-w-11 items-center rounded-5 px-2 text-lg text-ink-gray-7 hover:bg-surface-gray-2" :aria-label="__('{0}: credit and license', [address.bible.title])" @click="openSheet('credit', { bible: address.bible })">
 						<bdi>{{ address.bible.short_title }}</bdi>
 					</button>
 				</div>
@@ -32,6 +37,10 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			<p v-if="address.message" class="flex min-h-11 flex-wrap items-center justify-center gap-x-2.5 border-t border-outline-gray-1 px-4 text-base text-ink-gray-8" role="status">
 				<span class="py-1">{{ address.message }}</span>
 				<RouterLink v-if="address.link" class="link text-base-medium" :to="address.link.to">{{ address.link.label }}</RouterLink>
+			</p>
+			<p v-else-if="mine" class="flex min-h-11 flex-wrap items-center justify-center gap-x-2.5 border-t border-outline-gray-1 px-4 text-base text-ink-gray-8" role="status">
+				<span class="py-1">{{ __("This link shows the {0}.", [address.bible.short_title]) }}</span>
+				<button type="button" class="link text-base-medium" @click="router.push(getWay(mine, asked))">{{ __("Open it in your {0}.", [mine.short_title]) }}</button>
 			</p>
 			<button v-else-if="nextReading" type="button" class="flex min-h-11 w-full items-center justify-center gap-1.5 border-t border-outline-gray-1 px-4 text-base text-ink-gray-7 hover:text-ink-gray-9" @click="openReading()">
 				<bdi>{{ __("Next: {0}", [getName(address.bible, nextReading.open[0])]) }}</bdi><span class="lucide-arrow-right size-4 rtl:-scale-x-100" aria-hidden="true" />
@@ -47,8 +56,9 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				<Drawing name="cloud" class="mb-4 [&_svg]:!ms-0" />
 				<p class="text-xl-semibold text-ink-gray-9">{{ failure === "signal" ? __("This chapter needs a signal") : __("This chapter did not load") }}</p>
 				<Button size="lg" variant="outline" class="big mt-4 px-5" :label="__('Try again')" @click="load()" />
-				<template v-if="booksHere.length">
+				<template v-if="booksHere.length || othersHere.length">
 					<h2 class="mt-8 text-base-medium text-ink-gray-6">{{ isPhone ? __("On this phone") : __("On this device") }}</h2>
+					<Row v-for="bible in othersHere" :key="bible.name" icon="lucide-book-open" :label="getChapterTitle(bible, chapter!)" :aside="bible.title" @click="router.push(`/${bible.name}/${asked}`)" />
 					<Row v-for="book in booksHere" :key="book.code" icon="lucide-book-open" :label="book.name" @click="router.push(`/${address.bible.name}/${book.code}`)" />
 				</template>
 			</div>
@@ -84,16 +94,17 @@ import { useRoute, useRouter } from "vue-router";
 
 import { type Address, readAddress } from "@/data/address";
 import { ApiError } from "@/data/api";
-import { getChapter, getChapterTitle, getNeighbor, getReference } from "@/data/bible";
-import { boot, getOwnBible } from "@/data/boot";
+import { type Bible, getChapter, getChapterTitle, getNeighbor, getReference, hasStart } from "@/data/bible";
+import { boot, findBible, getOwnBible } from "@/data/boot";
 import { COLORS, hasColor } from "@/data/colors";
 import { dress, getSpan } from "@/data/dress";
-import { hasBook, keepRelated, loadChapter } from "@/data/library";
+import { hasBook, hasChapter, keepRelated, loadChapter } from "@/data/library";
+import { getQuestion, takeFirst } from "@/data/mybible";
 import { marks } from "@/data/notes";
-import { readPassage, writePassage } from "@/data/passages";
+import { type Passage, readPassage, writePassage } from "@/data/passages";
 import { choose, findReading, finished, open } from "@/data/plans";
 import { findChapter, getName } from "@/data/readings";
-import { getStop, keepStop, place, text } from "@/data/settings";
+import { getStop, keepStop, myBible, place, text } from "@/data/settings";
 import { __ } from "@/data/translate";
 import { getQuote, getVerses } from "@/data/words";
 import Credit from "@/parts/Credit.vue";
@@ -102,7 +113,9 @@ import Foot from "@/parts/Foot.vue";
 import ReadingEnd from "@/parts/ReadingEnd.vue";
 import Row from "@/parts/Row.vue";
 import VerseFoot from "@/parts/VerseFoot.vue";
+import WhichBible from "@/parts/WhichBible.vue";
 import YouButton from "@/parts/YouButton.vue";
+import { getVerseNodes, getWay } from "@/read";
 import { getStripes, isBarHidden, isMobile, isPhone, moveTo, openSheet } from "@/ui";
 
 const route = useRoute();
@@ -112,17 +125,25 @@ const words = ref<HTMLElement>();
 
 /* What the address shows. The place of the person counts only at the moment when the address opens. */
 const address = shallowRef<Address>();
+/* Why /read asks which Bible the person reads. */
+const question = ref<ReturnType<typeof getQuestion>>("");
 function readRoute(): void {
 	const own = getOwnBible();
 	const path = [route.params.address ?? []].flat().join("/");
-	const stop = getStop() ?? place;
-	const stopped = own && stop.work === own.name && readPassage(stop.passage) ? stop.passage : undefined;
-	address.value = own && readAddress(path, boot.bibles, own, stopped);
+	question.value = path ? "" : getQuestion(myBible, boot.bibles, boot.starting_bible);
+	// The verse where the person stopped is the same one in every Bible.
+	const stop = readPassage((getStop() ?? place).passage);
+	const stopped = own && stop && hasStart(own, stop) ? writePassage(stop) : undefined;
+	address.value = own && !question.value ? readAddress(path, boot.bibles, own, stopped) : undefined;
 	if (address.value?.redirect) router.replace(address.value.redirect);
 	if (address.value?.showsBooks) openSheet("goto", { bible: address.value.bible });
 }
 readRoute();
 watch(() => boot.bibles, readRoute);
+watch(
+	() => myBible.work,
+	() => question.value && readRoute(),
+);
 watch(
 	() => route.params.address,
 	() => {
@@ -139,6 +160,13 @@ const title = computed(() => (address.value ? getChapterTitle(address.value.bibl
 const language = computed(() => ({ lang: address.value?.bible.language, dir: address.value?.bible.direction }));
 const before = computed(() => address.value && getNeighbor(address.value.bible, chapter.value!, -1));
 const after = computed(() => address.value && getNeighbor(address.value.bible, chapter.value!, 1));
+/** The passage of the address, else the chapter. */
+const asked = computed(() => (address.value?.isAsked ? address.value.passage : chapter.value!));
+/** The Bible of the person, while the page shows another one. */
+const mine = computed(() => {
+	const own = findBible(myBible.work);
+	return own?.name === address.value?.bible.name ? undefined : own;
+});
 const booksHere = computed(() => address.value?.bible.books.filter((book) => hasBook(address.value!.bible, book.code)) ?? []);
 
 /* The quiet line to the next reading of a plan, while the chapter belongs to none. */
@@ -157,25 +185,39 @@ function openReading(): void {
 const html = ref("");
 const page = computed(() => (html.value ? dress(html.value) : null));
 const failure = ref<"" | "signal" | "other">("");
+/* The other Bibles that have this chapter on the phone. */
+const othersHere = shallowRef<Bible[]>([]);
 /* The chapter on the screen, with its Bible and version: a newer text opens too. */
 const key = computed(() => address.value && `${address.value.bible.name}/${chapter.value}/${address.value.bible.version}`);
 
 async function load(): Promise<void> {
-	const asked = key.value;
+	const opening = key.value;
 	failure.value = html.value = "";
 	if (!address.value || address.value.redirect) return;
+	const { bible, message } = address.value;
 	try {
-		const loaded = await loadChapter(address.value.bible, chapter.value!);
-		if (asked === key.value) html.value = loaded;
+		const loaded = await loadChapter(bible, chapter.value!);
+		if (opening === key.value) html.value = loaded;
 	} catch (error) {
-		if (asked !== key.value) return;
+		const others = await findChapterElsewhere(bible, chapter.value!);
+		if (opening !== key.value) return;
+		othersHere.value = others;
 		failure.value = error instanceof ApiError && error.isNoAnswer ? "signal" : "other";
 		return;
 	}
-	if (asked === key.value) await arrive();
+	if (opening === key.value) await arrive();
+	// Nobody asked for the page that a wrong address shows.
+	if (!message) Object.assign(myBible, takeFirst(myBible, bible));
 	keepRelated(chapter.value!).catch(() => {});
 }
 watch(key, load, { immediate: true });
+
+async function findChapterElsewhere(bible: Bible, chapter: string): Promise<Bible[]> {
+	const others = boot.bibles.filter((one) => one.name !== bible.name);
+	const isHere = await Promise.all(others.map((one) => hasChapter(one, chapter)));
+	return others.filter((_one, place) => isHere[place]);
+}
+
 watch(
 	[title, address],
 	() => {
@@ -186,7 +228,6 @@ watch(
 	{ immediate: true },
 );
 
-const getVerseNodes = () => Array.from(words.value?.querySelectorAll<HTMLElement>("[data-v]") ?? []);
 const getBarHeight = () => bar.value?.offsetHeight ?? 0;
 
 /** Mark the passage of the address and move to it, or to the verse where the person stopped. */
@@ -279,24 +320,26 @@ function onTap(event: MouseEvent): void {
 	picked.value = writePassage({ book, chapter: number, verse, lastChapter: number, lastVerse });
 }
 
+function isIn(label: string, passage: Passage | null): boolean {
+	if (!passage?.verse) return false;
+	const [first, last] = getSpan(label);
+	const end = passage.lastChapter === passage.chapter ? passage.lastVerse! : Infinity;
+	return last >= passage.verse && first <= end;
+}
+
 function paint(): void {
 	const asked = readPassage(address.value?.passage);
 	const chosen = readPassage(picked.value);
 	const own = marks.value.flatMap((mark) => (getChapter(mark.passage) === chapter.value ? [{ ...mark, at: readPassage(mark.passage) }] : []));
 	for (const node of getVerseNodes()) {
-		const [first, last] = getSpan(node.dataset.v!);
-		const isIn = (passage: typeof asked) => {
-			if (!passage?.verse) return false;
-			const end = passage.lastChapter === passage.chapter ? passage.lastVerse! : Infinity;
-			return last >= passage.verse && first <= end;
-		};
-		const here = own.filter((mark) => isIn(mark.at));
+		const label = node.dataset.v!;
+		const here = own.filter((mark) => isIn(label, mark.at));
 		const found = COLORS.filter((color) => here.some((mark) => hasColor(mark, color)));
 		for (const color of COLORS) node.classList.toggle(`is-${color}`, found.includes(color));
 		node.style.backgroundImage = found.length > 1 ? getStripes(found) : "";
 		node.classList.toggle("has-note", here.some((mark) => mark.note));
-		node.classList.toggle("is-passage", !found.length && Boolean(address.value?.isAsked) && isIn(asked));
-		node.classList.toggle("is-picked", isIn(chosen));
+		node.classList.toggle("is-passage", !found.length && Boolean(address.value?.isAsked) && isIn(label, asked));
+		node.classList.toggle("is-picked", isIn(label, chosen));
 	}
 }
 
@@ -327,11 +370,8 @@ watch(note, () => {
 });
 
 function sharePicked(): void {
-	const { verse, lastVerse } = readPassage(picked.value)!;
-	const chosen = Array.from(getVerses(html.value)).filter(([label]) => {
-		const [first, last] = getSpan(label);
-		return last >= verse! && first <= lastVerse!;
-	});
+	const passage = readPassage(picked.value);
+	const chosen = Array.from(getVerses(html.value)).filter(([label]) => isIn(label, passage));
 	const words = getQuote(chosen.map(([, words]) => words).join(" "));
 	openSheet("share", { bible: address.value!.bible, passage: picked.value, words });
 }

@@ -5,7 +5,7 @@ import { computed, ref } from "vue";
 
 import { get, isOffline } from "./api";
 import { type Bible, getChapter } from "./bible";
-import { boot, getOwnBible } from "./boot";
+import { findBible, getOwnBible } from "./boot";
 import { getToday } from "./days";
 import { keepInSync, makeStore } from "./kept";
 import { keepChapter } from "./library";
@@ -69,7 +69,7 @@ export const verses = computed<Verse[]>(() => {
 export const dueVerses = computed(() => verses.value.filter((verse) => verse.comes === today.value));
 export const getVerse = (key: string): Verse | undefined => verses.value.find((verse) => verse.key === key);
 /** The Bible of a verse, unless it is gone from the site. */
-export const getBible = (verse: Verse): Bible | undefined => boot.bibles.find((bible) => bible.name === verse.bible);
+export const getBible = (verse: Verse): Bible | undefined => findBible(verse.bible);
 /** Its name, from another Bible when its own is gone. */
 export const getVerseName = (verse: Verse): string => getName((getBible(verse) ?? getOwnBible())!, verse.passage);
 export const guestVerseCount = computed(() => Object.values(all.value[GUEST] ?? {}).filter(isLearned).length);

@@ -102,13 +102,15 @@ const passage = computed(() => {
 const isFree = computed(() => Boolean(bible.value) && !cards.value.length && !groupList.value.some(getGroupNext));
 const words = ref("");
 watch(
-	() => isFree.value && passage.value,
+	() => isFree.value && passage.value && `${bible.value!.name}/${passage.value}`,
 	async (asked) => {
 		words.value = "";
 		if (!asked) return;
+		const [one, at] = [bible.value!, passage.value];
 		// The whole chapter, because a tap on the name opens it.
-		await loadChapter(bible.value!, getChapter(asked)).catch(() => {});
-		words.value = (await getKeptWords(bible.value!, asked)) ?? "";
+		await loadChapter(one, getChapter(at)).catch(() => {});
+		const found = await getKeptWords(one, at);
+		if (asked === `${bible.value!.name}/${passage.value}`) words.value = found ?? "";
 	},
 	{ immediate: true },
 );
