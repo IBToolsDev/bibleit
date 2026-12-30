@@ -3,12 +3,13 @@
 
 """The user manual in manual/, which Frappe Wiki syncs from the repository.
 
-The wiki shows a page with a broken link or a wrapped paragraph as it is, and nobody hears
-about it. So the rules of the format are checked here.
+The wiki shows a page with a broken link, a missing picture or a wrapped paragraph as it is, and nobody
+hears about it. So the rules of the format are checked here.
 """
 
 import json
 import re
+import runpy
 from itertools import pairwise
 from pathlib import Path
 
@@ -18,8 +19,13 @@ from frappe.website.utils import get_frontmatter
 
 APP_ROOT = Path(frappe.get_app_source_path("bibleit")).resolve()
 MANUAL = APP_ROOT / "manual"
+PICTURES = APP_ROOT / "bibleit" / "public" / "manual"
 
 CALLOUT_OPENER = re.compile(r"(note|tip|caution|danger)(\[[^\]]+\])?")
+PICTURE = re.compile(
+	r'<picture>\n  <source srcset="([^"]+)-dark\.webp" media="\(prefers-color-scheme: dark\)">\n'
+	r'  <img src="([^"]+)-light\.webp" alt="[^"]+"(?: width="\d+")?>\n</picture>'
+)
 # A line of text, and not a heading, a list item, a table row, a callout or HTML.
 TEXT_LINE = re.compile(r"\s*(?!#|- |\d+\. |\||:::|<)\S")
 
@@ -111,3 +117,20 @@ class TestManual(IntegrationTestCase):
 			if before.strip() and not before.startswith(":::") and TEXT_LINE.match(line)
 		]
 		self.assertEqual(wrapped, [])
+
+	def test_every_picture_is_one_that_the_script_takes(self):
+		"""A Markdown image is refused, because it has no dark version."""
+		shown = set()
+		for page, text in read_pages().items():
+			with self.subTest(page=get_name(page)):
+				self.assertNotRegex(PICTURE.sub("", text), r"<picture|<img|!\[")
+				for dark, light in PICTURE.findall(text):
+					self.assertEqual(dark, light)
+					shown.add(str((page.parent / light).resolve().relative_to(PICTURES)))
+
+		shots = runpy.run_path(str(APP_ROOT / "docs" / "screenshots.py"))["MANUAL_SHOTS"]
+		self.assertEqual(shown, {shot.name for shot in shots})
+		self.assertEqual(
+			{str(path.relative_to(PICTURES)) for path in PICTURES.rglob("*.webp")},
+			{f"{name}-{theme}.webp" for name in shown for theme in ("light", "dark")},
+		)

@@ -5,6 +5,11 @@ sidebar_position: 2
 ---
 A plan tells you what to read next, for each day or each week. You can miss a day, or three weeks: the plan waits for you, and **Today** always shows the reading that comes next. Nothing counts the days that you missed.
 
+<picture>
+  <source srcset="../../bibleit/public/manual/reading/plans-dark.webp" media="(prefers-color-scheme: dark)">
+  <img src="../../bibleit/public/manual/reading/plans-light.webp" alt="Today: the next reading of the plan Psalms in 30 days with the button Read, and below it two groups" width="320">
+</picture>
+
 ## Start a plan
 
 1. Tap **Today** at the bottom of the page. On a wide screen it is on the left.

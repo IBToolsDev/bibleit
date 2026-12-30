@@ -5,6 +5,11 @@ sidebar_position: 11
 ---
 A family, a class or a study group can read together: everyone sees the same reading and the same memory verse, each on their own phone. Whoever starts the group is its leader.
 
+<picture>
+  <source srcset="../../bibleit/public/manual/reading/groups-dark.webp" media="(prefers-color-scheme: dark)">
+  <img src="../../bibleit/public/manual/reading/groups-light.webp" alt="The page of The Miller family: the reading Mark 4-6, who has finished it, and the people" width="320">
+</picture>
+
 ## Start a group
 
 1. Tap **Today** at the bottom of the page, and then **Start a group**. You need an [account](account.md) for it.

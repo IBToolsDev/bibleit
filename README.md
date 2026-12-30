@@ -16,6 +16,11 @@ Bible study tools · part of the [IBTools](https://github.com/IBToolsDev) suite 
 > whole Bible on their phone. The [manual](manual/README.md) says how. If your ministry needs it, or you would like to
 > help build it, please [open an issue](https://github.com/IBToolsDev/bibleit/issues/new) and tell us.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/read-desktop-dark.webp">
+  <img src="docs/assets/screenshots/read-desktop-light.webp" alt="John 3 in the King James Version, with the places Read, Today and Notes at the side">
+</picture>
+
 ## What it is for
 
 Bible study tools for individuals, families and classes: a reader, reading plans, notes, cross references and Scripture memory.

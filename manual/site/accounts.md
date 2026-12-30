@@ -5,6 +5,11 @@ sidebar_position: 4
 ---
 People need only one thing from you: the address. Open **Settings** on the left, and look at **People's Accounts** at the bottom.
 
+<picture>
+  <source srcset="../../bibleit/public/manual/site/accounts-dark.webp" media="(prefers-color-scheme: dark)">
+  <img src="../../bibleit/public/manual/site/accounts-light.webp" alt="Settings: whether people can sign up, whether the site can send email, and the address with its QR code">
+</picture>
+
 ## Give people the address
 
 - **Copy** copies the address, so that you can paste it into a message or on your website.

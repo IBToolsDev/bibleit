@@ -5,6 +5,11 @@ sidebar_position: 2
 ---
 A new website has no Bible yet. The King James Version, in the text of 1769, comes with Bibleit, so you can add it without the internet. The same is true of the cross-references, the lists of related passages for each verse. More Bibles will follow.
 
+<picture>
+  <source srcset="../../bibleit/public/manual/site/bibles-dark.webp" media="(prefers-color-scheme: dark)">
+  <img src="../../bibleit/public/manual/site/bibles-light.webp" alt="The list of Bibles, with the button Add Bible at the top right">
+</picture>
+
 1. Sign in with the account that manages the website, and open **Bibles** on the left.
 2. Tap **Add Bible** at the top right. The window **Add Bibles** opens, and the King James Version and the cross-references have a tick.
 3. Tap **Get**.

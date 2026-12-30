@@ -5,6 +5,11 @@ sidebar_position: 7
 ---
 Other passages of the Bible often shed light on the one that you read.
 
+<picture>
+  <source srcset="../../bibleit/public/manual/reading/related-dark.webp" media="(prefers-color-scheme: dark)">
+  <img src="../../bibleit/public/manual/reading/related-light.webp" alt="Related passages of John 3:16, first Romans 5:8 and 1 John 4:9-10, each with its words" width="320">
+</picture>
+
 1. Tap a verse.
 2. Tap **Related** at the foot of the page. You see ten passages with their words, the best one first. **More** shows the next ones.
 3. Tap a passage to open it. The back button of your phone or browser brings you back.

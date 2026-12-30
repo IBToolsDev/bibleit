@@ -5,6 +5,11 @@ sidebar_position: 1
 ---
 Everyone can read the Bible on your website. Nobody needs an account for it, and it works on every phone and computer with a browser.
 
+<picture>
+  <source srcset="../../bibleit/public/manual/reading/passages-dark.webp" media="(prefers-color-scheme: dark)">
+  <img src="../../bibleit/public/manual/reading/passages-light.webp" alt="John 3 on a phone, with the name of the chapter at the top and Read, Today and Notes at the bottom" width="320">
+</picture>
+
 ## Read
 
 1. Open `/read` on your website, such as `https://church.example.org/read`. The first time, John 1 opens. After that, the page opens where you stopped.

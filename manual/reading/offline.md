@@ -5,6 +5,11 @@ sidebar_position: 9
 ---
 After your first visit, the page also opens with no signal, and so does every book that you have opened. The next seven readings of each of your [plans](plans.md) and your [memory verses](learn.md) are there too. To have the whole Bible with you, keep it on your phone.
 
+<picture>
+  <source srcset="../../bibleit/public/manual/reading/offline-dark.webp" media="(prefers-color-scheme: dark)">
+  <img src="../../bibleit/public/manual/reading/offline-light.webp" alt="The window On this phone with a switch for the King James Version, and Erase all" width="320">
+</picture>
+
 ## Keep a whole Bible
 
 1. Tap the round button at the top right. On a wide screen, tap **You** at the bottom left.

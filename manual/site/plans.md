@@ -5,6 +5,11 @@ sidebar_position: 3
 ---
 Eight reading plans come with Bibleit, from a few verses a day to the whole Bible in a year. Everyone finds them in the app under **Today** and **Start a plan**. You need to do nothing for that.
 
+<picture>
+  <source srcset="../../bibleit/public/manual/site/plans-dark.webp" media="(prefers-color-scheme: dark)">
+  <img src="../../bibleit/public/manual/site/plans-light.webp" alt="The plan The Gospels in 30 days, with a tick at Offer to Everyone">
+</picture>
+
 ## Offer a plan of your church
 
 1. Open the app at `/read`, sign in and [make the plan](../reading/plans.md) as everyone does.

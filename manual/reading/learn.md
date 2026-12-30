@@ -5,6 +5,11 @@ sidebar_position: 3
 ---
 The app helps you to learn a verse by heart and to keep it. You read it, say it from memory, and it comes back after a few days, then after a few weeks, before you forget it.
 
+<picture>
+  <source srcset="../../bibleit/public/manual/reading/learn-dark.webp" media="(prefers-color-scheme: dark)">
+  <img src="../../bibleit/public/manual/reading/learn-light.webp" alt="Learning John 14:6: only the first letter of each word shows, and the button Next stands below" width="320">
+</picture>
+
 ## Learn a verse
 
 1. Tap **Today** at the bottom of the page, and then **Learn a verse**. When you already learn some, tap **Memory verses** first.

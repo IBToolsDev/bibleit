@@ -5,6 +5,11 @@ sidebar_position: 4
 ---
 You can find every verse with a word or a phrase in it.
 
+<picture>
+  <source srcset="../../bibleit/public/manual/reading/search-dark.webp" media="(prefers-color-scheme: dark)">
+  <img src="../../bibleit/public/manual/reading/search-light.webp" alt="A search for living water, with the number of verses and the first two of them" width="320">
+</picture>
+
 1. Tap the name of the chapter at the top, such as **John 3**.
 2. Write the words, such as `in the beginning`, and tap **Search for “in the beginning”**.
 3. Tap a verse to read it in its chapter. **Back** in your browser brings you to the same place in the list.

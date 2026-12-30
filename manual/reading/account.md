@@ -5,6 +5,11 @@ sidebar_position: 10
 ---
 You need no account to read, search or share. With one, your notes, highlights, reading plans and memory verses are safe and come to each device where you sign in, and you can join a [group](groups.md).
 
+<picture>
+  <source srcset="../../bibleit/public/manual/reading/account-dark.webp" media="(prefers-color-scheme: dark)">
+  <img src="../../bibleit/public/manual/reading/account-light.webp" alt="The window Sign in with the fields Email and Password" width="320">
+</picture>
+
 1. Tap the round button at the top right. On a wide screen, tap **You** at the bottom left.
 2. Tap **Sign in**.
 3. Type your email and your password, and tap **Sign in**.

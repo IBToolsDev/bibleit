@@ -26,6 +26,7 @@ a site manager adds the KJV and the cross-references, and everyone reads at `/re
 | `bibleit/api/` | `permission.py`: who has the tile on the Apps screen. `boot.py`: what the app needs to start. `library.py`: the chapters for the app, and what the window Add Bibles calls. `member.py`: whose session this is, where the person stopped, and the hour of their reminder. `mine.py`: what changed in a person's own records. `plans.py`: the plans, and how far the person is in each. |
 | `bibleit/private.py`, `frontend/src/data/phone.ts` | The records that only their owner gets, and their copy on the phone. See [Private records](#private-records). |
 | `bibleit/setup/` | `sample_data.py` makes a family, a class and a reader who are all made up, and removes them again. `uninstall.py` removes what Frappe's uninstall leaves behind. |
+| `docs/screenshots.py` | Takes the pictures of the manual into `bibleit/public/manual/`, and whole screens into `docs/assets/screenshots/`. |
 | `bibleit/tests/` | `test_files.py` checks every file of the repository, and `test_manual.py` checks `manual/`. |
 | `manual/` | The user manual, in the format that Frappe Wiki syncs from a repository. |
 | `scripts/` | Commands for developers. |
@@ -222,6 +223,8 @@ only what is there today.
   `/read`, stands in backticks, because the wiki is another website.
 - Use few callouts, each with a title and closed with `:::`: `:::note[Example]`, `:::tip`, `:::caution` and, for
   what is lost for good, `:::danger`.
+- `docs/screenshots.py` takes the pictures, each in a light and a dark one. Its first lines say how. When you change a
+  screen that a page shows, take its picture again, on a site that has only the sample data.
 
 ## Checks
 
