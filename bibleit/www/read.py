@@ -192,9 +192,13 @@ def get_chapter_page(bible: dict, passage: Passage) -> dict | None:
 	name = f"{passage.book}.{number}"
 	content = frappe.db.get_value("Bit Part", f"{bible['name']}/{name}", "content")
 	verses = get_verses(content)
+	message, marked = None, {}
 	if passage.verse:
 		last = passage.last_verse if passage.last_chapter == number else last_verse
-		content, verses = mark_verses(content, passage.verse, last), pick_verses(verses, passage.verse, last)
+		content, marked = mark_verses(content, passage.verse, last), pick_verses(verses, passage.verse, last)
+		if not marked:
+			# Some Bibles leave out a verse that older copies lack, such as John 5:4.
+			message = _("The {0} has no such passage.").format(bible["short_title"])
 
 	return {
 		"view": "chapter",
@@ -203,9 +207,10 @@ def get_chapter_page(bible: dict, passage: Passage) -> dict | None:
 		"bible": bible,
 		"chapter": name,
 		"content": content,
-		"has_mark": bool(passage.verse),
+		"message": message,
+		"has_mark": bool(marked),
 		# The sign of a new paragraph belongs to the printed page.
-		"preview": " ".join(verses.values()).replace("\u00b6 ", "")[:200],
+		"preview": " ".join((marked or verses).values()).replace("\u00b6 ", "")[:200],
 		"address": frappe.utils.get_url(f"/read/{bible['name']}/{name}"),
 		"previous": get_link(bible, chapters, place - 1),
 		"next": get_link(bible, chapters, place + 1),

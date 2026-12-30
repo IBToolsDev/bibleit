@@ -211,6 +211,20 @@ class TestChapter(ReadTestCase):
 		page = self.get("read/two/JHN.1").get_data(as_text=True)
 		self.assertIn('<meta name="description" content="In the beginning">', page)
 
+	def test_a_verse_that_the_bible_leaves_out(self):
+		with self.set_user("Administrator"):
+			add_bible("two", "\\id JHN\n\\h John\n\\c 5\n\\p\n\\v 3 Many lay here\n\\v 5 One man")
+		message = "The TWO has no such passage."
+		page = self.assert_shows("read/two/JHN.5.4", "John 5")
+		self.assertIn(message, page)
+		self.assertNotIn('is-passage"', page)
+		self.assertNotIn('#passage"', page)
+		self.assertIn('<meta name="description" content="Many lay here One man">', page)
+
+		page = self.assert_shows("read/two/JHN.5.4-5", "John 5")
+		self.assertNotIn(message, page)
+		self.assertIn('<meta name="description" content="One man">', page)
+
 	def test_the_app_gets_the_chapter_from_the_page(self):
 		page = self.get("read/one/JHN.3.16").get_data(as_text=True)
 		self.assertRegex(page, '<div class="scripture"[^>]* data-chapter="one/JHN.3" data-version="1">')
