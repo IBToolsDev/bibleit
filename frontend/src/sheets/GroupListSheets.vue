@@ -66,7 +66,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		<p v-if="added.length > 1" class="mt-3 text-p-base text-ink-gray-7">{{ __("Each next verse is a week later, so the last one is for {0}.", [getLongDay(added[added.length - 1].learn_by)]) }}</p>
 		<template #actions>
 			<p class="mb-2.5 text-p-base text-ink-red-7 empty:hidden" role="status">{{ unread ? __("No such verse: {0}. It has to be in one chapter.", [unread]) : error }}</p>
-			<Button size="lg" variant="solid" class="big w-full" :label="__('Save')" :disabled="!added.length || Boolean(unread) || !day" :loading="isBusy" @click="save({ verses: [...group!.verses, ...added] })" />
+			<Button size="lg" variant="solid" class="big w-full" :label="__('Save')" :disabled="!added.length || Boolean(unread) || !day" :loading="isBusy" @click="addVerses()" />
 		</template>
 	</FormSheet>
 </template>
@@ -80,6 +80,7 @@ import { getOwnBible } from "@/data/boot";
 import { addDays } from "@/data/days";
 import { type GroupVerse, dateReadings, getDay, getNextDay, getPlace, isInOrder, moveDay } from "@/data/group";
 import { type GroupValues, goByDays, saveGroup } from "@/data/groups";
+import { loadWords } from "@/data/library";
 import { today } from "@/data/memory";
 import { getPlan, loadOffered, loadPlan, offered, ownPlans } from "@/data/plans";
 import { findVerses, readLines, writeLines } from "@/data/readings";
@@ -96,22 +97,23 @@ const REPLACES = __("It takes the place of the readings that are there, and what
 const { group, follow } = useSheetGroup();
 const { isBusy, error, act } = useAct();
 
+const save = (values: GroupValues, list?: SheetName) => act(() => send(values, list));
+
 /** When another leader was faster, an open reading or verse is perhaps another one now, so its *list* opens. What is new
  * can come after the change of the other one. */
-const save = (values: GroupValues, list?: SheetName) =>
-	act(async () => {
-		try {
-			await saveGroup(group.value!, values);
-			closeSheet();
-		} catch (failure) {
-			if (isConflict(failure)) {
-				if (list) openSheet(list);
-				else follow();
-				await nextTick();
-			}
-			throw failure;
+async function send(values: GroupValues, list?: SheetName): Promise<void> {
+	try {
+		await saveGroup(group.value!, values);
+		closeSheet();
+	} catch (failure) {
+		if (isConflict(failure)) {
+			if (list) openSheet(list);
+			else follow();
+			await nextTick();
 		}
-	});
+		throw failure;
+	}
+}
 
 /** The first of the group's own readings, in the place of all that are there. */
 const isNew = computed(() => sheet.open === "reading" && sheet.part === "new");
@@ -200,6 +202,15 @@ const added = computed<GroupVerse[]>(() => {
 	const { name } = getOwnBible()!;
 	return typedVerses.value.map((line, place) => ({ passage: findVerses(line, getOwnBible()!)[0], bible: name, learn_by: addDays(day.value, place * 7) }));
 });
+/** Nobody can learn a verse that this Bible does not have. */
+const addVerses = () =>
+	act(async () => {
+		const [bible, verses, typed] = [getOwnBible()!, added.value, typedVerses.value];
+		const words = await loadWords(bible, verses.map((verse) => verse.passage));
+		const missing = verses.findIndex((verse) => words[verse.passage] === "");
+		if (missing >= 0) return void (error.value = __("The {0} does not have this verse: {1}.", [bible.short_title, typed[missing]]));
+		await send({ verses: [...group.value!.verses, ...verses] });
+	});
 function moveVerse(): void {
 	const { verses } = group.value!;
 	const moved = moveDay(verses.map((verse) => verse.learn_by), step.value - 1, day.value, isAll.value);

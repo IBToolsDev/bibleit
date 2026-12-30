@@ -16,7 +16,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		<Button v-if="next" size="lg" :variant="isFirst ? 'solid' : 'subtle'" class="big mt-4 px-6" :label="__('Read')" @click="emit('read', next)" />
 		<div v-if="verse" class="mt-3 flex flex-wrap items-center justify-between gap-x-3">
 			<span class="min-w-0 break-words text-p-lg text-ink-gray-7">{{ __("Memory verse: {0}", [getVerseName(verse)]) }}</span>
-			<button type="button" class="link text-lg text-ink-gray-8" @click="router.push(getLearnRoute(learn(verse!.bible, verse!.passage)))">{{ __("Learn") }}</button>
+			<button type="button" class="link text-lg text-ink-gray-8" @click="router.push(getLearnRoute(learn(getVerseBible(verse!)!.name, verse!.passage)))">{{ __("Learn") }}</button>
 		</div>
 	</section>
 </template>
@@ -31,7 +31,7 @@ import { learn, today } from "@/data/memory";
 import { getGroupNext } from "@/data/plans";
 import type { Reading } from "@/data/readings";
 import { __ } from "@/data/translate";
-import { getFinished, getLongDay, getNames, getStepNames, getVerseName } from "@/group";
+import { getFinished, getLongDay, getNames, getStepNames, getVerseBible, getVerseName } from "@/group";
 import { getLearnRoute } from "@/learn";
 
 /** A group in Today: where the person is in its reading, and its memory verse. */
