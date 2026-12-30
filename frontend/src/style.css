@@ -146,6 +146,66 @@ body {
 	letter-spacing: 0;
 }
 
+/* Notes and articles that help with a verse (src/data/study.ts). They grow with the words of the Bible. */
+.study {
+	font-size: max(17px, calc(var(--size) * 0.85));
+	line-height: 1.6;
+	color: var(--ink-gray-9);
+	overflow-wrap: break-word;
+}
+.study > * + * {
+	margin-top: 0.75em;
+}
+.study h4,
+.study h5 {
+	margin-top: 1.4em;
+	font-weight: 600;
+	line-height: 1.35;
+}
+.study h4 {
+	font-size: 1.1em;
+}
+.study :is(h4, h5) + * {
+	margin-top: 0.35em;
+}
+.study :is(ul, ol) {
+	padding-inline-start: 1.4em;
+	list-style: disc;
+}
+.study ol {
+	list-style: decimal;
+}
+.study li + li {
+	margin-top: 0.3em;
+}
+.study blockquote {
+	padding-inline-start: 1em;
+	border-inline-start: 2px solid var(--outline-gray-3);
+}
+.study a {
+	cursor: pointer;
+	text-decoration: underline var(--ink-gray-5);
+	text-underline-offset: 3px;
+}
+.study a:hover {
+	text-decoration-color: currentColor;
+}
+/* Small capitals. The font of the app has its own for a few letters only, so "Lord" would become "LoRd". */
+.study .nd {
+	font-size: 0.85em;
+	text-transform: uppercase;
+}
+.study .wide {
+	overflow-x: auto;
+}
+.study :is(td, th) {
+	min-width: 5.5rem;
+	padding: 0.4em 0.6em;
+	border: 1px solid var(--outline-gray-2);
+	text-align: start;
+	vertical-align: top;
+}
+
 /* A phone zooms the page when the text of a field is under 16px. */
 input,
 textarea {

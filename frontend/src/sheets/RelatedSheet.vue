@@ -33,11 +33,12 @@ import { nextTick, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { getReference, hasStart } from "@/data/bible";
-import { boot, findBible, getOwnBible } from "@/data/boot";
+import { boot } from "@/data/boot";
 import { loadRelated, loadWords } from "@/data/library";
 import { readPassage, writePassage } from "@/data/passages";
 import { __ } from "@/data/translate";
 import FormSheet from "@/parts/FormSheet.vue";
+import { getLinkWay } from "@/read";
 import { closeSheet, sheet } from "@/ui";
 
 const route = useRoute();
@@ -97,10 +98,7 @@ async function addWords(): Promise<void> {
 }
 
 function go(passage: string): void {
-	const shown = sheet.bible!.name;
-	// Two Bibles side by side keep their places, also when these words are of the second one.
-	const first = route.query.with === shown ? (findBible([route.params.address].flat()[0]) ?? getOwnBible())!.name : shown;
 	closeSheet();
-	router.push({ path: `/${first}/${passage}`, query: route.query });
+	router.push(getLinkWay(sheet.bible!, passage, route));
 }
 </script>

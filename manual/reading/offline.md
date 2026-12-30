@@ -1,7 +1,7 @@
 ---
 title: Read with No Signal
 emoji: 📶
-sidebar_position: 10
+sidebar_position: 11
 ---
 After your first visit, the page also opens with no signal, and so does every book that you have opened, in the Bible in which you read it. The next seven readings of each of your [plans](plans.md) and your [memory verses](learn.md) are there too. To have the whole Bible with you, keep it on your phone.
 
@@ -14,8 +14,8 @@ After your first visit, the page also opens with no signal, and so does every bo
 
 1. Tap the round button at the top right. On a wide screen, tap **You** at the bottom left.
 2. Tap **On this phone**. On a computer or tablet it is called **On this device**.
-3. Turn on each Bible that you want. The first one needs about 3 MB with the related passages, and each other one about 2 MB.
-4. Wait until **The whole Bible is here** stands under its name.
+3. Turn on each Bible that you want. The first one needs about 3 MB with the related passages, or about 6 MB when your website has [study notes](study.md). Each other one needs about 2 MB.
+4. Wait until **The whole Bible is here** stands under its name. The books come first, and then what helps to study them.
 
 When the signal goes away before that, the rest comes the next time that you open the page with a signal.
 

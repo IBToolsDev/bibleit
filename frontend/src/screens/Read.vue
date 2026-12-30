@@ -99,7 +99,7 @@ import { type Bible, getChapter, getChapterTitle, getNeighbor, getReference, has
 import { boot, findBible, getOwnBible, listBibles } from "@/data/boot";
 import { COLORS, hasColor } from "@/data/colors";
 import { dress, getSpan } from "@/data/dress";
-import { hasBook, hasChapter, keepRelated, loadChapter } from "@/data/library";
+import { hasBook, hasChapter, keepHelps, loadChapter } from "@/data/library";
 import { getQuestion, takeFirst } from "@/data/mybible";
 import { marks } from "@/data/notes";
 import { type Passage, readPassage, writePassage } from "@/data/passages";
@@ -233,7 +233,7 @@ async function load(): Promise<void> {
 	}
 	// Nobody asked for the page that a wrong address shows.
 	if (!message) Object.assign(myBible, takeFirst(myBible, bible));
-	keepRelated(chapter.value!).catch(() => {});
+	keepHelps(chapter.value!).catch(() => {});
 }
 watch(key, load, { immediate: true });
 

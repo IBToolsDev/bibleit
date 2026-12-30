@@ -1,21 +1,23 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
-import { type UseStore, clear, createStore, get as read, getMany, promisifyRequest, set, setMany } from "idb-keyval";
+import { type UseStore, clear, createStore, get as read, getMany, keys, promisifyRequest, set, setMany } from "idb-keyval";
 import { reactive, ref, watch } from "vue";
 
-import { get, isOffline } from "./api";
+import { ApiError, get, isOffline } from "./api";
 import { type Bible, type Work, getChapter } from "./bible";
 import { boot } from "./boot";
 import { undress } from "./dress";
 import { BOOKS, readPassage } from "./passages";
 import { type Found, getSearchText, searchBible } from "./search";
 import { keep, readKept } from "./settings";
+import { type Article, type Link, type Note, type Study, findHelp } from "./study";
 import { getQuote, getWords } from "./words";
 
 /**
- * The words of the Bibles on this phone, in IndexedDB. A key such as "kjv/JHN.3" holds a chapter with the version of
- * its Bible. "books" holds the version of each book that is here as a whole, under a name such as "kjv/JHN".
+ * The words of the Bibles on this phone, and what helps with them, in IndexedDB. A key such as "kjv/JHN.3" holds a
+ * chapter with the version of its Bible, and "tyndale-notes/article.TheWorld" an article. "books" holds the version
+ * of each book that is here as a whole, under a name such as "kjv/JHN".
  */
 const database = createStore("bibleit-library", "chapters");
 // Async, because a browser that refuses its storage throws at once, and every caller expects a promise.
@@ -28,6 +30,12 @@ interface Chapter {
 
 /** Chapters with their keys, as the storage takes them. */
 type Loaded = [string, Chapter][];
+
+/** What the server gives of a work. */
+interface Answer {
+	version: number;
+	chapters: Record<string, string>;
+}
 
 /** The chapters of this visit. They also serve a browser that refuses its storage. */
 const chapters = new Map<string, Chapter>();
@@ -45,6 +53,14 @@ watch(wanted, () => keep("bibleit-wanted", [...wanted]));
 /** Whether the whole book is on this phone, with the newest text. */
 export function hasBook(bible: Work, book: string): boolean {
 	return books[`${bible.name}/${book}`] === bible.version;
+}
+
+/** What the site has to help with the words of a Bible. */
+const getHelps = (): Work[] => [boot.cross_references, ...(boot.studies ?? [])].filter((work) => work != null);
+
+/** Whether everything that helps with a book is on this phone. */
+export function hasHelps(book: string): boolean {
+	return !BOOKS.includes(book) || getHelps().every((work) => hasBook(work, book));
 }
 
 export function hasWholeBible(bible: Bible): boolean {
@@ -67,24 +83,26 @@ export async function keepChapter(bible: Work, chapter: string): Promise<void> {
 	if (kept?.version !== bible.version) await setMany(await loadPassage(bible, chapter, 20), store).catch(() => {});
 }
 
-/** The HTML of a chapter such as "JHN.3": from this phone, else from the server. Its book then comes behind it. */
+/** The HTML of a chapter such as "JHN.3". Its book then comes behind it. */
 export async function loadChapter(bible: Work, chapter: string): Promise<string> {
-	const key = `${bible.name}/${chapter}`;
+	const html = await loadPart(bible, chapter);
+	if (!isOffline.value) loadBook(bible, chapter.split(".")[0]).catch(() => {});
+	return html;
+}
+
+/** A chapter, or an article such as "article.TheWorld": from this phone, else from the server. */
+async function loadPart(work: Work, name: string): Promise<string> {
+	const key = `${work.name}/${name}`;
 	const kept = await readChapter(key);
-	const book = chapter.split(".")[0];
-	if (kept?.version === bible.version) {
-		if (!isOffline.value) loadBook(bible, book).catch(() => {});
-		return kept.html;
-	}
+	if (kept?.version === work.version) return kept.html;
 
 	try {
-		await setMany(await loadPassage(bible, chapter, 20), store).catch(() => {});
+		await setMany(await loadPassage(work, name, 20), store).catch(() => {});
 	} catch (error) {
 		// An older text is better than none.
 		if (kept) return kept.html;
 		throw error;
 	}
-	loadBook(bible, book).catch(() => {});
 	return chapters.get(key)!.html;
 }
 
@@ -124,10 +142,29 @@ export async function loadRelated(passage: string): Promise<string[]> {
 	return lists[readPassage(passage)!.verse!]?.split(" ") ?? [];
 }
 
-/** Get the related passages of a book behind the chapter that somebody reads, so that they are there with no signal. */
-export async function keepRelated(chapter: string): Promise<void> {
+/** The notes and the articles of a work that help with verses of one chapter. */
+export async function loadHelp(work: Study, passage: string): Promise<{ notes: Note[]; links: Link[] }> {
+	return findHelp(JSON.parse(await loadChapter(work, getChapter(passage))), passage);
+}
+
+/** An article, by its name. The code of a book is the name of its introduction. */
+export async function loadArticle(work: Study, article: string): Promise<Article> {
+	return JSON.parse(await loadPart(work, `article.${article}`));
+}
+
+/** Get what helps with a book behind the chapter that somebody reads, so that it is there with no signal. It comes in
+ * one answer, because everyone in a church can have one address, and the server gives an address only so many a minute. */
+export async function keepHelps(chapter: string): Promise<void> {
 	const book = chapter.split(".")[0];
-	if (boot.cross_references && BOOKS.includes(book)) await loadBook(boot.cross_references, book);
+	if (!BOOKS.includes(book)) return;
+	const helps = getHelps().filter((work) => !hasBook(work, book));
+	const missing = helps.filter((work) => !waiting.has(getPlace(work, book)));
+	if (missing.length) {
+		const works = missing.map((work) => work.name).join(" ");
+		const coming = get<Record<string, Answer>>("library.get_helps", { works, book }, 120);
+		for (const work of missing) waiting.set(getPlace(work, book), coming.then((answer) => take(work, answer[work.name])));
+	}
+	await Promise.all(helps.map((work) => loadBook(work, book)));
 }
 
 /** Change chapters and the list of whole books in one step or not at all, so no book counts without its chapters. */
@@ -141,12 +178,14 @@ function write(change: (rows: IDBObjectStore) => void, changeList: (list: Books)
 	});
 }
 
+const getPlace = (work: Work, book: string) => `${work.name}/${book}/${work.version}`;
+
 /** Get a whole book, unless it is here. This fails when the browser has no room for it. The next call then tries again
  * with what came, and asks the server for nothing. */
 export async function loadBook(bible: Work, book: string): Promise<void> {
 	if (hasBook(bible, book)) return;
 	const key = `${bible.name}/${book}`;
-	const place = `${key}/${bible.version}`;
+	const place = getPlace(bible, book);
 	const coming = waiting.get(place) ?? loadPassage(bible, book, 120);
 	waiting.set(place, coming);
 	// Whoever deletes the Bible takes its books out, so none of them comes after it.
@@ -167,14 +206,14 @@ export async function loadBook(bible: Work, book: string): Promise<void> {
 	waiting.delete(place);
 }
 
-/** Get a chapter or a book from the server, for this visit. */
+/** Get a chapter or a book from the server. */
 async function loadPassage(bible: Work, passage: string, seconds: number): Promise<Loaded> {
-	const params = { work: bible.name, passage };
-	const answer = await get<{ version: number; chapters: Record<string, string> }>("library.get_chapters", params, seconds);
-	const loaded: Loaded = Object.entries(answer.chapters).map(([chapter, html]) => [
-		`${bible.name}/${chapter}`,
-		{ html, version: answer.version },
-	]);
+	return take(bible, await get<Answer>("library.get_chapters", { work: bible.name, passage }, seconds));
+}
+
+/** Take what came of a work for this visit. */
+function take(work: Work, answer: Answer): Loaded {
+	const loaded: Loaded = Object.entries(answer.chapters).map(([chapter, html]) => [`${work.name}/${chapter}`, { html, version: answer.version }]);
 	for (const [key, chapter] of loaded) chapters.set(key, chapter);
 	return loaded;
 }
@@ -183,6 +222,7 @@ async function loadPassage(bible: Work, passage: string, seconds: number): Promi
 export const isLoading = ref(false);
 /** The person can want a second Bible while the first one loads. */
 let isAskedAgain = false;
+let nextTry = 0;
 
 /** Load what is missing of the Bibles that the person wants, book by book. It goes on where it stopped. */
 export async function loadWanted(): Promise<void> {
@@ -194,6 +234,11 @@ export async function loadWanted(): Promise<void> {
 			isAskedAgain = false;
 			await loadMissing();
 		}
+	} catch (error) {
+		// With a signal nothing else would start it again. The server can refuse an address for a minute.
+		clearTimeout(nextTry);
+		if (error instanceof ApiError && !error.isNoAnswer) nextTry = window.setTimeout(() => loadWanted().catch(() => {}), 60_000);
+		throw error;
 	} finally {
 		isLoading.value = false;
 	}
@@ -205,7 +250,7 @@ async function loadMissing(): Promise<void> {
 			if (wanted.has(bible.name)) await loadBook(bible, book.code);
 		}
 	}
-	if (wanted.size) for (const book of BOOKS) await keepRelated(book);
+	if (wanted.size) for (const book of BOOKS) await keepHelps(book);
 }
 
 /** What a search in a whole Bible needs. It stays for this visit, because making it takes a moment. */
@@ -262,20 +307,22 @@ const isOf = (code: string, key: string) => key.startsWith(`${code}/`);
 
 /** Take the chapter that the server wrote into the page, and find what this phone has. */
 export async function startLibrary(): Promise<void> {
+	Object.assign(books, await read<Books>("books", store).catch(() => undefined));
+	watch(() => [boot.bibles, boot.cross_references, boot.studies], deleteGone, { immediate: true });
+
+	// Its Bible can be newer than the kept start data, so it comes after the look at what is gone.
 	const page = document.querySelector<HTMLElement>(".scripture[data-chapter]");
 	if (page) {
 		const { chapter, version } = page.dataset;
 		chapters.set(chapter!, { html: undress(page.innerHTML), version: Number(version) });
 		set(chapter!, chapters.get(chapter!), store).catch(() => {});
 	}
-
-	Object.assign(books, await read<Books>("books", store).catch(() => undefined));
-	watch(() => [boot.bibles, boot.cross_references], deleteGone, { immediate: true });
 }
 
-/** What is no longer on the site goes from the phone too. */
-function deleteGone(): void {
-	const here = [...boot.bibles.map((bible) => bible.name), boot.cross_references?.name];
-	const kept = new Set(Object.keys(books).map((key) => key.split("/")[0]));
-	for (const code of kept) if (!here.includes(code)) deleteBible(code).catch(() => {});
+/** What is no longer on the site goes from the phone too, also a chapter or an article that came without its book. */
+async function deleteGone(): Promise<void> {
+	const kept = [...Object.keys(books), ...(await keys<string>(store).catch(() => []))].filter((key) => key.includes("/"));
+	const here = [...boot.bibles, boot.cross_references, ...(boot.studies ?? [])].map((work) => work?.name);
+	const codes = new Set(kept.map((key) => key.split("/")[0]));
+	for (const code of codes) if (!here.includes(code)) deleteBible(code).catch(() => {});
 }

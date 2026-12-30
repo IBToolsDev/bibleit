@@ -14,7 +14,7 @@ export interface Book {
 	last_verses: Record<string, number>;
 }
 
-/** A Bible or the cross-references: what the phone keeps chapter by chapter. */
+/** A Bible or what helps with it: what the phone keeps chapter by chapter. */
 export interface Work {
 	/** Its code, which is a part of every address. */
 	name: string;

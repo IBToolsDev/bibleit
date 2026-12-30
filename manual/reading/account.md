@@ -1,7 +1,7 @@
 ---
 title: Sign In
 emoji: 🔑
-sidebar_position: 11
+sidebar_position: 12
 ---
 You need no account to read, search or share. With one, your notes, highlights, reading plans and memory verses are safe and come to each device where you sign in, and you can join a [group](groups.md).
 

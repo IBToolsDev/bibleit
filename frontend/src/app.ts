@@ -4,11 +4,11 @@
 import "./style.css";
 
 import { toast } from "frappe-ui";
-import { createApp } from "vue";
+import { createApp, watch } from "vue";
 
 import App from "./App.vue";
 import { getChapter, getChapterTitle } from "./data/bible";
-import { findBible } from "./data/boot";
+import { boot, findBible } from "./data/boot";
 import { getSpan } from "./data/dress";
 import { loadWanted } from "./data/library";
 import { startMine } from "./data/mine";
@@ -38,7 +38,8 @@ export function mountApp(): void {
 		);
 
 	const goOn = () => loadWanted().catch(() => {});
-	goOn();
+	// The kept start data can be older than what the site has now.
+	watch(() => [boot.bibles, boot.cross_references, boot.studies], goOn, { immediate: true });
 	window.addEventListener("online", goOn);
 }
 

@@ -69,10 +69,10 @@ import { Button, Switch } from "frappe-ui";
 import { computed, ref } from "vue";
 
 import { isOffline, send } from "@/data/api";
-import type { Bible } from "@/data/bible";
+import type { Bible, Work } from "@/data/bible";
 import { boot, listBibles, refreshBoot } from "@/data/boot";
 import { eraseAll } from "@/data/erase";
-import { deleteBible, hasBook, isLoading, loadWanted, wanted } from "@/data/library";
+import { deleteBible, hasBook, hasHelps, isLoading, loadWanted, wanted } from "@/data/library";
 import { keepWords, onlyHereCount, otherCount as others, waitingCount as waiting } from "@/data/mine";
 import { isGuest } from "@/data/notes";
 import { BOOKS } from "@/data/passages";
@@ -126,16 +126,18 @@ async function erase(): Promise<void> {
 	}
 }
 
-/** The related passages come once, with the first Bible. */
-const needsRelated = computed(() => {
-	const lists = boot.cross_references;
-	return Boolean(lists) && !wanted.size && !BOOKS.every((book) => hasBook(lists!, book));
-});
+/** The related passages and the study notes come once, with the first Bible. */
+const isMissing = (work: Work) => !wanted.size && !BOOKS.every((book) => hasBook(work, book));
+const needsRelated = computed(() => Boolean(boot.cross_references) && isMissing(boot.cross_references!));
+const needsNotes = computed(() => Boolean(boot.studies?.some((work) => work.kind === "Study notes" && isMissing(work))));
 function getState(bible: Bible): string {
-	const count = bible.books.filter((book) => hasBook(bible, book.code)).length;
+	if (!wanted.has(bible.name) && needsNotes.value) return __("About 6 MB, with what helps to study");
 	if (!wanted.has(bible.name)) return needsRelated.value ? __("About 3 MB, with the related passages") : __("About 2 MB");
-	if (count === bible.books.length) return __("The whole Bible is here");
-	const progress = __("{0} of {1} books", [count, bible.books.length]);
+	const { length } = bible.books;
+	const count = bible.books.filter((book) => hasBook(bible, book.code)).length;
+	const helped = bible.books.filter((book) => hasHelps(book.code)).length;
+	if (count === length && helped === length) return __("The whole Bible is here");
+	const progress = count < length ? __("{0} of {1} books", [count, length]) : __("All {0} books are here, and what helps to study {1} of them", [length, helped]);
 	return isLoading.value ? progress : __("{0}. It goes on when there is a signal.", [progress]);
 }
 

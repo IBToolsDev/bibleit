@@ -6,16 +6,17 @@ you add a doctype, a field, a hook, an endpoint or a page.
 
 Bibleit is a [Frappe](https://frappe.io/framework) app for reading, studying and learning the Bible. The
 Python package is `bibleit`, and the name of every doctype starts with "Bit ". Work on it has just started:
-a site manager adds the KJV, the BSB and the cross-references, and everyone reads at `/read`.
+a site manager adds the KJV, the BSB, the cross-references, study notes and a dictionary, and everyone reads at
+`/read`.
 
 ## Where things are
 
 | Path | What it holds |
 | --- | --- |
-| `bibleit/bibleit/doctype/` | The doctypes. Bit Work is a Bible or the cross-references, Bit Part one chapter of it, Bit Plan a reading plan, and Bit Settings has the choices for the whole site. |
+| `bibleit/bibleit/doctype/` | The doctypes. Bit Work is a Bible or what helps to study it (`kind`: Cross-references, Study notes or Dictionary), Bit Part one chapter or article of it, Bit Plan a reading plan, and Bit Settings has the choices for the whole site. |
 | `bibleit/passages.py`, `frontend/src/data/passages.ts` | Read and write a passage. See [Passages](#passages). |
-| `bibleit/library/` | The Bibles: `can_read` says who may read one. `usfm.py` makes the HTML of each chapter from a Bible file, `words.py` reads the words of a verse out of it, and `search.py` finds them. `cross_references.py` reads the lists of related passages. `importer.py` loads a Bible or these lists in a background job, and `names.py` finds the passage that a person types. |
-| `bibleit/library/catalog.json`, `bibleit/library/texts/` | What a site can add, and the files, unchanged and with a notice. So far the KJV, the BSB (Berean Standard Bible) and the cross-references of openbible.info. |
+| `bibleit/library/` | The Bibles: `can_read` says who may read one. `usfm.py` makes the HTML of each chapter from a Bible file, `words.py` reads the words of a verse out of it, and `search.py` finds them. `cross_references.py` reads the lists of related passages, `study_notes.py` and `dictionary.py` read the notes and articles, and `study.py` writes the HTML and the lists for these two. `importer.py` loads each kind in a background job, and `names.py` finds the passage that a person types. |
+| `bibleit/library/catalog.json`, `bibleit/library/texts/` | What a site can add, and the files, unchanged and with a notice. So far the KJV, the BSB (Berean Standard Bible), the cross-references of openbible.info, the Tyndale Open Study Notes and the Aquifer Open Bible Dictionary. |
 | `bibleit/www/read.py`, `bibleit/templates/read/` | The page `/read` and every address under it, with the words in it, also for whoever has no JavaScript. |
 | `bibleit/plans/` | The reading plans that come with the app, and what a person reads next. See [Reading plans](#reading-plans). |
 | `bibleit/jobs/` | `reminders.py`: the email that a reading waits, looked at each hour. |
@@ -24,7 +25,7 @@ a site manager adds the KJV, the BSB and the cross-references, and everyone read
 | `bibleit/translations/en.csv` | The plain name of each doctype, because nobody knows what a Bit Work is. |
 | `bibleit/dock/`, `bibleit/bibleit/sidebar/`, `bibleit/bibleit/workspace/` | The place of Bibleit in the desk. |
 | `bibleit/__init__.py` | The version, and `MANUAL_URL`, the address of the manual. |
-| `bibleit/api/` | `permission.py`: who has the tile on the Apps screen. `boot.py`: what the app needs to start. `library.py`: the chapters for the app, and what the window Add Bibles calls. `member.py`: whose session this is, where the person stopped, and the hour of their reminder. `mine.py`: what changed in a person's own records. `plans.py`: the plans, and how far the person is in each. |
+| `bibleit/api/` | `permission.py`: who has the tile on the Apps screen. `boot.py`: what the app needs to start. `library.py`: the chapters and articles for the app, and what the window Add Bibles calls. `member.py`: whose session this is, where the person stopped, and the hour of their reminder. `mine.py`: what changed in a person's own records. `plans.py`: the plans, and how far the person is in each. |
 | `bibleit/private.py`, `frontend/src/data/phone.ts` | The records that only their owner gets, and their copy on the phone. See [Private records](#private-records). |
 | `bibleit/setup/` | `sample_data.py` makes a family, a class and a reader who are all made up, and removes them again. `uninstall.py` removes what Frappe's uninstall leaves behind. |
 | `docs/screenshots.py` | Takes the pictures of the manual into `bibleit/public/manual/`, and whole screens into `docs/assets/screenshots/`. |
@@ -49,9 +50,10 @@ a site manager adds the KJV, the BSB and the cross-references, and everyone read
 - **A Bible with other verse numbers than the KJV cannot come yet.** Marks, plans, memory verses, groups and related
   passages keep one number for every Bible, and two Bibles stand side by side by it. So such a Bible first needs a way
   to carry a passage from one numbering to the other, in Python and in the app. `tests/test_bibles.py` stops it.
-- **Only free Bibles:** public domain, CC BY or CC BY-SA. The license decides, never taste.
+- **Only free texts:** public domain, CC BY or CC BY-SA. The license decides, never taste.
 - **A guest endpoint has `@rate_limit` below `@frappe.whitelist`,** or Frappe 17 does not load the module. Everyone in
-  a church can have one address, so choose a limit for all of them together.
+  a church can have one address, so choose a limit for all of them together. What helps with a book comes in one
+  answer (`get_helps`) with a limit of its own, so it never uses up the chapters of the Bible.
 - **A permission row names each right that it does not give, as 0.** Frappe gives a row that leaves out
   `delete`, `share`, `export`, `report`, `print` or `email` these rights, and then the owner can delete over REST.
 - **There is no role of our own.** A System Manager looks after the site, a signed-in person keeps their own
@@ -113,7 +115,26 @@ page need a build.
   not come. Say "Not in this translation" only for the first.
 - **Two Bibles side by side are two chapters, cut into rows by `data/rows.ts`.** No word may be lost, doubled or moved:
   `rows.test.ts` reads every chapter of the KJV and the BSB. `?with=` names the second Bible, and each link inside Read
-  has to carry it on. `data-work` says whose words a column has.
+  has to carry it on: from a sheet `getLinkWay` in `read.ts` does it. `data-work` says whose words a column has.
+
+## What helps to study
+
+The cross-references, the study notes and the dictionary are works like a Bible: one Bit Work each, a Bit Part for each
+chapter, and `can_read` decides about them. The study notes and the dictionary also have a part for each article.
+
+- **The words of notes and articles never change.** Their license would allow it, but their credit on the screen says
+  that we changed the form and the links, and no words. `tests/test_studies.py` compares every letter with the files.
+- **Only `library/study.py` writes their HTML,** from a short list of tags and with every word escaped. That is why the
+  app may show it with `v-html`, and a person's note never.
+- **An article has no name like a book.** Its part is `<work>/article.<name>`, and only the introduction of a book has
+  the code of the book there, as in `article.JHN`. MariaDB takes small and capital letters for the same, so two names
+  have to differ in more than that.
+- **An address in a credit ends at a space.** `parts/StudyCredit.vue` makes a link of it, so only a period may stand
+  right behind it, also in a translation.
+- **A new study work needs** its file in `library/texts/` and a line in the `README.md` there, an entry in
+  `catalog.json` whose credit gives the license and its address, its kind and source in `bit_work.json`, and a reader
+  for the kind in `READERS` of `importer.py`. A new kind also goes into `get_studies` and into `Study` in
+  `frontend/src/data/study.ts`.
 
 ## Private records
 
@@ -222,7 +243,8 @@ Notes and highlights (Bit Mark), how far a person is in a plan (Bit Plan Progres
 - Write plain English with short sentences and US spelling, as you would explain it to a colleague. Never use an
   em dash or an en dash. Only the text of a Bible keeps its own.
 - The app has six words to learn: Bible, highlight, note, plan, memory verse and group. Don't add a second word
-  for one of them.
+  for one of them. A note is what a person writes. Those that come with the site are "study notes", unless **Study**
+  or the name of their work stands above them.
 - Write "person" or "individual".
 - `bibleit/locale/` has the app in other languages. After you change a text, run
   `bench generate-pot-file --app bibleit` and `bench update-po-files --app bibleit`, then write the Spanish in

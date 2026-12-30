@@ -1,9 +1,10 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
-import type { LocationQuery, RouteLocationRaw } from "vue-router";
+import type { LocationQuery, RouteLocationNormalizedLoaded, RouteLocationRaw } from "vue-router";
 
 import { type Bible, getChapter, getFirstChapter, hasStart } from "@/data/bible";
+import { findBible, getOwnBible } from "@/data/boot";
 import { getSpan } from "@/data/dress";
 import { readPassage } from "@/data/passages";
 import { place } from "@/data/settings";
@@ -28,4 +29,12 @@ export function getWay(bible: Bible, passage: string, from: Bible, { with: secon
 	const top = start ? start.getBoundingClientRect().top : -1;
 	if (!isRead || (top >= 0 && top < window.innerHeight)) return { path, query };
 	return { path, query, state: { place: { work: bible.name, passage: place.passage } } };
+}
+
+/** The way from a sheet to a passage in the Bible that the sheet is about. Two Bibles side by side keep their places, also
+ * when that is the second one. */
+export function getLinkWay(bible: Bible, passage: string, { params, query }: RouteLocationNormalizedLoaded): RouteLocationRaw {
+	const first = query.with === bible.name ? (findBible([params.address].flat()[0]) ?? getOwnBible())! : bible;
+	// Forced, so that the page also moves back to a passage that it already has as its address.
+	return { path: `/${first.name}/${passage}`, query, force: true };
 }

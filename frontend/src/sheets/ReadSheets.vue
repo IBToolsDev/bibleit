@@ -2,32 +2,38 @@
 and is licensed under MIT No Attribution (MIT-0). -->
 
 <template>
-	<FormSheet name="goto" :title="__('Go to')">
-		<form v-if="sheet.bible" @submit.prevent="enter()">
-			<TextInput v-model="typed" size="lg" class="tall" :label="__('A passage or words')" :placeholder="__('John 3:16')" autocomplete="off" enterkeyhint="go" :autofocus="!isMobile" />
-		</form>
-		<template v-if="sheet.bible && typed.trim()">
-			<Row v-for="one in found" :key="one.passage" icon="lucide-book-open" class="mt-1" :label="one.label" @click="go(one.passage)" />
-			<p v-if="isMissing" class="mt-3 text-p-lg text-ink-gray-7" role="status">{{ __("No such passage") }}</p>
-			<Row v-if="!found.some((one) => readPassage(one.passage))" icon="lucide-search" class="mt-1" :label="__('Search for “{0}”', [typed.trim()])" @click="look()" />
-		</template>
-		<template v-else-if="sheet.bible && book">
-			<button type="button" class="-ms-2 mt-3 flex min-h-11 items-center gap-1 rounded-5 px-2 text-lg-medium text-ink-gray-9 hover:bg-surface-gray-2" @click="book = undefined">
-				<span class="lucide-chevron-left size-5 rtl:-scale-x-100" aria-hidden="true" /><bdi>{{ book.name }}</bdi>
-			</button>
-			<div class="mt-2 grid grid-cols-[repeat(auto-fill,minmax(max(48px,2.8em),1fr))] gap-1.5 text-lg">
-				<button v-for="(_last, number) in book.last_verses" :key="number" type="button" class="flex min-h-12 items-center justify-center rounded-5 bg-surface-gray-2 tabular-nums text-ink-gray-9 hover:bg-surface-gray-3" :aria-label="getChapterTitle(sheet.bible, `${book.code}.${number}`)" @click="go(`${book.code}.${number}`)">
-					{{ number }}
+	<FormSheet name="goto" :title="articles?.isOpen ? __('Study') : __('Go to')">
+		<Articles v-if="sheet.bible" ref="articles" :bible="sheet.bible">
+			<form @submit.prevent="enter()">
+				<TextInput v-model="typed" size="lg" class="tall" :label="__('A passage or words')" :placeholder="__('John 3:16')" autocomplete="off" enterkeyhint="go" :autofocus="!isMobile" />
+			</form>
+			<template v-if="typed.trim()">
+				<Row v-for="one in found" :key="one.passage" icon="lucide-book-open" class="mt-1" :label="one.label" @click="go(one.passage)" />
+				<p v-if="isMissing" class="mt-3 text-p-lg text-ink-gray-7" role="status">{{ __("No such passage") }}</p>
+				<Row v-if="!found.some((one) => readPassage(one.passage))" icon="lucide-search" class="mt-1" :label="__('Search for “{0}”', [typed.trim()])" @click="look()" />
+				<section v-for="{ work, found: titles } in dictionaries" :key="work.name" class="mt-4" :data-work="work.name" lang="en" dir="ltr">
+					<h3 class="text-base-medium text-ink-gray-6">{{ work.title }}</h3>
+					<Row v-for="{ article, title } in titles" :key="article" icon="lucide-file-text" :label="title" :data-article="article" />
+				</section>
+			</template>
+			<template v-else-if="book">
+				<button type="button" class="-ms-2 mt-3 flex min-h-11 items-center gap-1 rounded-5 px-2 text-lg-medium text-ink-gray-9 hover:bg-surface-gray-2" @click="book = undefined">
+					<span class="lucide-chevron-left size-5 rtl:-scale-x-100" aria-hidden="true" /><bdi>{{ book.name }}</bdi>
 				</button>
+				<div class="mt-2 grid grid-cols-[repeat(auto-fill,minmax(max(48px,2.8em),1fr))] gap-1.5 text-lg">
+					<button v-for="(_last, number) in book.last_verses" :key="number" type="button" class="flex min-h-12 items-center justify-center rounded-5 bg-surface-gray-2 tabular-nums text-ink-gray-9 hover:bg-surface-gray-3" :aria-label="getChapterTitle(sheet.bible, `${book.code}.${number}`)" @click="go(`${book.code}.${number}`)">
+						{{ number }}
+					</button>
+				</div>
+			</template>
+			<div v-else class="mt-4 text-lg" :lang="sheet.bible.language" :dir="sheet.bible.direction">
+				<div v-for="(part, index) in parts" :key="index" class="grid grid-cols-[repeat(auto-fill,minmax(max(8.5rem,8.5em),1fr))] gap-x-2" :class="index ? 'mt-3 border-t border-outline-gray-1 pt-3' : ''">
+					<button v-for="one in part" :key="one.code" type="button" class="min-h-11 min-w-0 break-words rounded-5 px-2.5 py-1.5 text-start leading-snug text-ink-gray-9 hover:bg-surface-gray-2" @click="open(one)">
+						{{ one.name }}
+					</button>
+				</div>
 			</div>
-		</template>
-		<div v-else-if="sheet.bible" class="mt-4 text-lg" :lang="sheet.bible.language" :dir="sheet.bible.direction">
-			<div v-for="(part, index) in parts" :key="index" class="grid grid-cols-[repeat(auto-fill,minmax(max(8.5rem,8.5em),1fr))] gap-x-2" :class="index ? 'mt-3 border-t border-outline-gray-1 pt-3' : ''">
-				<button v-for="one in part" :key="one.code" type="button" class="min-h-11 min-w-0 break-words rounded-5 px-2.5 py-1.5 text-start leading-snug text-ink-gray-9 hover:bg-surface-gray-2" @click="open(one)">
-					{{ one.name }}
-				</button>
-			</div>
-		</div>
+		</Articles>
 	</FormSheet>
 
 	<!-- The Bible of the page, or the second one beside it. -->
@@ -89,19 +95,21 @@ import { Button, Switch, TabButtons, TextInput } from "frappe-ui";
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
-import { isOffline } from "@/data/api";
+import { get, isOffline } from "@/data/api";
 import { type Bible, type Book, getBook, getChapter, getChapterTitle, getReference, hasStart } from "@/data/bible";
-import { listBibles } from "@/data/boot";
+import { boot, listBibles } from "@/data/boot";
 import { hasChapter } from "@/data/library";
 import { getLanguageName } from "@/data/mybible";
 import { findPassages } from "@/data/names";
 import { BOOKS, readPassage } from "@/data/passages";
 import { chooseBible } from "@/data/place";
+import { fold } from "@/data/search";
 import { SIZES, scheme, text } from "@/data/settings";
 import { __ } from "@/data/translate";
+import Articles from "@/parts/Articles.vue";
 import FormSheet from "@/parts/FormSheet.vue";
 import Row from "@/parts/Row.vue";
-import { getWay } from "@/read";
+import { getLinkWay, getWay } from "@/read";
 import { copy, getAddress, getShareText, needsCredit, share } from "@/share";
 import { closeSheet, isMobile, isPhone, openSheet, sheet } from "@/ui";
 
@@ -143,6 +151,30 @@ function look(): void {
 	closeSheet();
 	router.push({ path: "/search", query: { q: typed.value.trim() } });
 }
+
+/* The articles of the dictionaries stand below everything else, so that no row moves when they come. */
+const articles = ref<InstanceType<typeof Articles>>();
+const answered = ref<{ work: string; article: string; title: string }[]>([]);
+let timer = 0;
+watch(typed, () => {
+	clearTimeout(timer);
+	timer = window.setTimeout(findArticles, 250);
+});
+async function findArticles(): Promise<void> {
+	const question = typed.value.trim();
+	if (fold(question).length < 2 || isOffline.value || !boot.studies?.some((work) => work.kind === "Dictionary")) return;
+	const found = await get<typeof answered.value>("library.find_articles", { question }).catch(() => []);
+	if (question === typed.value.trim()) answered.value = found;
+}
+const dictionaries = computed(() => {
+	const words = fold(typed.value);
+	const fitting = answered.value.filter((one) => words.length > 1 && fold(one.title).startsWith(words));
+	return (boot.studies ?? []).flatMap((work) => {
+		const found = fitting.filter((one) => one.work === work.name);
+		return found.length ? [{ work, found }] : [];
+	});
+});
+
 /** Open a passage, or show the chapters of a book. A book with one chapter opens. */
 function go(passage: string): void {
 	const one = getBook(sheet.bible!, passage);
@@ -151,8 +183,7 @@ function go(passage: string): void {
 		return open(one);
 	}
 	closeSheet();
-	// Forced, so that the page also moves back to a passage that it already has as its address.
-	router.push({ path: `/${sheet.bible!.name}/${passage}`, query: route.query, force: true });
+	router.push(getLinkWay(sheet.bible!, passage, route));
 }
 function open(one: Book): void {
 	const chapters = Object.keys(one.last_verses);

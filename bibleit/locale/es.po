@@ -202,6 +202,10 @@ msgstr "Unos 2 MB"
 msgid "About 3 MB, with the related passages"
 msgstr "Unos 3 MB, con los pasajes relacionados"
 
+#: frontend/src/sheets/YouSheets.vue:135
+msgid "About 6 MB, with what helps to study"
+msgstr "Unos 6 MB, con lo que ayuda a estudiar"
+
 #. Label of the about (Small Text) field in DocType 'Bit Plan'
 #: bibleit/bibleit/doctype/bit_plan/bit_plan.json:30
 msgid "About This Plan"
@@ -280,6 +284,11 @@ msgstr "Todas estas palabras: {0}"
 #: frontend/src/screens/Group.vue:62 frontend/src/sheets/GroupListSheets.vue:45
 msgid "All verses"
 msgstr "Todos los versículos"
+
+#: frontend/src/sheets/YouSheets.vue:140
+#, python-brace-format
+msgid "All {0} books are here, and what helps to study {1} of them"
+msgstr "Aquí están los {0} libros, y lo que ayuda a estudiar {1} de ellos"
 
 #: bibleit/api/groups.py:58
 msgid "Another leader has just changed this group. Please look at it again."
@@ -1102,6 +1111,10 @@ msgstr "Quitar como líder"
 msgid "No note is like this"
 msgstr "No hay ninguna nota así"
 
+#: frontend/src/sheets/StudySheet.vue:26
+msgid "No notes for this verse"
+msgstr "No hay notas sobre este versículo"
+
 #: frontend/src/parts/GroupCard.vue:14 frontend/src/screens/Group.vue:32
 #, python-brace-format
 msgid "No reading after {0}"
@@ -1790,6 +1803,11 @@ msgstr "De principio a fin"
 #: frontend/src/parts/NoteEditor.vue:139
 msgid "Strike through"
 msgstr "Tachado"
+
+#: frontend/src/parts/VerseFoot.vue:73 frontend/src/sheets/ReadSheets.vue:5
+#: frontend/src/sheets/StudySheet.vue:5
+msgid "Study"
+msgstr "Estudiar"
 
 #. Option for the 'Kind' (Select) field in DocType 'Bit Work'
 #: bibleit/bibleit/doctype/bit_work/bit_work.json:141

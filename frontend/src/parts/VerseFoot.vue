@@ -70,6 +70,7 @@ const actions = computed(() => {
 		{ label: __("Note"), icon: "lucide-pencil-line", run: () => openSheet("note", { ...about, name: own.value?.name ?? "" }) },
 		{ label: __("Share"), icon: "lucide-share", run: () => emit("share") },
 		...(boot.cross_references ? [{ label: __("Related"), icon: "lucide-link-2", run: () => openSheet("related", about) }] : []),
+		...(boot.studies?.length ? [{ label: __("Study"), icon: "lucide-graduation-cap", run: () => openSheet("study", about) }] : []),
 		...(boot.bibles.length > 1 ? [{ label: __("Compare"), icon: "lucide-columns-2", run: () => emit("compare") }] : []),
 		{ label: __("Learn"), icon: "lucide-brain", run: () => void router.push(getLearnRoute(learn(props.bible.name, shown.value))) },
 	];

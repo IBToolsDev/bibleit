@@ -1,7 +1,7 @@
 ---
 title: Read in a Group
 emoji: 👥
-sidebar_position: 12
+sidebar_position: 13
 ---
 A family, a class or a study group can read together: everyone sees the same reading and the same memory verse, each on their own phone. Whoever starts the group is its leader.
 

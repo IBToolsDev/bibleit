@@ -200,6 +200,10 @@ msgstr ""
 msgid "About 3 MB, with the related passages"
 msgstr ""
 
+#: frontend/src/sheets/YouSheets.vue:135
+msgid "About 6 MB, with what helps to study"
+msgstr ""
+
 #. Label of the about (Small Text) field in DocType 'Bit Plan'
 #: bibleit/bibleit/doctype/bit_plan/bit_plan.json:30
 msgid "About This Plan"
@@ -277,6 +281,11 @@ msgstr ""
 
 #: frontend/src/screens/Group.vue:62 frontend/src/sheets/GroupListSheets.vue:45
 msgid "All verses"
+msgstr ""
+
+#: frontend/src/sheets/YouSheets.vue:140
+#, python-brace-format
+msgid "All {0} books are here, and what helps to study {1} of them"
 msgstr ""
 
 #: bibleit/api/groups.py:58
@@ -1100,6 +1109,10 @@ msgstr ""
 msgid "No note is like this"
 msgstr ""
 
+#: frontend/src/sheets/StudySheet.vue:26
+msgid "No notes for this verse"
+msgstr ""
+
 #: frontend/src/parts/GroupCard.vue:14 frontend/src/screens/Group.vue:32
 #, python-brace-format
 msgid "No reading after {0}"
@@ -1787,6 +1800,11 @@ msgstr ""
 
 #: frontend/src/parts/NoteEditor.vue:139
 msgid "Strike through"
+msgstr ""
+
+#: frontend/src/parts/VerseFoot.vue:73 frontend/src/sheets/ReadSheets.vue:5
+#: frontend/src/sheets/StudySheet.vue:5
+msgid "Study"
 msgstr ""
 
 #. Option for the 'Kind' (Select) field in DocType 'Bit Work'
