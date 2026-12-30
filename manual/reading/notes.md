@@ -1,7 +1,7 @@
 ---
 title: Highlight and Write Notes
 emoji: ✏️
-sidebar_position: 6
+sidebar_position: 7
 ---
 Tap a verse, and the colors and the button **Note** show at the foot of the page. To take more verses, tap the last one too.
 
@@ -35,6 +35,8 @@ A small red dot beside the number of a verse shows that there is a note. Tap the
 ## Find your notes
 
 Tap **Notes** at the bottom of the page. On a wide screen it is on the left. You see your highlights and notes, the newest first. Search for a word, tap a color to see only that one, or tap **Newest first** to change to the order of the Bible. Tap a note to open its verse.
+
+When your website has more than one Bible, the short name behind the verse, such as **KJV**, says in which one you made the note or highlight. A tap opens it there, and you see it in [every Bible](bibles.md).
 
 **Save all as a text file** gives you a copy that opens anywhere. It holds your words without their colors, their sizes and the addresses of links.
 

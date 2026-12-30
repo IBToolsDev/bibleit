@@ -1,9 +1,9 @@
 ---
 title: Search for Words
 emoji: 🕵️
-sidebar_position: 4
+sidebar_position: 5
 ---
-You can find every verse with a word or a phrase in it.
+You can find every verse of your Bible with a word or a phrase in it.
 
 <picture>
   <source srcset="../../bibleit/public/manual/reading/search-dark.webp" media="(prefers-color-scheme: dark)">
@@ -16,6 +16,8 @@ You can find every verse with a word or a phrase in it.
 
 Capital letters, accents and commas make no difference. The search finds whole words, so `love` does not find *loved*.
 
+The words above the box say which Bible you search, such as **Words in the KJV**. To search another one, open **Read** and [change your Bible](bibles.md).
+
 ## Several words
 
 | Choice | What it finds |
@@ -26,5 +28,5 @@ Capital letters, accents and commas make no difference. The search finds whole w
 The number behind each choice says how many verses there are. To see the verses of one book, tap **Books**, then the book. Tap it again to see them all.
 
 :::note[With no signal]
-The search works with no signal when you [keep the whole Bible](offline.md#keep-a-whole-bible) on your phone.
+The search works with no signal when you [keep this whole Bible](offline.md#keep-a-whole-bible) on your phone.
 :::

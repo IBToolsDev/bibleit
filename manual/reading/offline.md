@@ -1,29 +1,29 @@
 ---
 title: Read with No Signal
 emoji: 📶
-sidebar_position: 9
+sidebar_position: 10
 ---
-After your first visit, the page also opens with no signal, and so does every book that you have opened. The next seven readings of each of your [plans](plans.md) and your [memory verses](learn.md) are there too. To have the whole Bible with you, keep it on your phone.
+After your first visit, the page also opens with no signal, and so does every book that you have opened, in the Bible in which you read it. The next seven readings of each of your [plans](plans.md) and your [memory verses](learn.md) are there too. To have the whole Bible with you, keep it on your phone.
 
 <picture>
   <source srcset="../../bibleit/public/manual/reading/offline-dark.webp" media="(prefers-color-scheme: dark)">
-  <img src="../../bibleit/public/manual/reading/offline-light.webp" alt="The window On this phone with a switch for the King James Version, and Erase all" width="320">
+  <img src="../../bibleit/public/manual/reading/offline-light.webp" alt="The window On this phone with a switch for the King James Version and one for the Berean Standard Bible, and Erase all" width="320">
 </picture>
 
 ## Keep a whole Bible
 
 1. Tap the round button at the top right. On a wide screen, tap **You** at the bottom left.
 2. Tap **On this phone**. On a computer or tablet it is called **On this device**.
-3. Turn on the Bible. It needs about 3 MB with the related passages.
+3. Turn on each Bible that you want. The first one needs about 3 MB with the related passages, and each other one about 2 MB.
 4. Wait until **The whole Bible is here** stands under its name.
 
 When the signal goes away before that, the rest comes the next time that you open the page with a signal.
 
-A chapter that is not on your phone says **This chapter needs a signal** and lists the books that you have.
+A chapter that is not on your phone says **This chapter needs a signal** and lists the books that you have. If the chapter is there in another Bible, that one is in the list too. In the list **Bibles**, a Bible that cannot open is gray and says **needs a signal**.
 
 ## Erase everything
 
-When you give the phone away, or read on a computer that others use too, tap **Erase all** at the end of the same list, and once more to confirm. This erases the kept Bibles, your notes, your plans, your memory verses, the settings and your place on this phone, and signs you out. What is in your account stays there. It cannot clear the history of the browser.
+When you give the phone away, or read on a computer that others use too, tap **Erase all** at the end of the same list, and once more to confirm. This erases the kept Bibles, your notes, your plans, your memory verses, the settings, the choice of your Bible and your place on this phone, and signs you out. What is in your account stays there. It cannot clear the history of the browser.
 
 :::danger[Without an account]
 Notes, plans and memory verses that are only on this phone are gone for good. The app says how many there are before you confirm.

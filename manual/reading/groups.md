@@ -1,7 +1,7 @@
 ---
 title: Read in a Group
 emoji: 👥
-sidebar_position: 11
+sidebar_position: 12
 ---
 A family, a class or a study group can read together: everyone sees the same reading and the same memory verse, each on their own phone. Whoever starts the group is its leader.
 
@@ -32,9 +32,9 @@ A child reads along with the link and does not join. Leaders, please write no na
 
 ## Read with the group
 
-**Today** shows your next reading in the group and the day that it is for. Tap **Read**, and tap **Done** at the end of the passage. You can read ahead or catch up later. Tap the name of the group to see where the others are.
+**Today** shows your next reading in the group and the day that it is for. Tap **Read**, and tap **Done** at the end of the passage. You can read ahead or catch up later. Tap the name of the group to see where the others are. Everyone reads in [their own Bible](bibles.md).
 
-**Learn** makes the verse of the group one of [your own memory verses](learn.md), and it stays yours when the group goes on to another one.
+The memory verse has the same words for everyone, from the Bible of the leader who added it. **Learn** makes it one of [your own memory verses](learn.md), and it stays yours when the group goes on to another one.
 
 ## Lead a group
 

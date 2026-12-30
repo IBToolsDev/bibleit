@@ -8,8 +8,8 @@
 """Take the pictures of the manual and of ibtools.org.
 
 Each ManualShot is one picture in manual/. Every picture is taken in both themes, and the reader sees the one that
-matches theirs. Run it on a site that holds only the KJV, the cross-references and the sample data, after you give the
-people in USERS one password:
+matches theirs. Run it on a site that holds only the KJV, the BSB, the cross-references and the sample data, after you
+give the people in USERS one password. Add the KJV first, because Today shows the first Bible to whoever chose none:
 
     bench --site <site> execute bibleit.setup.sample_data.create_sample_data
     bench --site <site> set-config host_name https://church.example.org
@@ -22,7 +22,7 @@ people in USERS one password:
 
     uv run docs/screenshots.py website --url ... --password ...         # the pictures of ibtools.org
 
-The pictures go to bibleit/public/manual/<folder>/<page>-<light|dark>.webp. A picture keeps its file name when it is
+The pictures go to bibleit/public/manual/<folder>/<name>-<light|dark>.webp. A picture keeps its file name when it is
 taken again: the wiki notices that its content changed.
 
 Each WebsiteShot is a whole screen, on a computer and on a phone, for the page about the app on ibtools.org and for
@@ -73,7 +73,7 @@ class Shot:
 
 @dataclass
 class ManualShot(Shot):
-	"""A picture for a manual page, <folder>/<page>: the screen of a phone, or a part of a wide window."""
+	"""A picture for a manual page, <folder>/<name>: the screen of a phone, or a part of a wide window."""
 
 	height: int = 700
 	frame: str = ""
@@ -108,6 +108,15 @@ def tap_verse(page, verse: int) -> None:
 	)
 	page.mouse.click(box["x"], box["y"])
 	page.wait_for_timeout(700)
+
+
+def show_bibles(page):
+	tap(page, "King James Version, 1769 text. Bibles")
+
+
+def compare(page):
+	tap_verse(page, 16)
+	tap(page, "Compare")
 
 
 def show_first_letters(page):
@@ -161,6 +170,9 @@ def search(page):
 
 MANUAL_SHOTS = [
 	ManualShot("reading/passages", "/read/kjv/JHN.3", user=GUEST),
+	ManualShot("reading/bibles", "/read/kjv/JHN.3", show_bibles, GUEST),
+	ManualShot("reading/compare", "/read/kjv/JHN.3", compare, GUEST),
+	ManualShot("reading/two-bibles", "/read/kjv/JHN.3?with=bsb", None, GUEST, 640, "main > div"),
 	ManualShot("reading/plans", "/read/today"),
 	ManualShot("reading/learn", "/read/learn", show_first_letters),
 	ManualShot("reading/search", "/read/kjv/JHN.4", search, GUEST),
@@ -171,7 +183,7 @@ MANUAL_SHOTS = [
 	ManualShot("reading/offline", "/read/kjv/JHN.3", show_phone),
 	ManualShot("reading/account", "/read/kjv/JHN.3", sign_in, GUEST),
 	ManualShot("reading/groups", "/read/today", show_group, height=844),
-	ManualShot("site/bibles", "/desk/bit-work", None, MANAGER, 270, DESK_PAGE),
+	ManualShot("site/bibles", "/desk/bit-work", None, MANAGER, 350, DESK_PAGE),
 	ManualShot("site/plans", "/desk/bit-plan/gospels-30", None, MANAGER, 640, DESK_PAGE),
 	ManualShot("site/accounts", "/desk/bit-settings", None, MANAGER, 640, DESK_PAGE),
 ]

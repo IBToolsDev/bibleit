@@ -1,7 +1,7 @@
 ---
 title: Share a Verse
 emoji: 💬
-sidebar_position: 5
+sidebar_position: 6
 ---
 You can send a verse to somebody with its words, its reference and a link.
 
@@ -15,7 +15,7 @@ You can send a verse to somebody with its words, its reference and a link.
 3. Tap **Share** at the foot of the page. You see what you are about to send.
 4. Tap **Share** again and choose where to send it, or tap **Copy** and paste it yourself.
 
-Whoever taps the link reads the same words in the same Bible, with no account.
+Whoever taps the link reads the same words in the same Bible, with no account. If they read [another Bible](bibles.md), one more tap opens the verse in theirs.
 
 Tap the verse once more, or the cross, to let it go.
 

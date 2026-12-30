@@ -30,4 +30,4 @@ A line with **Ready** needs nothing from you.
 
 ## Search engines
 
-While **List in Search Engines** is off, Bibleit asks search engines such as Google to list none of its pages. When you turn it on, they may list the chapters of the Bible that opens first on your website.
+While **List in Search Engines** is off, Bibleit asks search engines such as Google to list none of its pages. When you turn it on, they may list the chapters of one Bible: your **Bible for New Readers**, or the first Bible that you added when you have set none.

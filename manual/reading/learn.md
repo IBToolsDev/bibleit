@@ -1,7 +1,7 @@
 ---
 title: Learn Verses
 emoji: 🧠
-sidebar_position: 3
+sidebar_position: 4
 ---
 The app helps you to learn a verse by heart and to keep it. You read it, say it from memory, and it comes back after a few days, then after a few weeks, before you forget it.
 
@@ -20,6 +20,8 @@ The app helps you to learn a verse by heart and to keep it. You read it, say it 
 6. Tap **I knew it** or **Not yet**. **Undo** takes a wrong tap back.
 
 You can also learn what you are reading: tap a verse in the Bible, and then **Learn**.
+
+You learn a verse in the Bible that you read, and its short name, such as **KJV**, stands beside the verse. It stays in that Bible when you read another one later. To learn a verse in another Bible, [change your Bible](bibles.md) first. **Not in this translation** means that this Bible does not have the verse.
 
 ## Say it again
 
