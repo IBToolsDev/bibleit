@@ -97,12 +97,12 @@ export async function getKeptWords(bible: Bible, passage: string): Promise<strin
 /** So many passages the server answers at once. */
 const MOST_PASSAGES = 20;
 
-/** The words of passages of verses: from this phone, and the rest from the server. A verse that the Bible does not have
- * has "". What no answer came for is left out. */
+/** The words of passages: from this phone, and the rest from the server. A verse that the Bible does not have has "".
+ * What no answer came for is left out, and so is a whole chapter that is not here, because the server gives only verses. */
 export async function loadWords(bible: Bible, passages: string[]): Promise<Record<string, string>> {
 	const kept = await Promise.all(passages.map(async (passage) => [passage, await getKeptWords(bible, passage)] as const));
 	const words = Object.fromEntries(kept.filter(([, found]) => found !== undefined)) as Record<string, string>;
-	const missing = passages.filter((passage) => !(passage in words));
+	const missing = passages.filter((passage) => !(passage in words) && readPassage(passage)!.verse);
 	for (let start = 0; start < missing.length; start += MOST_PASSAGES) {
 		const asked = missing.slice(start, start + MOST_PASSAGES);
 		const params = { work: bible.name, passages: asked.join(" ") };
