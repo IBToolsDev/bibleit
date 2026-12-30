@@ -19,9 +19,9 @@ from frappe import _
 from frappe.utils import add_days, getdate, nowdate
 
 from bibleit.api import groups, memory, plans
+from bibleit.library import get_bibles
 from bibleit.plans import get_ticks
 
-BIBLE = "kjv"
 READER = "Grace"
 # How many readings each one has finished. The family is at reading 10 today.
 FAMILY = {READER: 9, "Daniel": 10, "Ruth": 9, "Levi": 8, "Noah": 3}
@@ -124,14 +124,15 @@ def make_user(first_name: str) -> str:
 
 def add_own_records() -> None:
 	"""The plan, the notes and the memory verses of the signed-in person."""
+	bible = get_bible()
 	read(OWN_PLAN, get_readings(OWN_PLAN), OWN_READINGS, 1)
 	for passage, color, note in MARKS:
-		frappe.new_doc("Bit Mark", passage=passage, bible=BIBLE, color=color, note=note).insert()
+		frappe.new_doc("Bit Mark", passage=passage, bible=bible, color=color, note=note).insert()
 
 	for passage, step, days, days_ago in OWN_VERSES:
 		said = None if days_ago is None else getdate(add_days(nowdate(), -days_ago))
 		due_on = getdate(add_days(nowdate(), days))
-		memory.save_verse(passage, BIBLE, step=step, due_on=due_on, last_said_on=said)
+		memory.save_verse(passage, bible, step=step, due_on=due_on, last_said_on=said)
 
 
 def make_family() -> dict:
@@ -145,11 +146,17 @@ def make_family() -> dict:
 def make_class() -> dict:
 	"""It learns the next verse by the coming Sunday."""
 	sunday = add_days(nowdate(), 6 - getdate().weekday())
+	bible = get_bible()
 	verses = [
-		{"passage": passage, "bible": BIBLE, "learn_by": add_days(sunday, 7 * (week - WEEKS_OVER))}
+		{"passage": passage, "bible": bible, "learn_by": add_days(sunday, 7 * (week - WEEKS_OVER))}
 		for week, passage in enumerate(CLASS_VERSES)
 	]
 	return groups.save(str(uuid4()), title="Sunday class", verses=verses)
+
+
+def get_bible() -> str:
+	"""The first Bible of the site. Without one, the verses wait for the first one that Bibleit offers."""
+	return next((bible["name"] for bible in get_bibles(frappe.session.user)), "kjv")
 
 
 def get_readings(plan: str) -> list[str]:

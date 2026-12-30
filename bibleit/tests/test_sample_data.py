@@ -9,6 +9,7 @@ from frappe.utils import nowdate
 
 from bibleit.api import groups, memory
 from bibleit.setup import sample_data
+from bibleit.tests.test_read import JOHN, add_bible
 
 SAVEPOINT = "bit_sample_data_test"
 DOCTYPES = (
@@ -61,6 +62,15 @@ class TestSampleData(IntegrationTestCase):
 		coming = [verse for verse in sunday_class["verses"] if verse["learn_by"] >= nowdate()]
 		self.assertEqual((len(sunday_class["verses"]), len(coming)), (12, 7))
 		self.assertEqual(due, ["JHN.14.6", "EPH.2.8-9", "PRO.3.5-6"])
+
+	def test_the_verses_are_in_a_bible_of_the_site(self):
+		frappe.db.delete("Bit Work")
+		add_bible("one", JOHN)
+		sample_data.create_sample_data()
+		people = {"owner": ("in", sample_data.get_users())}
+		for doctype in ("Bit Mark", "Bit Memory Verse", "Bit Group Verse"):
+			with self.subTest(doctype):
+				self.assertEqual(set(frappe.get_all(doctype, people, pluck="bible")), {"one"})
 
 	def test_no_sample_person_can_sign_in_or_get_an_email(self):
 		sample_data.create_sample_data()
