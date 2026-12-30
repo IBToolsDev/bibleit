@@ -26,8 +26,14 @@ interface Chapter {
 	version: number;
 }
 
+/** Chapters with their keys, as the storage takes them. */
+type Loaded = [string, Chapter][];
+
 /** The chapters of this visit. They also serve a browser that refuses its storage. */
 const chapters = new Map<string, Chapter>();
+
+/** The books that came in this visit and that the browser has not taken yet, by code, book and version. */
+const waiting = new Map<string, Loaded>();
 
 type Books = Record<string, number>;
 const books = reactive<Books>({});
@@ -58,7 +64,7 @@ export async function hasChapter(bible: Work, chapter: string): Promise<boolean>
 /** Get the newest text of one chapter, without the rest of its book. */
 export async function keepChapter(bible: Work, chapter: string): Promise<void> {
 	const kept = await readChapter(`${bible.name}/${chapter}`);
-	if (kept?.version !== bible.version) await loadPassage(bible, chapter, 20);
+	if (kept?.version !== bible.version) await setMany(await loadPassage(bible, chapter, 20), store).catch(() => {});
 }
 
 /** The HTML of a chapter such as "JHN.3": from this phone, else from the server. Its book then comes behind it. */
@@ -72,7 +78,7 @@ export async function loadChapter(bible: Work, chapter: string): Promise<string>
 	}
 
 	try {
-		await loadPassage(bible, chapter, 20);
+		await setMany(await loadPassage(bible, chapter, 20), store).catch(() => {});
 	} catch (error) {
 		// An older text is better than none.
 		if (kept) return kept.html;
@@ -124,27 +130,32 @@ export async function keepRelated(chapter: string): Promise<void> {
 	if (boot.cross_references && BOOKS.includes(book)) await loadBook(boot.cross_references, book);
 }
 
-/** Get a whole book, unless it is here. */
+/** Get a whole book, unless it is here. This fails when the browser has no room for it. The next call then tries again
+ * with what came, and asks the server for nothing. */
 export async function loadBook(bible: Work, book: string): Promise<void> {
 	if (hasBook(bible, book)) return;
 	const key = `${bible.name}/${book}`;
-	const version = await loadPassage(bible, book, 120);
+	const place = `${key}/${bible.version}`;
+	const loaded = waiting.get(place) ?? (await loadPassage(bible, book, 120));
+	waiting.set(place, loaded);
+	await setMany(loaded, store);
+	const [[, { version }]] = loaded;
 	// Another window can add a book at the same time.
 	await update<Books>("books", (kept) => ({ ...kept, [key]: version }), store);
 	books[key] = version;
+	waiting.delete(place);
 }
 
-/** Get a chapter or a book from the server, and keep it. The answer is the version of the text. */
-async function loadPassage(bible: Work, passage: string, seconds: number): Promise<number> {
+/** Get a chapter or a book from the server, for this visit. */
+async function loadPassage(bible: Work, passage: string, seconds: number): Promise<Loaded> {
 	const params = { work: bible.name, passage };
 	const answer = await get<{ version: number; chapters: Record<string, string> }>("library.get_chapters", params, seconds);
-	const loaded = Object.entries(answer.chapters).map(([chapter, html]): [string, Chapter] => [
+	const loaded: Loaded = Object.entries(answer.chapters).map(([chapter, html]) => [
 		`${bible.name}/${chapter}`,
 		{ html, version: answer.version },
 	]);
 	for (const [key, chapter] of loaded) chapters.set(key, chapter);
-	await setMany(loaded, store).catch(() => {});
-	return answer.version;
+	return loaded;
 }
 
 /** True while wanted Bibles are on their way to this phone. */
@@ -212,7 +223,7 @@ export async function deleteBible(code: string): Promise<void> {
 	wanted.delete(code);
 	searched = undefined;
 	for (const key of Object.keys(books)) if (isOf(code, key)) delete books[key];
-	for (const key of chapters.keys()) if (isOf(code, key)) chapters.delete(key);
+	for (const map of [chapters, waiting]) for (const key of map.keys()) if (isOf(code, key)) map.delete(key);
 
 	await set("books", { ...books }, store);
 	await delMany((await keys<string>(store)).filter((key) => isOf(code, key)), store);
