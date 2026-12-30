@@ -152,7 +152,9 @@ Notes and highlights (Bit Mark), how far a person is in a plan (Bit Plan Progres
   yet" does. The server only keeps the step and the day, and refuses what the rule cannot give. So a new wait or step
   also changes `LAST_STEP` and `MOST_DAYS` in `bit_memory_verse.py`.
 - **There is one record for each person, Bible and passage,** and only `api/memory.py` writes it. The later answer
-  counts, by its day. Only `removed` takes a verse away or brings it back, so a late answer never does.
+  counts, by its day. Only `removed` takes a verse away or brings it back, so a late answer never does. Beginning
+  with a verse that the person learns already changes nothing, and `instead_of` names the day of an answer that they
+  took back.
 - `library/memory_verses.json` holds the 52 verses to start with, in the numbers of English Bibles. Don't copy the
   list of a published memory course.
 - Plans and memory verses lie in localStorage with `data/kept.ts`, and `data/mine.ts` adds up everything of a person:

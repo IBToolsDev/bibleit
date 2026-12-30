@@ -28,6 +28,10 @@ export const sheet = reactive({ open: "" as SheetName, bible: null as Bible | nu
 
 export function openSheet(name: SheetName, about: Partial<Omit<typeof sheet, "open">> = {}): void {
 	Object.assign(sheet, about, { open: name });
+
+	// On the first page of a visit Back would leave the app, and what was typed would go. router.ts knows this entry.
+	const { state } = window.history;
+	if (!state?.back && !state?.isForSheet) window.history.pushState({ ...state, isForSheet: true }, "");
 }
 
 export function closeSheet(): void {

@@ -68,7 +68,7 @@ const store = makeStore<Kept>(
 	},
 );
 const { all, own: kept, edit, readOwn } = store;
-export const { waitingCount: waitingPlanCount, otherCount: otherPlanCount, hasNewGuest: hasNewGuestPlans, declineGuest: declineGuestPlans } = store;
+export const { waitingCount: waitingPlanCount, refusedCount: refusedPlanCount, otherCount: otherPlanCount, hasNewGuest: hasNewGuestPlans, declineGuest: declineGuestPlans } = store;
 /** The plans of others that somebody opened here. */
 const texts = shallowRef<Record<string, Plan>>(readKept(TEXTS) ?? {});
 export const offered = shallowRef<Offered[]>(readKept(OFFERED) ?? []);
@@ -363,7 +363,7 @@ export async function saveReminder(hour: number | null): Promise<void> {
 }
 
 /** Keep the books of the next readings here. A slow download does not hold up what is sent. */
-const keepAhead = makeSync("bibleit-plans-ahead", async () => {
+export const keepAhead = makeSync("bibleit-plans-ahead", async () => {
 	const bible = getOwnBible();
 	if (!bible || isOffline.value) return;
 	const steps = running.value.flatMap(({ plan, next }) => (next ? plan!.readings.slice(next.step - 1, next.step - 1 + AHEAD) : []));

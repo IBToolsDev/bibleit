@@ -42,8 +42,8 @@ and is licensed under MIT No Attribution (MIT-0). -->
 	</FormSheet>
 
 	<FormSheet name="signout" :title="__('Sign out')">
-		<p v-if="waiting" class="text-p-lg text-ink-gray-8">
-			{{ waiting === 1 ? __("1 change is not sent yet.") : __("{0} changes are not sent yet.", [waiting]) }}
+		<p v-if="unsent" class="text-p-lg text-ink-gray-8">
+			{{ unsent === 1 ? __("1 change is not sent yet.") : __("{0} changes are not sent yet.", [unsent]) }}
 			{{ isPhone ? __("What you wrote stays on this phone until you sign in again.") : __("What you wrote stays on this device until you sign in again.") }}
 		</p>
 		<p v-else class="text-p-lg text-ink-gray-8">{{ isPhone ? __("Your notes, plans and memory verses go from this phone and stay in your account.") : __("Your notes, plans and memory verses go from this device and stay in your account.") }}</p>
@@ -56,12 +56,12 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 <script setup lang="ts">
 import { Button, ErrorMessage, TextInput } from "frappe-ui";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 
 import { ApiError } from "@/data/api";
 import { boot } from "@/data/boot";
 import { guestVerseCount } from "@/data/memory";
-import { addGuest, declineGuest, forgetMine, waitingCount as waiting } from "@/data/mine";
+import { addGuest, declineGuest, forgetMine, refusedCount, waitingCount as waiting } from "@/data/mine";
 import { guestCount } from "@/data/notes";
 import { guestPlanCount } from "@/data/plans";
 import { forgetPerson, getSignInPage, signIn, signOut } from "@/data/person";
@@ -70,6 +70,7 @@ import { __ } from "@/data/translate";
 import FormSheet from "@/parts/FormSheet.vue";
 import { closeSheet, isPhone, sheet, showError } from "@/ui";
 
+const unsent = computed(() => waiting.value + refusedCount.value);
 const email = ref("");
 const password = ref("");
 const isShown = ref(false);

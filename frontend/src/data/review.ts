@@ -8,7 +8,7 @@ import { addDays } from "./days.ts";
 
 /** The days until a verse comes back, by its step. Step 0 is a new verse. */
 export const WAITS = [0, 1, 3, 7, 14, 30, 60, 120];
-/** So many verses come in one day. The others come the day after. */
+/** So many verses come in one day. The others come on the days after it. */
 export const MOST = 5;
 
 interface Values {
@@ -19,6 +19,10 @@ interface Values {
 	last_said_on: string;
 	removed: boolean;
 }
+interface Sent extends Values {
+	/** The day of an answer that the person took back, so that the server lets go of it. */
+	instead_of: string;
+}
 /** A row as `memory.get_mine` and `memory.save_verse` give it. */
 export interface Row extends Values {
 	passage: string;
@@ -27,7 +31,7 @@ export interface Row extends Values {
 	modified: string;
 }
 /** Whether the person took the verse away is in it only when they did that, or learn it again. */
-export type Changes = Partial<Values>;
+export type Changes = Partial<Sent>;
 
 export interface Learned {
 	row: Row | null;
@@ -59,12 +63,33 @@ export function answer({ step, due_on, last_said_on }: Values, isKnown: boolean,
 	return { step: next, due_on: addDays(today, isKnown ? WAITS[next] : 1), last_said_on: said };
 }
 
-/** The places of the verses that come today: the most overdue first, and with those of this morning five at most. */
-export function getDue(verses: Values[], today: string): number[] {
-	const said = verses.filter((verse) => verse.last_said_on === today).length;
-	const due = verses.flatMap(({ due_on }, place) => (due_on <= today ? [{ place, due_on }] : []));
-	due.sort((a, b) => (a.due_on < b.due_on ? -1 : a.due_on > b.due_on ? 1 : a.place - b.place));
-	return due.slice(0, Math.max(0, MOST - said)).map(({ place }) => place);
+/** Take the last answer back: what was there before it. */
+export const undo = (before: Values, { last_said_on }: Changes): Changes => ({ ...before, instead_of: last_said_on });
+
+/** The day on which each verse comes: at most five in a day, today with those that were said already. A verse that was to
+ * come back on the next day, as after "Not yet", goes before the others, and then the most overdue. */
+export function getDays(verses: Values[], today: string): string[] {
+	const days: string[] = verses.map(() => "");
+	const isPromised = ({ last_said_on, due_on }: Values) => last_said_on !== "" && due_on === addDays(last_said_on, 1);
+	const queue = verses.map((verse, place) => ({ place, due_on: verse.due_on, rank: `${isPromised(verse) ? 0 : 1}${verse.due_on}` }));
+	queue.sort((a, b) => (a.rank < b.rank ? -1 : a.rank > b.rank ? 1 : a.place - b.place));
+
+	let room = MOST - verses.filter((verse) => verse.last_said_on === today).length;
+	for (let day = today; queue.length; day = addDays(day, 1), room = MOST) {
+		if (queue.every((verse) => verse.due_on > day)) {
+			// Nothing comes for a while.
+			const next = queue.reduce((first, { due_on }) => (due_on < first ? due_on : first), queue[0].due_on);
+			[day, room] = [next, MOST];
+		}
+		for (let at = 0; at < queue.length && room > 0; ) {
+			if (queue[at].due_on > day) at++;
+			else {
+				days[queue.splice(at, 1)[0].place] = day;
+				room--;
+			}
+		}
+	}
+	return days;
 }
 
 /** Add a change of the person. */
@@ -82,13 +107,16 @@ export function settle(learned: Learned, sent: Changes, row: Row): Learned {
  * phone knows goes up again. */
 export function takeRow(learned: Learned, row: Row | null): Learned {
 	const known = learned.row;
+	// The person began with it here before this phone knew that they learn it already.
+	if (!known && row && learned.changes && !learned.changes.removed) return join({ ...EMPTY, row }, learned);
 	if (!known || (row && row.modified >= known.modified)) return { ...learned, row };
 	return { ...learned, row, changes: getValues(learned), reason: "" };
 }
 
-/** What a guest learned here, added to what the person has. The later answer counts. */
+/** What a guest learned here, added to what the person has. The later answer counts, but nobody goes back to the start of
+ * a verse that they have known for long. */
 export function join(own: Learned | undefined, guest: Learned): Learned {
 	const [here, there] = [getValues(own ?? EMPTY), getValues(guest)];
-	if (own && !here.removed && there.last_said_on <= here.last_said_on) return own;
+	if (own && !here.removed && (there.last_said_on <= here.last_said_on || there.step < here.step)) return own;
 	return change(own ?? EMPTY, there, guest.at);
 }

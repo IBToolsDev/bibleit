@@ -49,7 +49,7 @@ const found = computed(() =>
 		return read && read.chapter === read.lastChapter && hasPassage(bible.value!, read);
 	}),
 );
-const fault = computed(() => (/\d/.test(typed.value) ? __("No such passage in one chapter") : __("Type a passage, such as {0}", ["John 3:16"])));
+const fault = computed(() => (/\p{L}.*\d/u.test(typed.value) ? __("No such passage. It has to be in one chapter.") : __("Type a passage, such as {0}", ["John 3:16"])));
 const shown = computed(() => (typed.value.trim() ? found.value : STARTERS.slice(0, limit.value)));
 
 const words = ref<Record<string, string>>({});

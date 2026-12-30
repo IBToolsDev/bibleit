@@ -65,7 +65,7 @@ import type { Bible } from "@/data/bible";
 import { boot } from "@/data/boot";
 import { eraseAll } from "@/data/erase";
 import { deleteBible, hasBook, isLoading, loadWanted, wanted } from "@/data/library";
-import { onlyHereCount, otherCount as others, waitingCount as waiting } from "@/data/mine";
+import { keepWords, onlyHereCount, otherCount as others, waitingCount as waiting } from "@/data/mine";
 import { isGuest } from "@/data/notes";
 import { person, signOut } from "@/data/person";
 import { reminder, running } from "@/data/plans";
@@ -115,6 +115,6 @@ function keepBible(bible: Bible): void {
 }
 
 function drop(bible: Bible): void {
-	deleteBible(bible.name).catch(showError);
+	deleteBible(bible.name).then(keepWords, showError);
 }
 </script>

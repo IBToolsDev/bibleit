@@ -30,6 +30,7 @@ export interface Store<T> {
 	readOwn(): T;
 	/** Changes that wait for a signal. What the server refused waits for the person. */
 	waitingCount: ComputedRef<number>;
+	refusedCount: ComputedRef<number>;
 	/** What another person left here when they signed out. */
 	otherCount: ComputedRef<number>;
 	/** Whether to ask about what a guest has here: once for each person, and again when a guest has added more. */
@@ -80,6 +81,7 @@ export function makeStore<T extends object>(key: string, makeEmpty: () => T, get
 		},
 		readOwn: () => readAll()[person.user] ?? makeEmpty(),
 		waitingCount: computed(() => (person.user === GUEST ? 0 : getStates(own.value).filter(isUnsent).length)),
+		refusedCount: computed(() => getStates(own.value).filter((one) => one.isWaiting && one.reason).length),
 		otherCount: computed(() => {
 			const others = Object.keys(all.value).filter(isAnother);
 			return others.flatMap((user) => getStates(all.value[user])).filter((one) => one.isWaiting).length;

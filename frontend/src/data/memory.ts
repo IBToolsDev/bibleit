@@ -6,13 +6,13 @@ import { computed, ref } from "vue";
 import { get, isOffline } from "./api";
 import { type Bible, getChapter } from "./bible";
 import { boot, getOwnBible } from "./boot";
-import { addDays, getToday } from "./days";
+import { getToday } from "./days";
 import { keepInSync, makeStore } from "./kept";
 import { keepChapter } from "./library";
 import { person } from "./person";
 import { GUEST } from "./phone";
 import { getName } from "./readings";
-import { EMPTY, type Learned, type Row, answer as getAnswer, begin, change, getDue, getValues, join, settle, takeRow } from "./review";
+import { EMPTY, type Learned, type Row, answer as getAnswer, begin, change, getDays, getValues, join, settle, takeRow, undo } from "./review";
 import { answer, call, canSend, makeSync } from "./server";
 
 // The verses that the person learns: review.ts with the storage of the browser, the server and Vue.
@@ -23,7 +23,8 @@ type Kept = Record<string, Learned>;
 const store = makeStore<Kept>(
 	"bibleit-memory",
 	() => ({}),
-	(kept) => Object.values(kept).map((one) => ({ ...one, isWaiting: Boolean(one.changes) })),
+	// Nobody has to say whose a verse is that is gone again.
+	(kept) => Object.values(kept).map((one) => ({ ...one, at: isLearned(one) ? one.at : 0, isWaiting: Boolean(one.changes) })),
 	(kept) => {
 		for (const [key, learned] of Object.entries(kept)) {
 			if (learned.changes) learned.row = null;
@@ -33,7 +34,7 @@ const store = makeStore<Kept>(
 	},
 );
 const { all, own: kept, edit, readOwn } = store;
-export const { waitingCount: waitingVerseCount, otherCount: otherVerseCount, hasNewGuest: hasNewGuestVerses, declineGuest: declineGuestVerses } = store;
+export const { waitingCount: waitingVerseCount, refusedCount: refusedVerseCount, otherCount: otherVerseCount, hasNewGuest: hasNewGuestVerses, declineGuest: declineGuestVerses } = store;
 
 /* What the screens show */
 
@@ -43,7 +44,7 @@ export interface Verse {
 	passage: string;
 	bible: string;
 	step: number;
-	/** The day on which it comes. Of more than five in one day, some come tomorrow. */
+	/** The day on which it comes, which can be later than the day when it is due. */
 	comes: string;
 	reason: string;
 }
@@ -57,12 +58,11 @@ export const today = ref(getToday());
 export const verses = computed<Verse[]>(() => {
 	const learned = Object.entries(kept.value).filter(([, one]) => isLearned(one));
 	const values = learned.map(([, one]) => getValues(one));
-	const due = getDue(values, today.value);
+	const days = getDays(values, today.value);
 	const list = learned.map(([key, { reason }], place) => {
 		const [bible, passage] = key.split("/");
 		const { step, due_on } = values[place];
-		const comes = due_on > today.value ? due_on : due.includes(place) ? today.value : addDays(today.value, 1);
-		return { key, passage, bible, step, comes, reason, due_on };
+		return { key, passage, bible, step, comes: days[place], reason, due_on };
 	});
 	return list.sort((a, b) => (`${a.comes} ${a.due_on}` < `${b.comes} ${b.due_on}` ? -1 : 1));
 });
@@ -88,9 +88,13 @@ export function learn(bible: string, passage: string): string {
 	return key;
 }
 
-export function sayVerse(key: string, isKnown: boolean): void {
-	const changes = getAnswer(getValues(kept.value[key]), isKnown, getToday());
-	if (changes) save(key, (learned) => change(learned, changes, Date.now()));
+/** Keep an answer. What it gives takes the answer back, when it changed something. */
+export function sayVerse(key: string, isKnown: boolean): (() => void) | undefined {
+	const before = getValues(kept.value[key]);
+	const changes = getAnswer(before, isKnown, getToday());
+	if (!changes) return undefined;
+	save(key, (learned) => change(learned, changes, Date.now()));
+	return () => save(key, (learned) => change(learned, undo(before, changes), Date.now()));
 }
 
 export function setRemoved(key: string, removed: boolean): void {
@@ -116,7 +120,7 @@ export function startVerses(): void {
 	window.setInterval(readClock, 60_000);
 }
 
-/** Send what waits, then take what changed elsewhere. */
+/** Take what changed elsewhere, then send what waits. */
 const syncVerses = makeSync("bibleit-memory", async () => {
 	if (isOffline.value) return;
 	if (await canSend()) await exchange();
@@ -124,7 +128,7 @@ const syncVerses = makeSync("bibleit-memory", async () => {
 });
 
 /** Keep the chapters of the verses here. A slow download does not hold up what is sent. */
-const keepVerses = makeSync("bibleit-memory-ahead", async () => {
+export const keepVerses = makeSync("bibleit-memory-ahead", async () => {
 	for (const verse of verses.value) {
 		const bible = getBible(verse);
 		if (bible) await keepChapter(bible, getChapter(verse.passage)).catch(() => {});
@@ -132,7 +136,7 @@ const keepVerses = makeSync("bibleit-memory-ahead", async () => {
 });
 
 async function exchange(): Promise<void> {
-	if (!(await sendAll())) return;
+	// First, so that a verse that is new only on this phone does not begin again on the server.
 	const mine = await answer(() => get<Row[]>("memory.get_mine"));
 	if (mine.kind !== "ok") return;
 
@@ -143,13 +147,12 @@ async function exchange(): Promise<void> {
 	await sendAll();
 }
 
-/** Send every change. False when the server cannot be reached now. */
-async function sendAll(): Promise<boolean> {
+async function sendAll(): Promise<void> {
 	for (const [key, { changes, reason }] of Object.entries(readOwn())) {
 		if (!changes || reason) continue;
 		const [bible, passage] = key.split("/");
-		const answered = await answer(() => call<Row>("memory.save_verse", { bible, passage, ...changes, last_said_on: changes.last_said_on || undefined }));
-		if (answered.kind === "later") return false;
+		const answered = await answer(() => call<Row>("memory.save_verse", { bible, passage, ...changes, last_said_on: changes.last_said_on || undefined, instead_of: changes.instead_of || undefined }));
+		if (answered.kind === "later") return;
 		edit((own) => {
 			// Another window can end the session in the meantime.
 			if (!own[key]) return;
@@ -157,7 +160,6 @@ async function sendAll(): Promise<boolean> {
 			else if (answered.kind === "refused") own[key].reason = answered.reason;
 		});
 	}
-	return true;
 }
 
 /* Guests, and the end of a session */

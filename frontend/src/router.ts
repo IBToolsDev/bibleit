@@ -13,7 +13,14 @@ import { closeSheet, sheet } from "./ui";
 
 /** True while the browser goes back or forward. This listener has to come before the one of the router. */
 let isBack = false;
-window.addEventListener("popstate", () => {
+/** The number that the router gave to the open page in the history. */
+let position = -1;
+window.addEventListener("popstate", (event) => {
+	// From the entry that `openSheet` made for itself. The router would leave the app.
+	if (event.state?.position === position) {
+		event.stopImmediatePropagation();
+		return closeSheet();
+	}
 	isBack = true;
 	window.setTimeout(() => (isBack = false));
 });
@@ -38,6 +45,10 @@ router.beforeEach(() => {
 	if (!isBack || !sheet.open) return true;
 	closeSheet();
 	return false;
+});
+
+router.afterEach(() => {
+	position = window.history.state?.position ?? -1;
 });
 
 export default router;

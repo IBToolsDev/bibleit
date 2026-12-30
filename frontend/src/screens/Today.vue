@@ -33,7 +33,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			<Button size="lg" variant="subtle" class="big mt-3 px-6" :label="__('Learn')" @click="router.push('/learn')" />
 		</section>
 
-		<section v-if="bible && !cards.length && !dueVerses.length && passage" :aria-label="__('A short passage for today')">
+		<section v-if="bible && !cards.length && passage" :aria-label="__('A short passage for today')">
 			<h2 class="text-lg-medium text-ink-gray-6">{{ __("A short passage for today") }}</h2>
 			<RouterLink :to="`/${bible.name}/${passage}`" class="quote mt-1 block py-0.5 text-[2rem] leading-tight text-ink-gray-9" v-bind="language"><bdi>{{ getName(passage) }}</bdi></RouterLink>
 			<p v-if="words" class="quote mt-4 leading-[1.65] text-ink-gray-9 [font-size:var(--size)]" v-bind="language">{{ words }}</p>
@@ -93,7 +93,7 @@ const passage = computed(() => {
 });
 const words = ref("");
 watch(
-	() => bible.value && !cards.value.length && !dueVerses.value.length && passage.value,
+	() => bible.value && !cards.value.length && passage.value,
 	async (asked) => {
 		words.value = "";
 		if (!asked) return;

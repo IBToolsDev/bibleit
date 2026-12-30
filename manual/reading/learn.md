@@ -7,12 +7,12 @@ The app helps you to learn a verse by heart and to keep it. You read it, say it 
 
 ## Learn a verse
 
-1. Tap **Today** at the bottom of the page, and then **Learn a verse**.
+1. Tap **Today** at the bottom of the page, and then **Learn a verse**. When you already learn some, tap **Memory verses** first.
 2. Tap one of the verses in the list, or type a passage of your own, such as **Romans 8:28** or **Psalm 23**.
 3. **Read it**, aloud if you can, and tap **Next**.
 4. **First letters** shows only how each word begins. Say the verse with this help, and tap **Next**.
-5. **From memory** shows nothing. Say the verse, then tap **Tap to look** to see whether you were right.
-6. Tap **I knew it** or **Not yet**.
+5. **From memory** shows nothing. Say the verse, then tap the gray field to see whether you were right.
+6. Tap **I knew it** or **Not yet**. **Undo** takes a wrong tap back.
 
 You can also learn what you are reading: tap a verse in the Bible, and then **Learn**.
 

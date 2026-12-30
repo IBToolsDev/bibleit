@@ -31,11 +31,11 @@ import { getOwnBible } from "@/data/boot";
 import { loadWords } from "@/data/library";
 import { type Verse, getBible, getVerse, getVerseName, learn, setRemoved } from "@/data/memory";
 import { __ } from "@/data/translate";
-import { getDayText, getLearnRoute } from "@/learn";
+import { getDayText, getLearnRoute, openings } from "@/learn";
 import AddVerse from "@/parts/AddVerse.vue";
 import Credit from "@/parts/Credit.vue";
 import FormSheet from "@/parts/FormSheet.vue";
-import { closeSheet, sheet } from "@/ui";
+import { closeSheet, moveTo, sheet } from "@/ui";
 
 const router = useRouter();
 /** It stays while the sheet slides away after Remove. */
@@ -62,6 +62,9 @@ watch(
 function open(key: string): void {
 	closeSheet();
 	router.push(getLearnRoute(key));
+	// The list of all verses is further down on the same page.
+	openings.value++;
+	moveTo(0);
 }
 const begin = (passage: string) => open(learn(getOwnBible()!.name, passage));
 

@@ -37,6 +37,15 @@ test("a change that comes during a request still waits", () => {
 	assert.deepEqual(getDone(phone).sort(), ["1.1", "3.1"]);
 });
 
+test("a plan that is stopped during a request stays stopped", () => {
+	const server = new Server();
+	let phone = change(EMPTY, { ...tick("1.1"), on: "2026-12-29", removed: false }, 1);
+	const sent = phone.changes!;
+	phone = change(phone, { ticks: {}, on: "2026-12-30", removed: true }, 2);
+	phone = settle(phone, sent, server.save(sent));
+	assert.deepEqual(phone.changes, { ticks: {}, on: "2026-12-30", removed: true });
+});
+
 test("a refused change goes again with the next one", () => {
 	const refused = { ...change(EMPTY, tick("1.1"), 1), reason: "No." };
 	assert.equal(change(refused, tick("2.1"), 2).reason, "");

@@ -206,6 +206,7 @@ async function arrive(): Promise<void> {
 /* Done stands where the passage of the plan ends: often long before its chapter does. */
 const end = ref<HTMLElement>();
 const endPlace = document.createElement("div");
+endPlace.className = "indent-0";
 const lastVerse = computed(() => {
 	const passage = readPassage([finished.value?.passage, findReading(chapter.value!)?.passage].find((one) => one && findChapter([one], chapter.value!)));
 	return passage?.lastVerse && `${passage.book}.${passage.lastChapter}` === chapter.value ? passage.lastVerse : 0;
@@ -214,9 +215,11 @@ watch(
 	[page, lastVerse],
 	async () => {
 		await nextTick();
-		const node = getVerseNodes().filter((one) => getSpan(one.dataset.v!)[0] <= lastVerse.value).at(-1);
-		const block = node && Array.from(words.value!.children).find((one) => one.contains(node));
-		if (block) block.after(endPlace);
+		const nodes = getVerseNodes();
+		const at = nodes.filter((one) => getSpan(one.dataset.v!)[0] <= lastVerse.value).length - 1;
+		const block = Array.from(words.value?.children ?? []).find((one) => at >= 0 && one.contains(nodes[at]));
+		// The paragraph can go on for a long time after the passage.
+		if (block) (block.contains(nodes[at + 1]) ? nodes[at] : block).after(endPlace);
 		else end.value?.append(endPlace);
 	},
 	{ immediate: true },
