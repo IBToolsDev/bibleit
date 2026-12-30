@@ -103,7 +103,7 @@ import { choose, getPlan, getTicks, groups, hasGroups, saveTogether, syncPlans, 
 import { getOpen, getPassages } from "@/data/readings";
 import { isEnded } from "@/data/server";
 import { __ } from "@/data/translate";
-import { getFinished, getLeaders, getLongDay, getStepNames, useAct } from "@/group";
+import { getFinished, getLeaders, getLongDay, getStepNames, getVerseBible, useAct } from "@/group";
 import { getLearnRoute } from "@/learn";
 import Drawing from "@/parts/Drawing.vue";
 import GroupVerse from "@/parts/GroupVerse.vue";
@@ -166,7 +166,7 @@ watch(
 	{ immediate: true },
 );
 /** From now on it is a verse of the person, whatever the leader changes. */
-const learnIt = () => router.push(getLearnRoute(learn(verse.value!.bible, verse.value!.passage)));
+const learnIt = () => router.push(getLearnRoute(learn(getVerseBible(verse.value!)!.name, verse.value!.passage)));
 
 watch(
 	() => props.name,

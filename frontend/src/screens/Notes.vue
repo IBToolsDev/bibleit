@@ -27,12 +27,12 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 			<ul class="mt-2 divide-y divide-outline-gray-1 border-t border-outline-gray-1">
 				<li v-for="mark in found.slice(0, limit)" :key="mark.name">
-					<RouterLink :to="`/${mark.bible}/${mark.passage}`" class="-mx-3 block rounded-5 px-3 py-4 hover:bg-surface-gray-2">
+					<RouterLink :to="`/${(getBible(mark) ?? getOwnBible())?.name ?? mark.bible}/${mark.passage}`" class="-mx-3 block rounded-5 px-3 py-4 hover:bg-surface-gray-2">
 						<span class="flex items-center gap-2 text-lg-semibold text-ink-gray-9">
 							<span v-if="mark.color" class="flex shrink-0 gap-1">
 								<span v-for="{ value, label } in getColors(mark)" :key="value" class="size-3.5 rounded-full border border-outline-gray-3" :class="`is-${value}`" role="img" :aria-label="label" />
 							</span>
-							<bdi class="min-w-0 flex-1">{{ getTitle(mark) }}</bdi>
+							<span class="min-w-0 flex-1"><bdi>{{ getTitle(mark) }}</bdi> <bdi v-if="boot.bibles.length > 1 || !getBible(mark)" class="ms-1 text-base text-ink-gray-6">{{ getBible(mark)?.short_title ?? mark.bible.toUpperCase() }}</bdi></span>
 							<time class="shrink-0 text-base text-ink-gray-6" :datetime="mark.changed">{{ writeDay(mark.changed) }}</time>
 						</span>
 						<span v-if="mark.note" dir="auto" class="mt-1.5 line-clamp-6 whitespace-pre-line text-p-lg text-ink-gray-9">{{ texts.get(mark.name) }}</span>
@@ -64,14 +64,15 @@ import { Button, TextInput } from "frappe-ui";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { onBeforeRouteLeave } from "vue-router";
 
-import { type Bible, getReference } from "@/data/bible";
-import { boot } from "@/data/boot";
+import type { Bible } from "@/data/bible";
+import { boot, findBible, getOwnBible } from "@/data/boot";
 import { hasColor } from "@/data/colors";
 import { getKeptWords } from "@/data/library";
 import { getText } from "@/data/note";
 import { isGuest, marks, secondNotes } from "@/data/notes";
 import { BOOKS, EXTRA_BOOKS, readPassage } from "@/data/passages";
 import type { Mark } from "@/data/phone";
+import { getName } from "@/data/readings";
 import { fold } from "@/data/search";
 import { __ } from "@/data/translate";
 import Drawing from "@/parts/Drawing.vue";
@@ -79,12 +80,11 @@ import KeptHere from "@/parts/KeptHere.vue";
 import TopBar from "@/parts/TopBar.vue";
 import { colors, isPhone, moveTo, openSheet, showError } from "@/ui";
 
-const getBible = (mark: Mark): Bible | undefined => boot.bibles.find((bible) => bible.name === mark.bible);
-/** A note stays when its Bible is gone from the site. Then it shows the passage in its short form. */
+const getBible = (mark: Mark): Bible | undefined => findBible(mark.bible);
+/** A note stays when its Bible is gone from the site. Then another Bible names the passage and opens it. */
 function getTitle(mark: Mark): string {
-	const bible = getBible(mark);
-	const passage = readPassage(mark.passage)!;
-	return bible?.books.some((book) => book.code === passage.book) ? getReference(bible, passage) : mark.passage;
+	const bible = getBible(mark) ?? getOwnBible();
+	return bible ? getName(bible, mark.passage) : mark.passage;
 }
 
 const getColors = (mark: Mark) => colors.value.filter(({ value }) => hasColor(mark, value));
@@ -131,7 +131,7 @@ async function saveAll(): Promise<void> {
 		const parts = await Promise.all(
 			marks.value.map(async (mark) => {
 				const label = getColors(mark).map((one) => one.label).join(", ");
-				return [`${getTitle(mark)}, ${getBible(mark)?.title ?? mark.bible}`, label, await getWords(mark), texts.value.get(mark.name)].filter(Boolean).join("\n");
+				return [`${getTitle(mark)}, ${getBible(mark)?.title ?? mark.bible.toUpperCase()}`, label, await getWords(mark), texts.value.get(mark.name)].filter(Boolean).join("\n");
 			}),
 		);
 		const link = document.createElement("a");
