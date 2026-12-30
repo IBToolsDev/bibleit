@@ -6,7 +6,7 @@ you add a doctype, a field, a hook, an endpoint or a page.
 
 Bibleit is a [Frappe](https://frappe.io/framework) app for reading, studying and learning the Bible. The
 Python package is `bibleit`, and the name of every doctype starts with "Bit ". Work on it has just started:
-a site manager adds the KJV and the cross-references, and everyone reads at `/read`.
+a site manager adds the KJV, the BSB and the cross-references, and everyone reads at `/read`.
 
 ## Where things are
 
@@ -15,7 +15,7 @@ a site manager adds the KJV and the cross-references, and everyone reads at `/re
 | `bibleit/bibleit/doctype/` | The doctypes. Bit Work is a Bible or the cross-references, Bit Part one chapter of it, Bit Plan a reading plan, and Bit Settings has the choices for the whole site. |
 | `bibleit/passages.py`, `frontend/src/data/passages.ts` | Read and write a passage. See [Passages](#passages). |
 | `bibleit/library/` | The Bibles: `can_read` says who may read one. `usfm.py` makes the HTML of each chapter from a Bible file, `words.py` reads the words of a verse out of it, and `search.py` finds them. `cross_references.py` reads the lists of related passages. `importer.py` loads a Bible or these lists in a background job, and `names.py` finds the passage that a person types. |
-| `bibleit/library/catalog.json`, `bibleit/library/texts/` | What a site can add, and the files, unchanged and with a notice. So far the KJV and the cross-references of openbible.info. |
+| `bibleit/library/catalog.json`, `bibleit/library/texts/` | What a site can add, and the files, unchanged and with a notice. So far the KJV, the BSB (Berean Standard Bible) and the cross-references of openbible.info. |
 | `bibleit/www/read.py`, `bibleit/templates/read/` | The page `/read` and every address under it, with the words in it, also for whoever has no JavaScript. |
 | `bibleit/plans/` | The reading plans that come with the app, and what a person reads next. See [Reading plans](#reading-plans). |
 | `bibleit/jobs/` | `reminders.py`: the email that a reading waits, looked at each hour. |
@@ -42,10 +42,13 @@ a site manager adds the KJV and the cross-references, and everyone reads at `/re
   so every endpoint and page asks it first. It looks at `version`: a Bible can be read from its first load on, also
   while a newer text is on its way.
 - **The code of a Bible never changes.** It is the name of the Bit Work and part of every address. `kjv` is
-  eBible's `eng-kjv2006` on every site.
+  eBible's `eng-kjv2006` on every site, and `bsb` its `engbsb`.
 - **The words of a Bible never change.** Code that reads a Bible file changes its form and never its words. Many
   names of Bibles belong to somebody, and a changed copy may not carry the name.
 - **No Bible is called recommended,** in no text and no label. The app never changes a person's Bible for them.
+- **A Bible with other verse numbers than the KJV cannot come yet.** Marks, plans, memory verses, groups and related
+  passages keep one number for every Bible, and two Bibles stand side by side by it. So such a Bible first needs a way
+  to carry a passage from one numbering to the other, in Python and in the app. `tests/test_bibles.py` stops it.
 - **Only free Bibles:** public domain, CC BY or CC BY-SA. The license decides, never taste.
 - **A guest endpoint has `@rate_limit` below `@frappe.whitelist`,** or Frappe 17 does not load the module. Everyone in
   a church can have one address, so choose a limit for all of them together.
@@ -98,6 +101,19 @@ page need a build.
 - These files have twins in Python with the same cases: `names.ts`, `search.ts`, `words.ts` and `passages.ts`.
   No expression in them looks behind itself, because older iPhones refuse the whole file for one.
 - `frontend/src/drawings/README.md` has the rules for the small drawings.
+
+## More than one Bible
+
+- **`myBible` in `data/settings.ts` is the one owner of a person's Bible,** and `data/mybible.ts` alone decides when it
+  changes. Whatever needs a Bible that no address names asks `getOwnBible()` of `data/boot.ts`.
+- **What somebody chooses on a device stays there.** `bit_bible`, a default of the user, only tells their other devices
+  and the page without JavaScript.
+- **A mark lies on a verse and not in a Bible.** So look for it by its passage, and let the Bible only decide between two.
+- **A Bible can leave out a verse** that older copies lack. Then `loadWords` gives `""`, and no key while the answer has
+  not come. Say "Not in this translation" only for the first.
+- **Two Bibles side by side are two chapters, cut into rows by `data/rows.ts`.** No word may be lost, doubled or moved:
+  `rows.test.ts` reads every chapter of the KJV and the BSB. `?with=` names the second Bible, and each link inside Read
+  has to carry it on. `data-work` says whose words a column has.
 
 ## Private records
 
@@ -195,8 +211,8 @@ Notes and highlights (Bit Mark), how far a person is in a plan (Bit Plan Progres
   regular expression in it may run over the next marker, or a broken file costs minutes.
 - **A Bible loads in one step or not at all.** `importer.store` is one transaction, so a load that fails or a worker
   that dies leaves the old text, and a second load gives the same rows. Add no commit in the middle.
-- **A new rule for a marker needs a test** that fails without it. `tests/test_kjv.py` compares every word and every
-  letter of the KJV with its file.
+- **A new rule for a marker needs a test** that fails without it. `tests/test_bibles.py` compares every word and every
+  letter of each Bible in the catalog with its file. A new Bible needs a line in its `FOUND`.
 - **The search has one rule on the server and on the phone.** The phone searches a Bible that it holds as a whole, and
   asks `api/library.py` for every other. The cases are in `bibleit/tests/cases/search.json`.
 
