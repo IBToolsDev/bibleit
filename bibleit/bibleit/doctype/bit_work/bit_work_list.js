@@ -1,9 +1,10 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
-function get_bible_row({ code, title, short_title, license, is_here }) {
+function get_bible_row({ code, title, short_title, license, is_here }, is_ticked) {
 	const escape = frappe.utils.escape_html;
-	const box = `<input type="checkbox" class="mt-1" data-code="${escape(code)}" checked>`;
+	const checked = is_ticked ? "checked" : "";
+	const box = `<input type="checkbox" class="mt-1" data-code="${escape(code)}" ${checked}>`;
 	const state = `<span class="indicator-pill green">${__("On this site")}</span>`;
 	return `<label class="d-flex align-items-start py-2 mb-0" style="gap: var(--margin-sm)">
 		${is_here ? "" : box}
@@ -17,6 +18,12 @@ function get_bible_row({ code, title, short_title, license, is_here }) {
 
 async function add_bibles(listview) {
 	const bibles = await frappe.xcall("bibleit.api.library.get_catalog", {}, "GET");
+	// A new site begins with one Bible. Whoever adds another one chooses it.
+	const first = bibles.find(({ kind }) => kind === "Bible");
+	const has_bible = bibles.some(({ kind, is_here }) => kind === "Bible" && is_here);
+	const is_ticked = (bible) => bible.kind !== "Bible" || (bible === first && !has_bible);
+	const rows = bibles.map((bible) => get_bible_row(bible, is_ticked(bible)));
+
 	const dialog = new frappe.ui.Dialog({
 		title: __("Add Bibles"),
 		fields: [
@@ -24,8 +31,8 @@ async function add_bibles(listview) {
 				fieldtype: "HTML",
 				fieldname: "bibles",
 				options: `<p class="text-muted small">${__(
-					"The King James Version comes with Bibleit, and so do the lists of related passages for each verse. More Bibles will follow."
-				)}</p>${bibles.map(get_bible_row).join("")}`,
+					"These Bibles come with Bibleit, and so do the lists of related passages for each verse. You can add another one later."
+				)}</p>${rows.join("")}`,
 			},
 		],
 		primary_action_label: __("Get"),
