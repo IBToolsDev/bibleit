@@ -66,7 +66,7 @@ export async function loadChapter(bible: Work, chapter: string): Promise<string>
 	return chapters.get(key)!.html;
 }
 
-/** The words of a passage of verses, when all its chapters are on this phone. */
+/** The words of a passage, when all its chapters are on this phone. */
 export async function getKeptWords(bible: Bible, passage: string): Promise<string | undefined> {
 	const asked = readPassage(passage)!;
 	const pages = new Map<number, string>();
@@ -79,7 +79,7 @@ export async function getKeptWords(bible: Bible, passage: string): Promise<strin
 	return getQuote(getWords(pages, asked));
 }
 
-/** The words of passages: from this phone, and the rest from the server. What no answer came for is left out. */
+/** The words of passages of verses: from this phone, and the rest from the server. What no answer came for is left out. */
 export async function loadWords(bible: Bible, passages: string[]): Promise<Record<string, string>> {
 	const kept = await Promise.all(passages.map(async (passage) => [passage, await getKeptWords(bible, passage)] as const));
 	const missing = kept.filter(([, words]) => words === undefined).map(([passage]) => passage);
@@ -104,7 +104,8 @@ export async function keepRelated(chapter: string): Promise<void> {
 	if (boot.cross_references && BOOKS.includes(book)) await loadBook(boot.cross_references, book);
 }
 
-async function loadBook(bible: Work, book: string): Promise<void> {
+/** Get a whole book, unless it is here. */
+export async function loadBook(bible: Work, book: string): Promise<void> {
 	if (hasBook(bible, book)) return;
 	const key = `${bible.name}/${book}`;
 	const version = await loadPassage(bible, book, 120);

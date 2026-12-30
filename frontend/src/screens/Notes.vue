@@ -2,12 +2,7 @@
 and is licensed under MIT No Attribution (MIT-0). -->
 
 <template>
-	<header class="sticky top-0 z-10 border-b border-outline-gray-1 bg-surface-base pt-[env(safe-area-inset-top)] print:hidden">
-		<div class="flex min-h-[52px] items-center px-1.5">
-			<h1 class="flex-1 ps-3.5 text-xl-semibold text-ink-gray-9">{{ __("Notes") }}</h1>
-			<YouButton v-if="isMobile" />
-		</div>
-	</header>
+	<TopBar :title="__('Notes')" />
 
 	<div class="mx-auto w-full max-w-[40rem] px-6 pb-28 pt-5 lg:pb-14 lg:pt-10">
 		<div v-if="!marks.length" class="py-12 text-center">
@@ -78,8 +73,8 @@ import { fold } from "@/data/search";
 import { __ } from "@/data/translate";
 import Drawing from "@/parts/Drawing.vue";
 import KeptHere from "@/parts/KeptHere.vue";
-import YouButton from "@/parts/YouButton.vue";
-import { colors, isMobile, isPhone, moveTo, openSheet, showError } from "@/ui";
+import TopBar from "@/parts/TopBar.vue";
+import { colors, isPhone, moveTo, openSheet, showError } from "@/ui";
 
 const getBible = (mark: Mark): Bible | undefined => boot.bibles.find((bible) => bible.name === mark.bible);
 /** A note stays when its Bible is gone from the site. Then it shows the passage in its short form. */

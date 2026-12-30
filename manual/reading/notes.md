@@ -1,7 +1,7 @@
 ---
 title: Highlight and Write Notes
 emoji: ✏️
-sidebar_position: 4
+sidebar_position: 5
 ---
 Tap a verse, and the colors and the button **Note** show at the foot of the page. To take more verses, tap the last one too.
 

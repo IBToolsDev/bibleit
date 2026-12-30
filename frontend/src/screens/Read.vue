@@ -33,6 +33,9 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				<span class="py-1">{{ address.message }}</span>
 				<RouterLink v-if="address.link" class="link text-base-medium" :to="address.link.to">{{ address.link.label }}</RouterLink>
 			</p>
+			<button v-else-if="nextReading" type="button" class="flex min-h-11 w-full items-center justify-center gap-1.5 border-t border-outline-gray-1 px-4 text-base text-ink-gray-7 hover:text-ink-gray-9" @click="openReading()">
+				<bdi>{{ __("Next: {0}", [getName(address.bible, nextReading.open[0])]) }}</bdi><span class="lucide-arrow-right size-4 rtl:-scale-x-100" aria-hidden="true" />
+			</button>
 		</header>
 
 		<div class="mx-auto w-full max-w-[40rem] px-6 pb-28 pt-6 lg:pb-14 lg:pt-10" :style="{ paddingBottom: room ? `${room}px` : '' }">
@@ -52,6 +55,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			<p v-else class="is-late flex items-center gap-2.5 text-p-lg text-ink-gray-7" role="status"><LoadingIndicator class="size-4" />{{ __("Waiting for the signal") }}</p>
 
 			<div class="mt-8">
+				<ReadingEnd v-if="page" :bible="address.bible.name" :chapter="chapter!" />
 				<nav class="flex flex-wrap items-stretch gap-2.5 print:hidden" :aria-label="__('Chapters')">
 					<RouterLink v-if="before" :to="`/${address.bible.name}/${before}`" class="flex min-h-14 min-w-14 items-center justify-center rounded-6 bg-surface-gray-2 text-ink-gray-7 hover:bg-surface-gray-3" :aria-label="getChapterTitle(address.bible, before)">
 						<span class="lucide-arrow-left size-5 rtl:-scale-x-100" aria-hidden="true" />
@@ -85,12 +89,15 @@ import { dress, getSpan } from "@/data/dress";
 import { hasBook, keepRelated, loadChapter } from "@/data/library";
 import { COLORS, marks } from "@/data/notes";
 import { readPassage, writePassage } from "@/data/passages";
+import { choose, findReading, finished, running } from "@/data/plans";
+import { findChapter, getName } from "@/data/readings";
 import { getStop, keepStop, place, text } from "@/data/settings";
 import { __ } from "@/data/translate";
 import { getQuote, getVerses } from "@/data/words";
 import Credit from "@/parts/Credit.vue";
 import Drawing from "@/parts/Drawing.vue";
 import Foot from "@/parts/Foot.vue";
+import ReadingEnd from "@/parts/ReadingEnd.vue";
 import Row from "@/parts/Row.vue";
 import VerseFoot from "@/parts/VerseFoot.vue";
 import YouButton from "@/parts/YouButton.vue";
@@ -131,6 +138,18 @@ const language = computed(() => ({ lang: address.value?.bible.language, dir: add
 const before = computed(() => address.value && getNeighbor(address.value.bible, chapter.value!, -1));
 const after = computed(() => address.value && getNeighbor(address.value.bible, chapter.value!, 1));
 const booksHere = computed(() => address.value?.bible.books.filter((book) => hasBook(address.value!.bible, book.code)) ?? []);
+
+/* The quiet line to the next reading of a plan, while the chapter belongs to none. */
+const nextReading = computed(() => {
+	const isIn = findReading(chapter.value!) || (finished.value && findChapter([finished.value.passage], chapter.value!));
+	const first = running.value.find((one) => one.next);
+	return !isIn && first ? { plan: first.name, ...first.next! } : undefined;
+});
+function openReading(): void {
+	const { plan, step, open } = nextReading.value!;
+	choose(plan, step);
+	router.push(`/${address.value!.bible.name}/${open[0]}`);
+}
 
 /* The words */
 const html = ref("");

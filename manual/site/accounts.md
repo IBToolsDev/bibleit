@@ -1,7 +1,7 @@
 ---
 title: Tell People About It
 emoji: 📣
-sidebar_position: 3
+sidebar_position: 4
 ---
 People need only one thing from you: the address. Open **Settings** on the left, and look at **People's Accounts** at the bottom.
 
@@ -12,14 +12,14 @@ People need only one thing from you: the address. Open **Settings** on the left,
 
 ## Accounts
 
-Reading needs no account. People need one to keep their notes and highlights when they change phones, and to have them on more than one device. Without an account, notes stay on the one phone.
+Reading needs no account. People need one to keep their notes, highlights and plans when they change phones, and to have them on more than one device. Without an account, all of it stays on the one phone.
 
 **Settings** shows whether your website is ready for it:
 
 | It says | What to do |
 | --- | --- |
 | **Nobody can sign up yet** | Tap **Open Website Settings** and turn off **Disable signups**. Or leave it on and add the people yourself, each with a password. |
-| **This site cannot send email yet** | Tap **Open Email Accounts** and add the account that your website sends email from. Without it nobody can confirm a new account or get a new password. |
+| **This site cannot send email yet** | Tap **Open Email Accounts** and add the account that your website sends email from. Without it nobody can confirm a new account, get a new password or have a [reminder](../reading/plans.md). |
 
 A line with **Ready** needs nothing from you.
 

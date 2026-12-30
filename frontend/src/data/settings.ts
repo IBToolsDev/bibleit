@@ -16,11 +16,13 @@ export function readKept<T>(key: string): T | null {
 	}
 }
 
-export function keep(key: string, value: unknown): void {
+/** False when there is no storage, or a full one. */
+export function keep(key: string, value: unknown): boolean {
 	try {
 		localStorage.setItem(key, JSON.stringify(value));
+		return true;
 	} catch {
-		// No storage, or a full one.
+		return false;
 	}
 }
 

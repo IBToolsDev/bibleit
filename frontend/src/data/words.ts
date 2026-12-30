@@ -35,13 +35,13 @@ export function getVerses(chapterHtml: string): Map<string, string> {
 	return verses;
 }
 
-/** The words of a passage of verses, from the HTML of its chapters. A joined verse counts for each of its numbers. */
+/** The words of a passage, from the HTML of its chapters. A joined verse counts for each of its numbers. */
 export function getWords(chapters: Map<number, string>, { chapter, verse, lastChapter, lastVerse }: Passage): string {
 	const words: string[] = [];
 	for (let number = chapter; number <= lastChapter; number++) {
 		for (const [label, text] of getVerses(chapters.get(number) ?? "")) {
 			const [first, last = first] = label.split("-").map(Number);
-			if ((number > chapter || last >= verse!) && (number < lastChapter || first <= lastVerse!)) words.push(text);
+			if ((number > chapter || last >= (verse ?? 1)) && (number < lastChapter || first <= (lastVerse ?? Infinity))) words.push(text);
 		}
 	}
 	return words.join(" ");

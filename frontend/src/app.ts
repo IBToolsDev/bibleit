@@ -12,6 +12,7 @@ import { getSpan } from "./data/dress";
 import { loadWanted } from "./data/library";
 import { hasNewGuestMarks, startNotes } from "./data/notes";
 import { startPlace } from "./data/place";
+import { hasNewGuestPlans, startPlans } from "./data/plans";
 import { keepStop } from "./data/settings";
 import { __, translation } from "./data/translate";
 import router from "./router";
@@ -23,8 +24,10 @@ export function mountApp(): void {
 	createApp(App).use(router).use(translation).mount("#app");
 
 	startNotes()
-		.then(hasNewGuestMarks)
-		.then((isNew) => isNew && openSheet("mine"))
+		.then(async () => {
+			startPlans();
+			if ((await hasNewGuestMarks()) || hasNewGuestPlans()) openSheet("mine");
+		})
 		.catch(showError)
 		.finally(() =>
 			startPlace((bible, passage) =>

@@ -3,7 +3,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 <template>
 	<FormSheet name="signin" typing :title="isEnded ? __('Sign in again') : __('Sign in')">
-		<p v-if="isEnded && waitingCount" class="mb-4 text-p-lg text-ink-gray-7">{{ isPhone ? __("Nothing is lost. What you wrote waits on this phone.") : __("Nothing is lost. What you wrote waits on this device.") }}</p>
+		<p v-if="isEnded && waiting" class="mb-4 text-p-lg text-ink-gray-7">{{ isPhone ? __("Nothing is lost. What you wrote waits on this phone.") : __("Nothing is lost. What you wrote waits on this device.") }}</p>
 		<form id="sign-in" class="grid gap-4" @submit.prevent="submit()">
 			<TextInput v-model="email" type="email" size="lg" class="tall" :label="__('Email')" autocomplete="username" autocapitalize="none" enterkeyhint="next" required />
 			<TextInput v-model="password" :type="isShown ? 'text' : 'password'" size="lg" class="tall [&_input]:pe-12" :label="__('Password')" autocomplete="current-password" enterkeyhint="go" required>
@@ -25,23 +25,27 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		</template>
 	</FormSheet>
 
-	<FormSheet name="mine" :title="guestCount === 1 ? __('Add 1 note to your account?') : __('Add {0} notes to your account?', [guestCount])">
-		<p class="text-p-lg text-ink-gray-8">{{ isPhone ? __("Made on this phone before you signed in.") : __("Made on this device before you signed in.") }}</p>
+	<FormSheet name="mine" :title="__('Add this to your account?')">
+		<ul class="text-p-lg text-ink-gray-9">
+			<li v-if="guestCount">{{ guestCount === 1 ? __("1 note or highlight") : __("{0} notes and highlights", [guestCount]) }}</li>
+			<li v-if="guestPlanCount">{{ guestPlanCount === 1 ? __("1 reading plan") : __("{0} reading plans", [guestPlanCount]) }}</li>
+		</ul>
+		<p class="mt-2 text-p-lg text-ink-gray-8">{{ isPhone ? __("Made on this phone before you signed in.") : __("Made on this device before you signed in.") }}</p>
 		<p class="mt-2 text-p-base text-ink-gray-7">{{ __("With “Not mine”, nothing is sent. It stays here for whoever uses the app without an account.") }}</p>
 		<template #actions>
 			<div class="grid grid-cols-2 gap-2.5">
-				<Button size="lg" variant="outline" class="big" :label="__('Not mine')" @click="answerMine(declineGuestMarks)" />
-				<Button size="lg" variant="solid" class="big" :label="__('Add')" @click="answerMine(addGuestMarks)" />
+				<Button size="lg" variant="outline" class="big" :label="__('Not mine')" @click="answerMine(false)" />
+				<Button size="lg" variant="solid" class="big" :label="__('Add')" @click="answerMine(true)" />
 			</div>
 		</template>
 	</FormSheet>
 
 	<FormSheet name="signout" :title="__('Sign out')">
-		<p v-if="waitingCount" class="text-p-lg text-ink-gray-8">
-			{{ waitingCount === 1 ? __("1 change is not sent yet.") : __("{0} changes are not sent yet.", [waitingCount]) }}
+		<p v-if="waiting" class="text-p-lg text-ink-gray-8">
+			{{ waiting === 1 ? __("1 change is not sent yet.") : __("{0} changes are not sent yet.", [waiting]) }}
 			{{ isPhone ? __("What you wrote stays on this phone until you sign in again.") : __("What you wrote stays on this device until you sign in again.") }}
 		</p>
-		<p v-else class="text-p-lg text-ink-gray-8">{{ isPhone ? __("Your notes go from this phone and stay in your account.") : __("Your notes go from this device and stay in your account.") }}</p>
+		<p v-else class="text-p-lg text-ink-gray-8">{{ isPhone ? __("Your notes and plans go from this phone and stay in your account.") : __("Your notes and plans go from this device and stay in your account.") }}</p>
 		<ErrorMessage class="mt-3" :message="error" />
 		<template #actions>
 			<Button size="lg" variant="solid" class="big w-full" :label="__('Sign out')" :loading="isBusy" @click="leave()" />
@@ -51,17 +55,19 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 <script setup lang="ts">
 import { Button, ErrorMessage, TextInput } from "frappe-ui";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 
 import { ApiError } from "@/data/api";
 import { boot } from "@/data/boot";
 import { addGuestMarks, declineGuestMarks, forgetNotes, guestCount, waitingCount } from "@/data/notes";
+import { addGuestPlans, declineGuestPlans, forgetPlans, guestPlanCount, waitingPlanCount } from "@/data/plans";
 import { forgetPerson, getSignInPage, signIn, signOut } from "@/data/person";
 import { isEnded } from "@/data/server";
 import { __ } from "@/data/translate";
 import FormSheet from "@/parts/FormSheet.vue";
 import { closeSheet, isPhone, sheet, showError } from "@/ui";
 
+const waiting = computed(() => waitingCount.value + waitingPlanCount.value);
 const email = ref("");
 const password = ref("");
 const isShown = ref(false);
@@ -94,8 +100,15 @@ async function submit(): Promise<void> {
 	}
 }
 
-function answerMine(action: () => Promise<void>): void {
-	action().then(closeSheet, showError);
+async function answerMine(isMine: boolean): Promise<void> {
+	try {
+		if (isMine) addGuestPlans();
+		else declineGuestPlans();
+		await (isMine ? addGuestMarks() : declineGuestMarks());
+		closeSheet();
+	} catch (failure) {
+		showError(failure);
+	}
 }
 
 async function leave(): Promise<void> {
@@ -103,6 +116,7 @@ async function leave(): Promise<void> {
 	try {
 		if (!isEnded.value) await signOut();
 		await forgetNotes();
+		forgetPlans();
 		forgetPerson();
 		window.location.assign("/read");
 	} catch (failure) {
