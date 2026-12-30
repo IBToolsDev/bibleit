@@ -262,7 +262,10 @@ watch(
 		if (!address.value) return;
 		if (tapped.value.bible.name !== tappedWork.value) note.value = 0;
 		if (!html.value) return;
+		// Whoever works with the keys goes on at the same verse.
+		const from = document.activeElement?.closest<HTMLElement>("[data-v]")?.dataset.v;
 		await arrive();
+		if (from) getVerseNodes().find((node) => node.dataset.v === from)?.querySelector<HTMLElement>(".number")?.focus({ preventScroll: true });
 		if (picked.value) await keepInSight();
 	},
 );
