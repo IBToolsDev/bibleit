@@ -219,6 +219,14 @@ msgstr "Unos tres capítulos al día"
 msgid "Account"
 msgstr "Cuenta"
 
+#: bibleit/library/catalog.json:1
+msgid "Adapted from Aquifer Open Bible Dictionary, © 2026 Mission Mutual, from https://catalog.aquifer.bible. This work is an adaptation of Tyndale Open Bible Dictionary © 2023 Tyndale House Publishers, licensed under the CC BY-SA 4.0 license. The adaptation, Aquifer Open Bible Dictionary, was created by Mission Mutual and is also licensed under CC BY-SA 4.0. Bibleit changed the form and the links, and no words. The license is at https://creativecommons.org/licenses/by-sa/4.0/."
+msgstr "Adaptado de Aquifer Open Bible Dictionary, © 2026 Mission Mutual, de https://catalog.aquifer.bible. Esta obra es una adaptación de Tyndale Open Bible Dictionary © 2023 Tyndale House Publishers, con la licencia CC BY-SA 4.0. La adaptación, Aquifer Open Bible Dictionary, fue creada por Mission Mutual y también tiene la licencia CC BY-SA 4.0. Bibleit cambió la forma y los enlaces, pero ninguna palabra. La licencia está en https://creativecommons.org/licenses/by-sa/4.0/."
+
+#: bibleit/library/catalog.json:1
+msgid "Adapted from Tyndale Open Study Notes. The original work by Tyndale House Publishers is available for free at https://www.tyndaleopenresources.com. © 2022 Tyndale House Publishers. Bibleit changed the form and the links, and no words. The license is CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/."
+msgstr "Adaptado de Tyndale Open Study Notes. La obra original, de Tyndale House Publishers, está disponible gratis en https://www.tyndaleopenresources.com. © 2022 Tyndale House Publishers. Bibleit cambió la forma y los enlaces, pero ninguna palabra. La licencia es CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/."
+
 #: frontend/src/sheets/SignInSheets.vue:39
 msgid "Add"
 msgstr "Agregar"
@@ -280,6 +288,11 @@ msgstr "Otro líder acaba de cambiar este grupo. Vuelve a mirarlo, por favor."
 #: frontend/src/sheets/GroupListSheets.vue:40
 msgid "Another plan"
 msgstr "Otro plan"
+
+#: bibleit/library/importer.py:71
+#, python-brace-format
+msgid "Articles: {0}, passages: {1}, passages and links left out: {2}"
+msgstr "Artículos: {0}, pasajes: {1}, pasajes y enlaces omitidos: {2}"
 
 #: frontend/src/sheets/ReadSheets.vue:198
 msgid "As the device"
@@ -542,6 +555,11 @@ msgstr "Eliminar la fila"
 #: frontend/src/parts/NoteEditor.vue:154
 msgid "Delete the table"
 msgstr "Eliminar la tabla"
+
+#. Option for the 'Kind' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:141
+msgid "Dictionary"
+msgstr "Diccionario"
 
 #. Label of the direction (Select) field in DocType 'Bit Work'
 #: bibleit/bibleit/doctype/bit_work/bit_work.json:66
@@ -1186,6 +1204,11 @@ msgstr "Nota eliminada"
 msgid "Notes"
 msgstr "Notas"
 
+#: bibleit/library/importer.py:60
+#, python-brace-format
+msgid "Notes: {0}, articles: {1}, links left out: {2}"
+msgstr "Notas: {0}, artículos: {1}, enlaces omitidos: {2}"
+
 #: frontend/src/sheets/SignInSheets.vue:6
 msgid "Nothing is lost. What you wrote waits on this device."
 msgstr "No se ha perdido nada. Lo que escribiste sigue en este dispositivo."
@@ -1768,6 +1791,11 @@ msgstr "De principio a fin"
 msgid "Strike through"
 msgstr "Tachado"
 
+#. Option for the 'Kind' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:141
+msgid "Study notes"
+msgstr "Notas de estudio"
+
 #. Name of a role
 #: bibleit/bibleit/doctype/bit_part/bit_part.json:64
 #: bibleit/bibleit/doctype/bit_plan/bit_plan.json:85
@@ -2055,8 +2083,8 @@ msgid "There is no such kind of record."
 msgstr "No existe ese tipo de registro."
 
 #: bibleit/bibleit/doctype/bit_work/bit_work_list.js:33
-msgid "These Bibles come with Bibleit, and so do the lists of related passages for each verse. You can add another one later."
-msgstr "Estas Biblias vienen con Bibleit, y también las listas de pasajes relacionados de cada versículo. Puedes agregar otra más adelante."
+msgid "These Bibles come with Bibleit, and so do related passages, study notes and a Bible dictionary. You can add more later."
+msgstr "Estas Biblias vienen con Bibleit, y también los pasajes relacionados, las notas de estudio y un diccionario bíblico. Más adelante puedes agregar más."
 
 #: frontend/src/sheets/CompareSheet.vue:16
 msgid "These words did not load"
@@ -2475,6 +2503,11 @@ msgstr "Tu sesión ha terminado."
 
 #. Option for the 'Source' (Select) field in DocType 'Bit Work'
 #: bibleit/bibleit/doctype/bit_work/bit_work.json:149
+msgid "aquifer.bible"
+msgstr "aquifer.bible"
+
+#. Option for the 'Source' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:149
 msgid "eBible.org"
 msgstr "eBible.org"
 
@@ -2523,6 +2556,11 @@ msgstr "hoy"
 #: frontend/src/learn.ts:20
 msgid "tomorrow"
 msgstr "mañana"
+
+#. Option for the 'Source' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:149
+msgid "tyndaleopenresources.com"
+msgstr "tyndaleopenresources.com"
 
 #: bibleit/bibleit/doctype/bit_work/bit_work.py:21
 #, python-brace-format

@@ -217,6 +217,14 @@ msgstr ""
 msgid "Account"
 msgstr ""
 
+#: bibleit/library/catalog.json:1
+msgid "Adapted from Aquifer Open Bible Dictionary, © 2026 Mission Mutual, from https://catalog.aquifer.bible. This work is an adaptation of Tyndale Open Bible Dictionary © 2023 Tyndale House Publishers, licensed under the CC BY-SA 4.0 license. The adaptation, Aquifer Open Bible Dictionary, was created by Mission Mutual and is also licensed under CC BY-SA 4.0. Bibleit changed the form and the links, and no words. The license is at https://creativecommons.org/licenses/by-sa/4.0/."
+msgstr ""
+
+#: bibleit/library/catalog.json:1
+msgid "Adapted from Tyndale Open Study Notes. The original work by Tyndale House Publishers is available for free at https://www.tyndaleopenresources.com. © 2022 Tyndale House Publishers. Bibleit changed the form and the links, and no words. The license is CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/."
+msgstr ""
+
 #: frontend/src/sheets/SignInSheets.vue:39
 msgid "Add"
 msgstr ""
@@ -277,6 +285,11 @@ msgstr ""
 
 #: frontend/src/sheets/GroupListSheets.vue:40
 msgid "Another plan"
+msgstr ""
+
+#: bibleit/library/importer.py:71
+#, python-brace-format
+msgid "Articles: {0}, passages: {1}, passages and links left out: {2}"
 msgstr ""
 
 #: frontend/src/sheets/ReadSheets.vue:198
@@ -539,6 +552,11 @@ msgstr ""
 
 #: frontend/src/parts/NoteEditor.vue:154
 msgid "Delete the table"
+msgstr ""
+
+#. Option for the 'Kind' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:141
+msgid "Dictionary"
 msgstr ""
 
 #. Label of the direction (Select) field in DocType 'Bit Work'
@@ -1184,6 +1202,11 @@ msgstr ""
 msgid "Notes"
 msgstr ""
 
+#: bibleit/library/importer.py:60
+#, python-brace-format
+msgid "Notes: {0}, articles: {1}, links left out: {2}"
+msgstr ""
+
 #: frontend/src/sheets/SignInSheets.vue:6
 msgid "Nothing is lost. What you wrote waits on this device."
 msgstr ""
@@ -1766,6 +1789,11 @@ msgstr ""
 msgid "Strike through"
 msgstr ""
 
+#. Option for the 'Kind' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:141
+msgid "Study notes"
+msgstr ""
+
 #. Name of a role
 #: bibleit/bibleit/doctype/bit_part/bit_part.json:64
 #: bibleit/bibleit/doctype/bit_plan/bit_plan.json:85
@@ -2053,7 +2081,7 @@ msgid "There is no such kind of record."
 msgstr ""
 
 #: bibleit/bibleit/doctype/bit_work/bit_work_list.js:33
-msgid "These Bibles come with Bibleit, and so do the lists of related passages for each verse. You can add another one later."
+msgid "These Bibles come with Bibleit, and so do related passages, study notes and a Bible dictionary. You can add more later."
 msgstr ""
 
 #: frontend/src/sheets/CompareSheet.vue:16
@@ -2473,6 +2501,11 @@ msgstr ""
 
 #. Option for the 'Source' (Select) field in DocType 'Bit Work'
 #: bibleit/bibleit/doctype/bit_work/bit_work.json:149
+msgid "aquifer.bible"
+msgstr ""
+
+#. Option for the 'Source' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:149
 msgid "eBible.org"
 msgstr ""
 
@@ -2520,6 +2553,11 @@ msgstr ""
 
 #: frontend/src/learn.ts:20
 msgid "tomorrow"
+msgstr ""
+
+#. Option for the 'Source' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:149
+msgid "tyndaleopenresources.com"
 msgstr ""
 
 #: bibleit/bibleit/doctype/bit_work/bit_work.py:21

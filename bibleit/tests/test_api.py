@@ -39,6 +39,7 @@ class TestBoot(ReadTestCase):
 					{
 						"bibles",
 						"cross_references",
+						"studies",
 						"starting_bible",
 						"can_add_bibles",
 						"can_sign_up",

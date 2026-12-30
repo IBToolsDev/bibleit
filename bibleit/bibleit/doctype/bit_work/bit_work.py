@@ -11,7 +11,7 @@ from bibleit.passages import BOOKS, EXTRA_BOOKS, OUR_WORDS
 
 
 class BitWork(Document):
-	"""A Bible. Its name is a short code, such as kjv, and stands in every address."""
+	"""A Bible, or what helps to study one. Its name is a short code, such as kjv, and stands in every address."""
 
 	def validate(self):
 		if not re.fullmatch(r"[a-z0-9_-]+", self.name):

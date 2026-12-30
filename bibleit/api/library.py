@@ -1,36 +1,52 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""The Bibles: their chapters for everyone who may read them, and new ones for whoever may add one."""
+"""The Bibles and the study helps: their chapters and articles for everyone who may read them, and new ones for
+whoever may add one."""
 
 import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
 
 from bibleit.library import can_read, catalog
-from bibleit.library.search import search_bible
+from bibleit.library.search import fold, search_bible
 from bibleit.library.words import get_words
 from bibleit.passages import BOOKS, EXTRA_BOOKS, read_passage
 
 MOST_PASSAGES = 20
+MOST_ARTICLES = 8
+MOST_HELPS = 10
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=1200, seconds=60)
 def get_chapters(work: str, passage: str) -> dict:
-	"""The HTML of one chapter ("JHN.3") or of each chapter of a book ("JHN"), and the version of the Bible."""
+	"""One chapter ("JHN.3"), each chapter of a book with its introduction ("JHN") or an article ("article.TheWorld"),
+	and the version of the work. A chapter of a Bible is HTML, and everything else JSON."""
 	check_can_read(work)
 
-	if passage in BOOKS or passage in EXTRA_BOOKS:
-		names = ["like", f"{work}/{passage}.%"]
-	else:
-		names = f"{work}/{passage}"
-	parts = frappe.get_all(
-		"Bit Part", {"work": work, "name": names}, ["name", "content"], order_by="position"
-	)
-	if not parts:
+	found = find_chapters(work, passage)
+	if not found["chapters"]:
 		frappe.throw(_("This Bible has no such chapter."), frappe.DoesNotExistError)
+	return found
 
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
+@rate_limit(limit=1200, seconds=60)
+def get_helps(works: str, book: str) -> dict[str, dict]:
+	"""What helps with a book, each work as `get_chapters` gives it. They come in one answer and have a limit of their
+	own, so that they never use up the chapters of the Bible for everyone in a church."""
+	codes = [work for work in works.split()[:MOST_HELPS] if can_read(work, frappe.session.user)]
+	return {work: find_chapters(work, book) for work in codes}
+
+
+def find_chapters(work: str, passage: str) -> dict:
+	names = [["name", "=", f"{work}/{passage}"]]
+	if passage in BOOKS or passage in EXTRA_BOOKS:
+		names = [["name", "like", f"{work}/{passage}.%"], ["name", "=", f"{work}/article.{passage}"]]
+	parts = frappe.get_all(
+		"Bit Part", {"work": work}, ["name", "content"], or_filters=names, order_by="position"
+	)
 	return {
 		"version": frappe.db.get_value("Bit Work", work, "version"),
 		"chapters": {part.name.partition("/")[2]: part.content for part in parts},
@@ -68,7 +84,36 @@ def search(
 ) -> dict:
 	"""The verses of a Bible with these words. See `search_bible`."""
 	check_can_read(work)
+	if frappe.db.get_value("Bit Work", work, "kind") != "Bible":
+		frappe.throw(_("This Bible is not on this site."), frappe.DoesNotExistError)
 	return search_bible(work, question, together, book, max(offset, 0))
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
+@rate_limit(limit=600, seconds=60)
+def find_articles(question: str) -> list[dict[str, str]]:
+	"""Up to 8 articles of a dictionary whose title starts with these words, in the order of the alphabet."""
+	words = fold(question)
+	if len(words) < 2:
+		return []
+
+	works = frappe.get_all("Bit Work", {"kind": "Dictionary"}, pluck="name")
+	works = [work for work in works if can_read(work, frappe.session.user)]
+	parts = frappe.get_all(
+		"Bit Part",
+		{"work": ["in", works], "search_text": ["like", f"{words}%"]},
+		["name", "work", "content"],
+		order_by="search_text, position",
+		limit=MOST_ARTICLES,
+	)
+	return [
+		{
+			"work": part.work,
+			"article": part.name.partition("/article.")[2],
+			"title": frappe.parse_json(part.content)["title"],
+		}
+		for part in parts
+	]
 
 
 def check_can_read(work: str) -> None:
@@ -87,7 +132,7 @@ def get_catalog() -> list[dict]:
 
 @frappe.whitelist(methods=["POST"])
 def add_works(codes: str | list[str]) -> None:
-	"""Add Bibles or the cross-references, from the catalog. One that is here already stays as it is, so a second tap does nothing."""
+	"""Add works from the catalog. One that is here already stays as it is, so a second tap does nothing."""
 	frappe.has_permission("Bit Work", "create", throw=True)
 
 	bibles = {bible.pop("code"): bible for bible in catalog.get_catalog()}

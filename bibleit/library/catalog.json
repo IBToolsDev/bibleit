@@ -34,5 +34,29 @@
 		"source_id": "cross-references",
 		"license": "CC BY",
 		"credit": "Cross-references: openbible.info, CC BY 4.0, shortened."
+	},
+	{
+		"code": "tyndale-notes",
+		"kind": "Study notes",
+		"title": "Tyndale Open Study Notes",
+		"short_title": "Study notes",
+		"language": "en",
+		"direction": "ltr",
+		"source": "tyndaleopenresources.com",
+		"source_id": "tyndale_open-studynotes",
+		"license": "CC BY-SA",
+		"credit": "Adapted from Tyndale Open Study Notes. The original work by Tyndale House Publishers is available for free at https://www.tyndaleopenresources.com. © 2022 Tyndale House Publishers. Bibleit changed the form and the links, and no words. The license is CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/."
+	},
+	{
+		"code": "aquifer-dictionary",
+		"kind": "Dictionary",
+		"title": "Aquifer Open Bible Dictionary",
+		"short_title": "Dictionary",
+		"language": "en",
+		"direction": "ltr",
+		"source": "aquifer.bible",
+		"source_id": "aquifer-open-bible-dictionary",
+		"license": "CC BY-SA",
+		"credit": "Adapted from Aquifer Open Bible Dictionary, © 2026 Mission Mutual, from https://catalog.aquifer.bible. This work is an adaptation of Tyndale Open Bible Dictionary © 2023 Tyndale House Publishers, licensed under the CC BY-SA 4.0 license. The adaptation, Aquifer Open Bible Dictionary, was created by Mission Mutual and is also licensed under CC BY-SA 4.0. Bibleit changed the form and the links, and no words. The license is at https://creativecommons.org/licenses/by-sa/4.0/."
 	}
 ]

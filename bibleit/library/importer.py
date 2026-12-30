@@ -1,7 +1,7 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Load a Bible or the cross-references into the database, in one step or not at all."""
+"""Load a Bible, or what helps with it, into the database, in one step or not at all."""
 
 import zipfile
 from collections.abc import Iterable
@@ -13,15 +13,16 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import now
 
-from bibleit.library import cross_references
+from bibleit.library import cross_references, dictionary, study_notes
 from bibleit.library.catalog import get_file
-from bibleit.library.search import get_search_text
+from bibleit.library.search import fold, get_search_text
+from bibleit.library.study import write_json
 from bibleit.library.usfm import Book, convert
 from bibleit.library.words import get_verses
 
 
 class Text(NamedTuple):
-	"""What a file holds: a row of passage, content and words for the search for each chapter."""
+	"""What a file holds: a row of passage, content and words for the search for each chapter and each article."""
 
 	parts: Iterable[tuple[str, str, str]]
 	books: list[dict]
@@ -35,9 +36,8 @@ def load_work(work: str) -> None:
 
 	doc = frappe.get_doc("Bit Work", work)
 	doc.db_set({"status": "Getting", "reason": None}, notify=True, commit=True)
-	read = read_cross_references if doc.kind == "Cross-references" else read_bible
 	try:
-		store(doc, read(get_file(doc.source_id)))
+		store(doc, READERS[doc.kind](get_file(doc.source_id)))
 	except Exception:
 		frappe.db.rollback()
 		frappe.log_error(
@@ -55,8 +55,39 @@ def read_cross_references(path: Path) -> Text:
 	return Text([(passage, content, "") for passage, content in chapters.items()], [], report)
 
 
+def read_study_notes(path: Path) -> Text:
+	chapters, articles, counts = study_notes.convert(path)
+	report = _("Notes: {0}, articles: {1}, links left out: {2}").format(
+		f"{counts['notes']:,}", f"{counts['articles']:,}", f"{counts['left out']:,}"
+	)
+	parts = [(passage, content, "") for passage, content in chapters.items()]
+	parts += [(f"article.{name}", write_json(article), "") for name, article in articles.items()]
+	return Text(parts, [], report)
+
+
+def read_dictionary(path: Path) -> Text:
+	"""The titles are the words for the search."""
+	chapters, articles, counts = dictionary.convert(path)
+	report = _("Articles: {0}, passages: {1}, passages and links left out: {2}").format(
+		f"{counts['articles']:,}", f"{counts['passages']:,}", f"{counts['left out']:,}"
+	)
+	parts = [(passage, content, "") for passage, content in chapters.items()]
+	parts += [
+		(f"article.{name}", write_json(article), fold(article["title"])) for name, article in articles.items()
+	]
+	return Text(parts, [], report)
+
+
 def read_bible(path: Path) -> Text:
 	return get_text(read_books(path))
+
+
+READERS = {
+	"Bible": read_bible,
+	"Cross-references": read_cross_references,
+	"Study notes": read_study_notes,
+	"Dictionary": read_dictionary,
+}
 
 
 def read_books(path: Path) -> list[Book]:

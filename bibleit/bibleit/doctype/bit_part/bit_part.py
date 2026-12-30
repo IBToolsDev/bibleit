@@ -5,4 +5,5 @@ from frappe.model.document import Document
 
 
 class BitPart(Document):
-	"""One chapter of a Bible, with a name such as kjv/JHN.3."""
+	"""One chapter of a work, with a name such as kjv/JHN.3, or an article, such as
+	tyndale-notes/article.BiblicalMarriage."""

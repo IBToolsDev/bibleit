@@ -182,6 +182,8 @@ class TestCatalog(IntegrationTestCase):
 			with self.subTest(bible["code"]):
 				self.assertTrue(zipfile.is_zipfile(get_file(bible["source_id"])))
 				self.assertIn(bible["license"], ("Public Domain", "CC BY", "CC BY-SA"))
+				if bible["license"] == "CC BY-SA":
+					self.assertIn("https://creativecommons.org/licenses/by-sa/4.0/", bible["credit"])
 
 
 class TestApi(IntegrationTestCase):

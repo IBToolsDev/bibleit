@@ -18,10 +18,10 @@ function get_bible_row({ code, title, short_title, license, is_here }, is_ticked
 
 async function add_bibles(listview) {
 	const bibles = await frappe.xcall("bibleit.api.library.get_catalog", {}, "GET");
-	// A new site begins with one Bible. Whoever adds another one chooses it.
+	// A new site begins with one Bible and the related passages. Whoever adds anything else chooses it.
 	const first = bibles.find(({ kind }) => kind === "Bible");
 	const has_bible = bibles.some(({ kind, is_here }) => kind === "Bible" && is_here);
-	const is_ticked = (bible) => bible.kind !== "Bible" || (bible === first && !has_bible);
+	const is_ticked = (bible) => bible.kind === "Cross-references" || (bible === first && !has_bible);
 	const rows = bibles.map((bible) => get_bible_row(bible, is_ticked(bible)));
 
 	const dialog = new frappe.ui.Dialog({
@@ -31,7 +31,7 @@ async function add_bibles(listview) {
 				fieldtype: "HTML",
 				fieldname: "bibles",
 				options: `<p class="text-muted small">${__(
-					"These Bibles come with Bibleit, and so do the lists of related passages for each verse. You can add another one later."
+					"These Bibles come with Bibleit, and so do related passages, study notes and a Bible dictionary. You can add more later."
 				)}</p>${rows.join("")}`,
 			},
 		],
