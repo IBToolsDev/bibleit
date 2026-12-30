@@ -59,6 +59,9 @@ body {
 .beside [role="cell"] > :last-child {
 	margin-bottom: 0;
 }
+.beside > .indent-0 {
+	padding-top: 0.5rem;
+}
 .scripture [data-v] {
 	cursor: pointer;
 	border-radius: 3px;
