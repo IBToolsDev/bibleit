@@ -44,7 +44,7 @@ MARKS = (
 	(
 		"JHN.15.5",
 		"Green",
-		"<p>What does it mean to abide in him?</p><ul><li>His words stay in me</li><li>I ask him</li></ul>",
+		"<p>What does it mean to abide in him?</p><ul><li><p>His words stay in me</p></li><li><p>I ask him</p></li></ul><p></p>",
 	),
 	("PSA.23.4", "Yellow", ""),
 	("PSA.23.1", "Green", "<p>David says “my” shepherd, not only the shepherd of Israel.</p>"),
