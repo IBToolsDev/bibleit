@@ -35,7 +35,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		<p v-if="others" class="mb-3 text-p-base text-ink-gray-7">{{ others === 1 ? __("1 change of another person waits here until they sign in.") : __("{0} changes of another person wait here until they sign in.", [others]) }}</p>
 		<p class="text-p-lg text-ink-gray-7">{{ __("A Bible that is kept here also opens with no signal.") }}</p>
 		<Switch
-			v-for="bible in boot.bibles"
+			v-for="bible in listBibles()"
 			:key="bible.name"
 			:model-value="wanted.has(bible.name)"
 			class="switch-row mt-2"
@@ -70,7 +70,7 @@ import { computed, ref } from "vue";
 
 import { isOffline, send } from "@/data/api";
 import type { Bible } from "@/data/bible";
-import { boot, refreshBoot } from "@/data/boot";
+import { boot, listBibles, refreshBoot } from "@/data/boot";
 import { eraseAll } from "@/data/erase";
 import { deleteBible, hasBook, isLoading, loadWanted, wanted } from "@/data/library";
 import { keepWords, onlyHereCount, otherCount as others, waitingCount as waiting } from "@/data/mine";

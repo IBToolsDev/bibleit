@@ -56,7 +56,7 @@ import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { getChapter, hasPassage } from "@/data/bible";
-import { boot, getOwnBible } from "@/data/boot";
+import { getOwnBible, listBibles } from "@/data/boot";
 import { getFirstLetters } from "@/data/letters";
 import { getKeptWords, loadChapter } from "@/data/library";
 import { dueVerses, getBible, getBibleName, getVerse, getVerseName, learn, moveVerse, sayVerse, today, verses } from "@/data/memory";
@@ -86,7 +86,7 @@ watch(
 	{ immediate: true },
 );
 const bible = computed(() => verse.value && getBible(verse.value));
-const others = computed(() => boot.bibles.filter((one) => one.name !== bible.value?.name && hasPassage(one, readPassage(verse.value!.passage)!)));
+const others = computed(() => listBibles().filter((one) => one.name !== bible.value?.name && hasPassage(one, readPassage(verse.value!.passage)!)));
 const next = computed(() => verses.value[0]);
 
 const steps = computed(() => [

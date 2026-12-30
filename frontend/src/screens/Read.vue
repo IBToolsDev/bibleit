@@ -283,7 +283,7 @@ watch(
 );
 
 async function findChapterElsewhere(bible: Bible, chapter: string): Promise<Bible[]> {
-	const others = boot.bibles.filter((one) => one.name !== bible.name);
+	const others = listBibles().filter((one) => one.name !== bible.name);
 	const isHere = await Promise.all(others.map((one) => hasChapter(one, chapter)));
 	return others.filter((_one, place) => isHere[place]);
 }
