@@ -38,9 +38,9 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				<span class="py-1">{{ address.message }}</span>
 				<RouterLink v-if="address.link" class="link text-base-medium" :to="address.link.to">{{ address.link.label }}</RouterLink>
 			</p>
-			<p v-else-if="mine" class="flex min-h-11 flex-wrap items-center justify-center gap-x-2.5 border-t border-outline-gray-1 px-4 text-base text-ink-gray-8" role="status">
-				<span class="py-1">{{ __("This link shows the {0}.", [address.bible.short_title]) }}</span>
-				<button type="button" class="link text-base-medium" @click="router.push(getWay(mine, asked))">{{ __("Open it in your {0}.", [mine.short_title]) }}</button>
+			<p v-else-if="mine || isLeftOut" class="flex min-h-11 flex-wrap items-center justify-center gap-x-2.5 border-t border-outline-gray-1 px-4 text-base text-ink-gray-8" role="status">
+				<span class="py-1">{{ isLeftOut ? __("The {0} has no such passage.", [address.bible.short_title]) : __("This link shows the {0}.", [address.bible.short_title]) }}</span>
+				<button v-if="mine" type="button" class="link text-base-medium" @click="router.push(getWay(mine, asked))">{{ __("Open it in your {0}.", [mine.short_title]) }}</button>
 			</p>
 			<button v-else-if="nextReading" type="button" class="flex min-h-11 w-full items-center justify-center gap-1.5 border-t border-outline-gray-1 px-4 text-base text-ink-gray-7 hover:text-ink-gray-9" @click="openReading()">
 				<bdi>{{ __("Next: {0}", [getName(address.bible, nextReading.open[0])]) }}</bdi><span class="lucide-arrow-right size-4 rtl:-scale-x-100" aria-hidden="true" />
@@ -185,6 +185,12 @@ function openReading(): void {
 const html = ref("");
 const page = computed(() => (html.value ? dress(html.value) : null));
 const failure = ref<"" | "signal" | "other">("");
+/* Some Bibles leave out a verse that older copies lack, such as John 5:4. */
+const isLeftOut = computed(() => {
+	const passage = readPassage(address.value?.passage);
+	if (!html.value || !address.value?.isAsked || !passage?.verse) return false;
+	return !Array.from(getVerses(html.value).keys()).some((label) => isIn(label, passage));
+});
 /* The other Bibles that have this chapter on the phone. */
 const othersHere = shallowRef<Bible[]>([]);
 /* The chapter on the screen, with its Bible and version: a newer text opens too. */
