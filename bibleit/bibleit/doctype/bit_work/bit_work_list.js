@@ -5,7 +5,7 @@ function get_bible_row({ code, title, short_title, license, is_here }, is_ticked
 	const escape = frappe.utils.escape_html;
 	const checked = is_ticked ? "checked" : "";
 	const box = `<input type="checkbox" class="mt-1" data-code="${escape(code)}" ${checked}>`;
-	const state = `<span class="indicator-pill green">${__("On this site")}</span>`;
+	const state = `<span class="indicator-pill green text-nowrap">${__("On this site")}</span>`;
 	return `<label class="d-flex align-items-start py-2 mb-0" style="gap: var(--margin-sm)">
 		${is_here ? "" : box}
 		<span class="flex-fill">
