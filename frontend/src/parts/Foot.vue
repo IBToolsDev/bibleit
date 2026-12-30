@@ -10,7 +10,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			role="dialog"
 			tabindex="-1"
 			:aria-label="title"
-			class="fixed inset-x-0 bottom-0 z-30 mx-auto max-h-[60dvh] w-full max-w-[40rem] overflow-y-auto rounded-t-8 border border-b-0 border-outline-gray-2 bg-surface-elevation-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl outline-none lg:bottom-5 lg:start-60 lg:rounded-8 lg:border-b print:hidden"
+			class="fixed inset-x-0 bottom-0 z-30 mx-auto max-h-[60dvh] max-w-[40rem] overflow-y-auto rounded-t-8 border border-b-0 border-outline-gray-2 bg-surface-elevation-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl outline-none lg:bottom-5 lg:start-60 lg:rounded-8 lg:border-b print:hidden"
 		>
 			<div class="flex items-center gap-2 pe-2 ps-5 pt-2">
 				<h2 class="flex-1 text-xl-semibold text-ink-gray-9"><bdi>{{ title }}</bdi> <bdi v-if="aside" class="ms-1.5 text-base text-ink-gray-6">{{ aside }}</bdi></h2>

@@ -19,8 +19,8 @@ function media(query: string): Ref<boolean> {
 /** Phones and tablets get sheets from below, and a wide screen gets the bar at the side and dialogs. */
 export const isMobile = media("(max-width: 1023.98px)");
 
-/** Room for two Bibles side by side, also on a tablet that lies on its side. */
-export const isWide = media("(min-width: 900px)");
+/** Room for two Bibles side by side, also on a tablet that lies on its side: 900px, and more with larger text in the browser. */
+export const isWide = media("(min-width: 56.25em)");
 
 /** What the words call it: this phone, and on a tablet or a computer this device. */
 export const isPhone = media("(max-width: 639.98px)");
