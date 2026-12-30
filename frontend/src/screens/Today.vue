@@ -4,7 +4,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 <template>
 	<TopBar :title="__('Today')" />
 	<div class="mx-auto w-full max-w-[40rem] px-6 pb-28 pt-6 lg:pb-14 lg:pt-10">
-		<KeptHere v-if="running.length || verses.length" class="mb-6" />
+		<KeptHere v-if="running.length || verses.length || groupList.length" class="mb-6" />
 
 		<section v-for="({ name, plan, next }, place) in cards" :key="name" class="border-b border-outline-gray-1 py-7 first-of-type:pt-0">
 			<template v-if="!plan">
@@ -25,6 +25,8 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			</template>
 		</section>
 
+		<GroupCard v-for="(group, place) in groupList" :key="group.name" :group="group" :is-first="!place && !cards.length" @read="(next) => read(group.progress_key, next.step, next.open[0])" />
+
 		<section v-if="dueVerses.length" class="border-b border-outline-gray-1 py-7 first-of-type:pt-0">
 			<h2 class="text-base text-ink-gray-7">{{ __("Memory verses") }}</h2>
 			<ul class="mt-1.5 text-xl-medium leading-relaxed text-ink-gray-9">
@@ -33,7 +35,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			<Button size="lg" variant="subtle" class="big mt-3 px-6" :label="__('Learn')" @click="router.push('/learn')" />
 		</section>
 
-		<section v-if="bible && !cards.length && passage" :aria-label="__('A short passage for today')">
+		<section v-if="bible && isFree && passage" :aria-label="__('A short passage for today')">
 			<h2 class="text-lg-medium text-ink-gray-6">{{ __("A short passage for today") }}</h2>
 			<RouterLink :to="`/${bible.name}/${passage}`" class="quote mt-1 block py-0.5 text-[2rem] leading-tight text-ink-gray-9" v-bind="language"><bdi>{{ getName(passage) }}</bdi></RouterLink>
 			<p v-if="words" class="quote mt-4 leading-[1.65] text-ink-gray-9 [font-size:var(--size)]" v-bind="language">{{ words }}</p>
@@ -43,6 +45,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		<div class="mt-7">
 			<Row icon="lucide-list-checks" :label="__('Start a plan')" @click="openSheet('startplan')" />
 			<Row icon="lucide-brain" :label="verses.length ? __('Memory verses') : __('Learn a verse')" @click="verses.length ? router.push('/learn') : openSheet('learnverse')" />
+			<Row icon="lucide-users-round" :label="__('Start a group')" @click="isGuest ? openSheet('signin') : openSheet('namegroup', { name: '' })" />
 		</div>
 	</div>
 </template>
@@ -56,10 +59,12 @@ import { getChapter } from "@/data/bible";
 import { getOwnBible } from "@/data/boot";
 import { getKeptWords, loadChapter } from "@/data/library";
 import { dueVerses, getVerseName, verses } from "@/data/memory";
-import { choose, getPassageOfToday, getPlan, hasReadToday, isGone, loadOffered, loadPlan, offered, running, stopPlan } from "@/data/plans";
+import { isGuest } from "@/data/notes";
+import { choose, getGroupNext, getPassageOfToday, getPlan, groups, hasReadToday, isGone, loadOffered, loadPlan, offered, running, stopPlan } from "@/data/plans";
 import { type Plan, getName as getPassageName, getPassages } from "@/data/readings";
 import { __ } from "@/data/translate";
 import Credit from "@/parts/Credit.vue";
+import GroupCard from "@/parts/GroupCard.vue";
 import KeptHere from "@/parts/KeptHere.vue";
 import Row from "@/parts/Row.vue";
 import TopBar from "@/parts/TopBar.vue";
@@ -85,15 +90,19 @@ function read(plan: string, step: number, one: string): void {
 	router.push(`/${bible.value!.name}/${one}`);
 }
 
+const groupList = computed(() => Object.values(groups.value));
+
 /* A person with no plan gets a few verses, when the site still offers them. */
 const SHORT = "few-verses";
 const passage = computed(() => {
 	const plan = offered.value.some(({ name }) => name === SHORT) && getPlan(SHORT);
 	return plan ? getPassageOfToday(plan) : "";
 });
+/** No plan and no group has a reading for this person. */
+const isFree = computed(() => Boolean(bible.value) && !cards.value.length && !groupList.value.some(getGroupNext));
 const words = ref("");
 watch(
-	() => bible.value && !cards.value.length && passage.value,
+	() => isFree.value && passage.value,
 	async (asked) => {
 		words.value = "";
 		if (!asked) return;

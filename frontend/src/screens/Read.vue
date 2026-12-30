@@ -90,7 +90,7 @@ import { dress, getSpan } from "@/data/dress";
 import { hasBook, keepRelated, loadChapter } from "@/data/library";
 import { COLORS, marks } from "@/data/notes";
 import { readPassage, writePassage } from "@/data/passages";
-import { choose, findReading, finished, running } from "@/data/plans";
+import { choose, findReading, finished, open } from "@/data/plans";
 import { findChapter, getName } from "@/data/readings";
 import { getStop, keepStop, place, text } from "@/data/settings";
 import { __ } from "@/data/translate";
@@ -143,7 +143,7 @@ const booksHere = computed(() => address.value?.bible.books.filter((book) => has
 /* The quiet line to the next reading of a plan, while the chapter belongs to none. */
 const nextReading = computed(() => {
 	const isIn = findReading(chapter.value!) || (finished.value && findChapter([finished.value.passage], chapter.value!));
-	const first = running.value.find((one) => one.next);
+	const [first] = open.value;
 	return !isIn && first ? { plan: first.name, ...first.next! } : undefined;
 });
 function openReading(): void {

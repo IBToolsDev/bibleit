@@ -4,10 +4,13 @@
 import { computed, ref, shallowRef } from "vue";
 
 import { ApiError, get, isOffline } from "./api";
-import { getOwnBible } from "./boot";
+import { boot, getOwnBible } from "./boot";
+import { getChapter } from "./bible";
 import { countDays, getToday } from "./days";
+import { type Group, type Together, addTogether, applyTogether, getGroupPlan, getGroupReading, getPlace, getVersePlace, isGroupKey } from "./group";
 import { keepInSync, makeStore } from "./kept";
-import { loadBook } from "./library";
+import { keepChapter, loadBook } from "./library";
+import { today } from "./memory";
 import { person } from "./person";
 import { GUEST } from "./phone";
 import { type Changes, EMPTY, type Progress, type Row, change, compare, getDone, getLastDay, isStopped, join, settle, takeRow } from "./progress";
@@ -15,7 +18,8 @@ import { type Plan, type Reading, findChapter, getNextReading, getOpen, getTick 
 import { answer, call, canSend, makeName, makeSync } from "./server";
 import { keep, readKept } from "./settings";
 
-// The reading plans of the person: progress.ts with the storage of the browser, the server and Vue.
+// The reading plans and the groups of the person: progress.ts and group.ts with the storage of the browser, the server
+// and Vue. The readings of a group are a plan too, with the progress key of the group as its name.
 
 /** A plan that the person made. */
 interface OwnPlan {
@@ -28,6 +32,9 @@ interface OwnPlan {
 interface Kept {
 	progress: Record<string, Progress>;
 	own: Record<string, OwnPlan>;
+	groups: Record<string, Group>;
+	/** By the name of the group: how far the leader says that it has read, in the order of the taps. */
+	together: Record<string, Together[]>;
 }
 
 /** A plan that the site offers, as `plans.get_offered` gives it. */
@@ -39,6 +46,7 @@ interface Mine {
 	plans: Plan[];
 	/** `modified` of the plans of others that the person follows. */
 	followed: Record<string, string>;
+	groups: Group[];
 	reminder: Reminder | null;
 }
 interface Reminder {
@@ -56,15 +64,21 @@ const AHEAD = 7;
 
 const store = makeStore<Kept>(
 	"bibleit-plans",
-	() => ({ progress: {}, own: {} }),
-	({ progress, own }) => [...Object.values(own), ...Object.values(progress).map((one) => ({ ...one, isWaiting: Boolean(one.changes) }))],
-	({ progress, own }) => {
+	() => ({ progress: {}, own: {}, groups: {}, together: {} }),
+	({ progress, own, together }) => [
+		...Object.values(own),
+		...Object.values(progress).map((one) => ({ ...one, isWaiting: Boolean(one.changes) })),
+		...Object.values(together).flat().map(() => ({ isWaiting: true, reason: "", at: 0 })),
+	],
+	(kept) => {
+		const { progress, own, together } = kept;
+		kept.groups = {};
 		for (const [name, one] of Object.entries(progress)) {
 			if (one.changes) one.row = null;
 			else delete progress[name];
 		}
 		for (const [name, one] of Object.entries(own)) if (!one.isWaiting) delete own[name];
-		return Object.keys({ ...progress, ...own }).length > 0;
+		return Object.keys({ ...progress, ...own, ...together }).length > 0;
 	},
 );
 const { all, own: kept, edit, readOwn } = store;
@@ -82,9 +96,23 @@ function keepTexts(next: Record<string, Plan>): void {
 
 /* What the screens show */
 
-export const getPlan = (name: string): Plan | undefined => kept.value.own[name]?.plan ?? texts.value[name];
+/** The groups of the person, by name. */
+export const groups = computed<Record<string, Group>>(() => {
+	const { groups, together } = kept.value;
+	return Object.fromEntries(Object.entries(groups).map(([name, group]) => [name, applyTogether(group, together[name] ?? [])]));
+});
+export const findGroup = (key: string): Group | undefined => Object.values(groups.value).find((group) => group.progress_key === key);
+const groupPlans = computed(() => Object.fromEntries(Object.values(groups.value).map((group) => [group.progress_key, getGroupPlan(group)])));
+
+export const getPlan = (name: string): Plan | undefined => kept.value.own[name]?.plan ?? texts.value[name] ?? groupPlans.value[name];
 export const isGone = (name: string): boolean => gone.value.has(name) && !getPlan(name);
 export const getProgress = (name: string): Progress | undefined => kept.value.progress[name];
+const getOwnTicks = (name: string): string[] => getDone(getProgress(name) ?? EMPTY);
+/** What the person has read of a plan. What their group read together counts too. */
+export function getTicks(name: string): string[] {
+	const group = findGroup(name);
+	return group ? addTogether(group, groupPlans.value[name], getOwnTicks(name)) : getOwnTicks(name);
+}
 export const isOwn = (name: string): boolean => name in kept.value.own;
 /** Why the server refused the plan or what was read of it. */
 export const getReason = (name: string): string => kept.value.own[name]?.reason || kept.value.progress[name]?.reason || "";
@@ -96,21 +124,35 @@ export interface Running {
 	plan: Plan | undefined;
 	next: Reading | null;
 }
+const byLastRead = (a: Running, b: Running) => compare(getProgress(a.name) ?? EMPTY, getProgress(b.name) ?? EMPTY);
 /** The plans that the person has not stopped. The one that they read last comes first. */
 export const running = computed<Running[]>(() =>
 	Object.entries(kept.value.progress)
-		.filter(([, progress]) => !isStopped(progress))
-		.sort(([, a], [, b]) => compare(a, b))
-		.map(([name, progress]) => {
+		.filter(([name, progress]) => !isStopped(progress) && !isGroupKey(name))
+		.map(([name]) => {
 			const plan = getPlan(name);
-			return { name, plan, next: plan ? getNextReading(plan.readings, getDone(progress)) : null };
-		}),
+			return { name, plan, next: plan ? getNextReading(plan.readings, getOwnTicks(name)) : null };
+		})
+		.sort(byLastRead),
 );
+/** The same for each group. */
+const groupReadings = computed<Running[]>(() =>
+	Object.values(groups.value).map((group) => {
+		const name = group.progress_key;
+		return { name, plan: groupPlans.value[name], next: getGroupReading(group, getOwnTicks(name), today.value) };
+	}),
+);
+/** Everything that has a next reading. A group in which the person has ticked nothing comes last. */
+export const open = computed(() => {
+	const isNew = ({ name }: Running) => Number(!getProgress(name));
+	return [...running.value, ...groupReadings.value].filter((one) => one.next).sort((a, b) => isNew(a) - isNew(b) || byLastRead(a, b));
+});
+export const getGroupNext = (group: Group): Reading | null => groupReadings.value.find(({ name }) => name === group.progress_key)?.next ?? null;
 export const ownPlans = computed(() => Object.values(kept.value.own).map((own) => own.plan).filter((plan) => !plan.removed));
 
 /** The plans that a guest reads or made here. */
 export const guestPlanCount = computed(() => {
-	const { progress, own } = all.value[GUEST] ?? { progress: {}, own: {} };
+	const { progress = {}, own = {} } = all.value[GUEST] ?? {};
 	return new Set([...Object.keys(progress), ...Object.keys(own)]).size;
 });
 /** The email a day, or null on a site that sends none. */
@@ -170,6 +212,8 @@ interface Step {
 export interface Current extends Step {
 	passage: string;
 	tick: string;
+	/** The group read it together, and had come to this step before. */
+	before?: number;
 }
 
 /** The step that the person opened last. It comes before the next readings of all plans. */
@@ -191,23 +235,23 @@ function forgetChoice(name: string): void {
 }
 
 const getOpenPassages = ({ plan, step }: Step): string[] => {
-	return getOpen(getPlan(plan)?.readings ?? [], step, getDone(getProgress(plan) ?? EMPTY));
+	return getOpen(getPlan(plan)?.readings ?? [], step, getTicks(plan));
 };
 
 /** Open the next reading of a plan. The answer is its first passage. */
 export function chooseNext(name: string): string {
-	const next = getNextReading(getPlan(name)!.readings, getDone(getProgress(name) ?? EMPTY))!;
+	const next = getNextReading(getPlan(name)!.readings, getOwnTicks(name))!;
 	choose(name, next.step);
 	return next.open[0];
 }
 
 /** The reading that this chapter belongs to, when the person has not ticked it yet. */
 export function findReading(chapter: string): Current | undefined {
-	const steps = running.value.flatMap(({ name, next }) => (next ? [{ plan: name, step: next.step }] : []));
+	const steps = open.value.map(({ name, next }) => ({ plan: name, step: next!.step }));
 	for (const { plan, step } of chosen.value ? [chosen.value, ...steps] : steps) {
 		const passage = findChapter(getOpenPassages({ plan, step }), chapter);
 		if (!passage) continue;
-		return { plan, step, passage, tick: getTick(getPlan(plan)!.readings, step, passage, getDone(getProgress(plan) ?? EMPTY)) };
+		return { plan, step, passage, tick: getTick(getPlan(plan)!.readings, step, passage, getTicks(plan)) };
 	}
 	return undefined;
 }
@@ -222,9 +266,48 @@ export function finish(current: Current): string | undefined {
 }
 
 export function undoFinish(): void {
-	const { plan, step, tick: last } = finished.value!;
-	tick(plan, [last], false);
+	const { plan, step, tick: last, before } = finished.value!;
+	const group = findGroup(plan);
+	if (before === undefined) tick(plan, [last], false);
+	else if (group) saveTogether(group, before, step);
 	choose(plan, step);
+}
+
+/* Reading in a group */
+
+/** Whether a leader can say that the group has read this together: its last passage, and no reading that is still to come. */
+export function canFinishTogether({ plan, step }: Current): boolean {
+	const group = findGroup(plan);
+	const isNow = group && step > group.read_together && step <= getPlace(group, today.value);
+	return Boolean(isNow && group.is_leader && getOpenPassages({ plan, step }).length === 1);
+}
+
+export function finishTogether(current: Current): void {
+	const group = findGroup(current.plan)!;
+	saveTogether(group, current.step);
+	finished.value = { ...current, before: group.read_together };
+}
+
+/** The group has come to this step, or goes back to it from the step *insteadOf*. */
+export function saveTogether({ name, progress_key }: Group, step: number, insteadOf?: number): void {
+	const change: Together = insteadOf === undefined ? { progress_key, step, on: getToday() } : { progress_key, step, instead_of: insteadOf };
+	edit(({ together }) => (together[name] = [...(together[name] ?? []), change]));
+	syncPlans();
+}
+
+/** Keep what the server says of a group. Null: the person is not in it any more. */
+export function takeGroup(name: string, group: Group | null): void {
+	edit((here) => {
+		if (group) here.groups[name] = group;
+		else forgetGroup(here, name);
+	});
+	syncPlans();
+}
+
+function forgetGroup(here: Kept, name: string): void {
+	delete here.progress[here.groups[name]?.progress_key];
+	delete here.groups[name];
+	delete here.together[name];
 }
 
 /* The server */
@@ -262,7 +345,7 @@ export function startPlans(): void {
 }
 
 /** Send what waits, then take what changed elsewhere. */
-const syncPlans = makeSync("bibleit-plans", run);
+export const syncPlans = makeSync("bibleit-plans", run);
 
 async function run(): Promise<void> {
 	if (isOffline.value) return;
@@ -271,16 +354,22 @@ async function run(): Promise<void> {
 	keepAhead();
 }
 
+/** Whether this page knows all groups of the person. */
+export const hasGroups = ref(false);
+
 async function exchange(): Promise<void> {
 	if (!(await sendAll())) return;
+	const before = JSON.stringify(readOwn().groups);
 	const mine = await answer(() => get<Mine>("plans.get_mine"));
-	if (mine.kind !== "ok") return;
+	// A group that changed in the meantime is perhaps older in this answer. The next run is on its way.
+	if (mine.kind !== "ok" || JSON.stringify(readOwn().groups) !== before) return;
 
 	takeMine(mine.value);
+	hasGroups.value = true;
 	await sendAll();
 	const { progress, followed } = mine.value;
 	// Not a plan that was started after the server answered.
-	for (const { plan, removed } of progress) if (!removed && !isOwn(plan) && !(plan in followed)) forgetText(plan);
+	for (const { plan, removed } of progress) if (!removed && !isOwn(plan) && !isGroupKey(plan) && !(plan in followed)) forgetText(plan);
 	await loadTexts(Object.keys(followed).filter((name) => texts.value[name]?.modified !== followed[name]));
 
 	reminder.value = mine.value.reminder;
@@ -292,11 +381,21 @@ async function loadTexts(names: string[]): Promise<void> {
 	for (const name of names) await answer(() => loadPlan(name));
 }
 
-function takeMine({ progress, plans }: Mine): void {
+function takeMine({ progress, plans, groups }: Mine): void {
 	edit((here) => {
+		here.groups = Object.fromEntries(groups.map((group) => [group.name, group]));
+		for (const name of Object.keys(here.together)) if (!here.groups[name]) delete here.together[name];
 		const rows = new Map(progress.map((row) => [row.plan, row]));
 		for (const name of new Set([...rows.keys(), ...Object.keys(here.progress)])) {
-			here.progress[name] = takeRow(here.progress[name] ?? EMPTY, rows.get(name) ?? null);
+			const known = here.progress[name] ?? EMPTY;
+			const row = rows.get(name) ?? null;
+			// Whoever left a group and joined it again begins without ticks, also on this device.
+			here.progress[name] = takeRow(isGroupKey(name) && !row ? { ...known, row } : known, row);
+		}
+		// Ticks of a list that a group has no more, or of a group that the person has left.
+		const keys = groups.map((group) => group.progress_key);
+		for (const [name, { row, changes }] of Object.entries(here.progress)) {
+			if (isGroupKey(name) && (!keys.includes(name) || !(row || changes))) delete here.progress[name];
 		}
 
 		const there = new Map(plans.map((plan) => [plan.name, plan]));
@@ -321,7 +420,27 @@ async function sendAll(): Promise<boolean> {
 		// The server knows no ticks of a plan that it has refused, and would call the plan gone.
 		if (changes && !reason && !own[name]?.isWaiting && !(await sendProgress(name, changes))) return false;
 	}
+	for (const [name, waiting] of Object.entries(readOwn().together)) {
+		for (const one of waiting) {
+			const kind = await sendTogether(name, one);
+			if (kind === "later") return false;
+			// The next one builds on it.
+			if (kind === "held") break;
+		}
+	}
 	return true;
+}
+
+async function sendTogether(group: string, change: Together): Promise<string> {
+	const answered = await answer(() => call<Group>("groups.save_together", { group, ...change }));
+	if (["later", "held"].includes(answered.kind)) return answered.kind;
+	edit((here) => {
+		// Refused or gone: the person leads it no more, and the next answer of the server shows how it is.
+		here.together[group]?.shift();
+		if (!here.together[group]?.length) delete here.together[group];
+		if (answered.kind === "ok" && here.groups[group]) here.groups[group] = answered.value;
+	});
+	return answered.kind;
 }
 
 async function sendPlan(name: string, { plan, at }: OwnPlan): Promise<boolean> {
@@ -343,7 +462,7 @@ async function sendProgress(plan: string, changes: Changes): Promise<boolean> {
 	const values = { plan, done: getTicks(true).join(" "), undone: getTicks(false).join(" "), on: changes.on, removed: changes.removed };
 	const answered = await answer(() => call<Row>("plans.save_progress", values));
 	if (answered.kind === "later") return false;
-	if (answered.kind === "gone") forgetText(plan);
+	if (answered.kind === "gone" && !isGroupKey(plan)) forgetText(plan);
 	edit(({ progress }) => {
 		const here = progress[plan];
 		if (!here) return;
@@ -366,9 +485,15 @@ export async function saveReminder(hour: number | null): Promise<void> {
 export const keepAhead = makeSync("bibleit-plans-ahead", async () => {
 	const bible = getOwnBible();
 	if (!bible || isOffline.value) return;
-	const steps = running.value.flatMap(({ plan, next }) => (next ? plan!.readings.slice(next.step - 1, next.step - 1 + AHEAD) : []));
+	const steps = open.value.flatMap(({ plan, next }) => plan!.readings.slice(next!.step - 1, next!.step - 1 + AHEAD));
 	const books = new Set(steps.flatMap((step) => step.split(" ")).map((passage) => passage.split(".")[0]));
 	for (const book of bible.books) if (books.has(book.code)) await loadBook(bible, book.code).catch(() => {});
+
+	for (const { verses } of Object.values(groups.value)) {
+		const verse = verses[getVersePlace(verses, today.value)];
+		const own = verse && boot.bibles.find((one) => one.name === verse.bible);
+		if (own) await keepChapter(own, getChapter(verse.passage)).catch(() => {});
+	}
 });
 
 /* Guests, and the end of a session */

@@ -3,6 +3,8 @@
 
 import { createRouter, createWebHistory } from "vue-router";
 
+import Group from "./screens/Group.vue";
+import Join from "./screens/Join.vue";
 import Learn from "./screens/Learn.vue";
 import Notes from "./screens/Notes.vue";
 import Plan from "./screens/Plan.vue";
@@ -33,6 +35,8 @@ const router = createRouter({
 		{ path: "/today", component: Today },
 		{ path: "/learn", component: Learn },
 		{ path: "/plan/:name", component: Plan, props: true },
+		{ path: "/group/:name", component: Group, props: true },
+		{ path: "/join/:link", component: Join, props: true },
 		{ path: "/plan", redirect: "/today" },
 		{ path: "/:address(.*)*", component: Read },
 	],

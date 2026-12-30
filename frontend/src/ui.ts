@@ -2,7 +2,7 @@
 // and is licensed under MIT No Attribution (MIT-0).
 
 import { toast } from "frappe-ui";
-import { type Ref, computed, reactive, ref } from "vue";
+import { type Ref, computed, reactive, ref, watch } from "vue";
 
 import type { Bible } from "@/data/bible";
 import { __ } from "@/data/translate";
@@ -21,10 +21,12 @@ export const isMobile = media("(max-width: 1023.98px)");
 /** What the words call it: this phone, and on a tablet or a computer this device. */
 export const isPhone = media("(max-width: 639.98px)");
 
-export type SheetName = "" | "goto" | "text" | "credit" | "share" | "you" | "device" | "erase" | "note" | "related" | "signin" | "mine" | "signout" | "sees" | "startplan" | "makeplan" | "goon" | "shareplan" | "reminder" | "learnverse" | "verse";
+export type SheetName = "" | "goto" | "text" | "credit" | "share" | "you" | "device" | "erase" | "note" | "related" | "signin" | "mine" | "signout" | "sees" | "startplan" | "makeplan" | "goon" | "shareplan" | "reminder" | "learnverse" | "verse" | GroupSheetName;
+type GroupSheetName = "namegroup" | "groupreading" | "groupplan" | "reading" | "readings" | "groupverses" | "addverses" | "groupverse" | "person" | "newlink" | "invite" | "leavegroup" | "deletegroup" | "showreading";
 
-/** The open sheet and what it is about. *name* is that of a note or of a plan, or the key of a memory verse. One is open at a time. */
-export const sheet = reactive({ open: "" as SheetName, bible: null as Bible | null, passage: "", words: "", name: "" });
+/** The open sheet and what it is about. *name* is that of a note, a plan or a group, or the key of a memory verse. *part*
+ * is what of the group: the place of a reading or of a verse, a person, or a plan for it. One is open at a time. */
+export const sheet = reactive({ open: "" as SheetName, bible: null as Bible | null, passage: "", words: "", name: "", part: "" });
 
 export function openSheet(name: SheetName, about: Partial<Omit<typeof sheet, "open">> = {}): void {
 	Object.assign(sheet, about, { open: name });
@@ -37,6 +39,39 @@ export function openSheet(name: SheetName, about: Partial<Omit<typeof sheet, "op
 export function closeSheet(): void {
 	sheet.open = "";
 }
+
+/* A sheet comes and goes under the finger. The second tap of a double tap would hit what lies there now, so a tap on the
+ * same spot counts again only after a moment. A click from the keys has the detail 0. */
+let lastMove = -Infinity;
+let lastTap: { x: number; y: number } | null = null;
+window.addEventListener("keydown", () => (lastTap = null), true);
+window.addEventListener(
+	"click",
+	(event) => {
+		if (!event.detail) return;
+		const isSameSpot = lastTap && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < 40;
+		lastTap = { x: event.clientX, y: event.clientY };
+		if (!isSameSpot || performance.now() - lastMove > 400) return;
+		event.preventDefault();
+		event.stopPropagation();
+	},
+	true,
+);
+
+/** What had the focus before the first sheet. A sheet gives the focus back to the sheet before it, which is gone. */
+let opener: Element | null = null;
+watch(
+	() => sheet.open,
+	(now, before) => {
+		if (before) lastMove = performance.now();
+		else opener = document.activeElement;
+		if (now) return;
+		setTimeout(() => {
+			if (!sheet.open && document.activeElement === document.body && opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+		}, 400);
+	},
+	{ flush: "sync" },
+);
 
 /* Escape, or a tap beside it, closes a small window of the note editor. Frappe UI does that, and the sheet stays. A tap
  * of a finger comes in two parts. */

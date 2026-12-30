@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { addDays, countDays, getDayName, getToday } from "./days.ts";
+import { addDays, countDays, getDate, getDayName, getToday } from "./days.ts";
 
 test("a day is a day, also where the clock changes and at the end of a year", () => {
 	assert.equal(addDays("2026-03-28", 1), "2026-03-29");
@@ -18,4 +18,11 @@ test("a day is a day, also where the clock changes and at the end of a year", ()
 test("a day that is a week away has its date", () => {
 	assert.equal(getDayName("2027-01-05", "2026-12-30", "en"), "Tuesday");
 	assert.equal(getDayName("2027-01-06", "2026-12-30", "en"), "Wednesday, January 6");
+});
+
+test("a day with its month", () => {
+	const today = "2026-12-30";
+	assert.equal(getDate("2027-01-05", today, "en"), "Tuesday, January 5");
+	assert.equal(getDate("2027-01-05", today, "en", true), "Jan 5");
+	assert.equal(getDate("2028-01-05", today, "en"), "Wednesday, January 5, 2028");
 });

@@ -160,6 +160,26 @@ Notes and highlights (Bit Mark), how far a person is in a plan (Bit Plan Progres
 - Plans and memory verses lie in localStorage with `data/kept.ts`, and `data/mine.ts` adds up everything of a person:
   what waits, what a guest has, and what goes at the end of a session. New kinds of records belong there too.
 
+## Groups
+
+- **Nobody reads a Bit Group but through `api/groups.py`,** not even its maker, because every name is in it.
+  `has_permission` in `bibleit/groups.py` says no to everyone but Administrator. `write_group` alone decides what a
+  person sees: the names, the link and who has finished are for the leaders.
+- **A group holds no private records, so its doctypes are not in `PRIVATE_DOCTYPES`:** the account of one leader would
+  take the group of the others along. `GROUP_DOCTYPES` has the same rules against sharing, copying and sending.
+- **The app says who has finished, and never who has not.** `others` is one number, and it also counts whoever does
+  not show their reading.
+- **No names and no ticks for children who have no account.** Teachers and parents have to be asked first.
+- **A group copies the readings of a plan, each with its day,** so nobody changes them from outside. A new list gets a
+  new `progress_key`. What a person has read is a normal Bit Plan Progress with that key as its plan, and the app reads
+  with a group as with a plan (`data/plans.ts`).
+- **A group goes by the days, or by "We read it together"** once a leader has tapped that. `get_place` in
+  `bibleit/groups.py` and `getPlace` in `frontend/src/data/group.ts` are twins, held to the same answers by
+  `bibleit/tests/cases/groups.json`. When it goes by the days again, `read_before` keeps what it has read together as
+  read, so nobody finds old readings waiting.
+- **A change of a group needs a signal,** and `version` keeps two leaders from writing over each other. Only "We read
+  it together" waits on the phone.
+
 ## Bible files
 
 - **Only `library/usfm.py` reads USFM,** the standard format of Bible files (https://docs.usfm.bible). It does what

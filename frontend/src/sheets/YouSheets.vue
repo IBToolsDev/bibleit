@@ -6,7 +6,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		<Row v-if="isGuest || isEnded" icon="lucide-log-in" :label="isEnded ? __('Sign in again') : __('Sign in')" @click="openSheet('signin')" />
 		<Row :icon="isPhone ? 'lucide-smartphone' : 'lucide-monitor-smartphone'" :label="deviceLabel" :value="waiting ? __('{0} waiting', [waiting]) : ''" @click="openSheet('device')" />
 		<Row icon="lucide-a-large-small" :label="__('Text settings')" @click="openSheet('text')" />
-		<Row v-if="reminder && (reminder.hour !== null || running.some((one) => one.next))" icon="lucide-bell" :label="__('Reminder')" :value="reminder.hour === null ? __('Off') : getHour(reminder.hour)" @click="openSheet('reminder')" />
+		<Row v-if="reminder && (reminder.hour !== null || open.length)" icon="lucide-bell" :label="__('Reminder')" :value="reminder.hour === null ? __('Off') : getHour(reminder.hour)" @click="openSheet('reminder')" />
 		<Row icon="lucide-eye" :label="__('Who can see what')" @click="openSheet('sees')" />
 		<Row icon="lucide-circle-help" :label="__('Help')" :href="boot.manual_url" />
 		<Row v-if="boot.can_add_bibles" icon="lucide-settings" :label="__('Bibles of this site')" href="/desk/bit-work" />
@@ -68,7 +68,7 @@ import { deleteBible, hasBook, isLoading, loadWanted, wanted } from "@/data/libr
 import { keepWords, onlyHereCount, otherCount as others, waitingCount as waiting } from "@/data/mine";
 import { isGuest } from "@/data/notes";
 import { person, signOut } from "@/data/person";
-import { reminder, running } from "@/data/plans";
+import { open, reminder } from "@/data/plans";
 import { isEnded } from "@/data/server";
 import { __ } from "@/data/translate";
 import FormSheet from "@/parts/FormSheet.vue";
@@ -82,7 +82,7 @@ const deviceLabel = computed(() => (isPhone.value ? __("On this phone") : __("On
 const sees = computed(() => [
 	isGuest.value
 		? __("You are not signed in, so your notes, what you read and what you learn are not sent anywhere.")
-		: __("Other people who use this site cannot see your notes, what you read or what you learn. The person who manages this website sees the plans that you make, with your name, and could look in the database for the rest."),
+		: __("Other people who use this site cannot see your notes, what you read or what you learn. In a group the leaders see your first name, and when you finish a reading if you said yes to that. The person who manages this website sees the plans that you make, with your name, and could look in the database for the rest."),
 	isPhone.value
 		? __("Whoever holds this phone can open the app and read your notes. So use the lock of the phone.")
 		: __("Whoever uses this device can open the app and read your notes. Sign out on a device that others use."),

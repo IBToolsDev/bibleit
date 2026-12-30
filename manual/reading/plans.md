@@ -11,7 +11,7 @@ A plan tells you what to read next, for each day or each week. You can miss a da
 2. Tap **Start a plan** and choose one. Some take a few minutes a day, others lead through the whole Bible in a year.
 3. Tap **Start**. The first passage opens.
 
-You can follow more than one plan. While you follow none, **Today** shows a short passage.
+To read a plan with others, [start a group](groups.md). You can follow more than one plan. While you follow none, **Today** shows a short passage.
 
 ## Read with it
 
@@ -51,7 +51,7 @@ Open the plan and tap **Share**. Others point the camera of their phone at the c
 
 ## A reminder
 
-When you are signed in and follow a plan, you can get one email a day. Tap the round button at the top right, or **You** at the bottom left on a wide screen. Then tap **Reminder**, choose the hour and tap **Save**. No email comes on a day on which you have already read, and none when you have not opened the app for two weeks. When the website cannot send email, **Reminder** is not there.
+When you are signed in and follow a plan or read in a [group](groups.md), you can get one email a day. Tap the round button at the top right, or **You** at the bottom left on a wide screen. Then tap **Reminder**, choose the hour and tap **Save**. No email comes on a day on which you have already read, and none when you have not opened the app for two weeks. When the website cannot send email, **Reminder** is not there.
 
 ## Where it is kept
 

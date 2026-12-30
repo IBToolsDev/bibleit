@@ -50,7 +50,9 @@ export const isStorageFull = computed(() => unstored.size > 0);
 export function makeStore<T extends object>(key: string, makeEmpty: () => T, getStates: (kept: T) => State[], dropSent: (kept: T) => boolean): Store<T> {
 	/** Holds everything when the browser refuses its storage, or when that is full. */
 	let memory: Record<string, T> | null = null;
-	const readAll = (): Record<string, T> => (memory ? structuredClone(memory) : (readKept<Record<string, T>>(key) ?? {}));
+	/** A copy from an older version of the app can have less in it. */
+	const fill = (kept: Record<string, T>) => Object.fromEntries(Object.entries(kept).map(([user, one]) => [user, { ...makeEmpty(), ...one }]));
+	const readAll = (): Record<string, T> => (memory ? structuredClone(memory) : fill(readKept<Record<string, T>>(key) ?? {}));
 
 	const all = shallowRef(readAll());
 	const own = computed(() => all.value[person.user] ?? makeEmpty());

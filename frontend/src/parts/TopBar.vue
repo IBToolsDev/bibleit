@@ -7,7 +7,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			<RouterLink v-if="back" :to="back" class="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-gray-8 hover:bg-surface-gray-2" :aria-label="__('Back')" @click.capture="goBack">
 				<span class="lucide-chevron-left size-6 rtl:-scale-x-100" aria-hidden="true" />
 			</RouterLink>
-			<h1 class="flex-1 text-xl-semibold text-ink-gray-9" :class="back ? 'ps-1' : 'ps-3.5'">{{ title }}</h1>
+			<h1 class="min-w-0 flex-1 break-words text-xl-semibold text-ink-gray-9" :class="back ? 'ps-1' : 'ps-3.5'">{{ title }}</h1>
 			<YouButton v-if="isMobile" />
 		</div>
 	</header>

@@ -65,7 +65,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 	</FormSheet>
 
 	<FormSheet name="reminder" :title="__('Reminder')">
-		<p class="text-p-lg text-ink-gray-8">{{ __("One email a day while you follow a plan, unless you have read that day. It does not say what you read.") }}</p>
+		<p class="text-p-lg text-ink-gray-8">{{ __("One email a day while you follow a plan or read in a group, unless you have read that day. It does not say what you read.") }}</p>
 		<label class="mt-4 block text-base text-ink-gray-7" for="reminder-hour">{{ __("Send it at") }}</label>
 		<select id="reminder-hour" v-model="hour" class="mt-1.5 min-h-12 w-full rounded-5 border-0 bg-surface-gray-2 px-3.5 text-lg text-ink-gray-9">
 			<option :value="null">{{ __("Off") }}</option>

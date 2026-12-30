@@ -2,7 +2,7 @@
 // and is licensed under MIT No Attribution (MIT-0).
 
 import { type Bible, getBook, getReference, hasPassage } from "./bible.ts";
-import { findBooks, findPassage } from "./names.ts";
+import { findBooks, findPassage, findPassages } from "./names.ts";
 import { readPassage } from "./passages.ts";
 
 // The readings of a plan. A plan has steps, one for each day or week, and a step has one or more passages. A tick such as
@@ -124,6 +124,14 @@ function readOne(typed: string, bible: Bible): string | undefined {
 	if (book) return writeRun(book.code, Object.keys(book.last_verses));
 	const passage = readPassage(found);
 	return passage && hasPassage(bible, passage) ? found : undefined;
+}
+
+/** The passages of one chapter that somebody can mean. A memory verse is no longer than that. */
+export function findVerses(typed: string, bible: Bible): string[] {
+	return findPassages(typed, bible).filter((passage) => {
+		const read = readPassage(passage);
+		return read && read.chapter === read.lastChapter && hasPassage(bible, read);
+	});
 }
 
 /** The readings as text for a person to change. */

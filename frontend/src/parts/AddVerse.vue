@@ -25,12 +25,9 @@ import { Button, TextInput } from "frappe-ui";
 import { computed, ref, watch } from "vue";
 
 import STARTERS from "../../../bibleit/library/memory_verses.json";
-import { hasPassage } from "@/data/bible";
 import { getOwnBible } from "@/data/boot";
 import { loadWords } from "@/data/library";
-import { findPassages } from "@/data/names";
-import { readPassage } from "@/data/passages";
-import { getName } from "@/data/readings";
+import { findVerses, getName } from "@/data/readings";
 import { __ } from "@/data/translate";
 
 /* A box for a passage, and the verses that many people learn first. */
@@ -42,13 +39,7 @@ const limit = ref(PAGE);
 const typed = ref("");
 const bible = computed(getOwnBible);
 
-/** The passages of one chapter that this Bible has. */
-const found = computed(() =>
-	findPassages(typed.value, bible.value!).filter((passage) => {
-		const read = readPassage(passage);
-		return read && read.chapter === read.lastChapter && hasPassage(bible.value!, read);
-	}),
-);
+const found = computed(() => findVerses(typed.value, bible.value!));
 const fault = computed(() => (/\p{L}.*\d/u.test(typed.value) ? __("No such passage. It has to be in one chapter.") : __("Type a passage, such as {0}", ["John 3:16"])));
 const shown = computed(() => (typed.value.trim() ? found.value : STARTERS.slice(0, limit.value)));
 
