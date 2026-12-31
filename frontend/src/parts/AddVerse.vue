@@ -19,6 +19,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		</ul>
 		<Button v-if="!typed.trim() && limit < STARTERS.length" size="lg" class="big mt-2 w-full" :label="__('More')" @click="limit += PAGE" />
 	</div>
+	<p v-else class="text-p-lg text-ink-gray-7">{{ isGuest || isEnded ? __("This site has no Bible for guests yet") : __("This site has no Bible yet") }}</p>
 </template>
 
 <script setup lang="ts">
@@ -28,7 +29,9 @@ import { computed, ref, watch } from "vue";
 import STARTERS from "../../../bibleit/library/memory_verses.json";
 import { boot, getOwnBible } from "@/data/boot";
 import { loadWords } from "@/data/library";
+import { isGuest } from "@/data/notes";
 import { findVerses, getName } from "@/data/readings";
+import { isEnded } from "@/data/server";
 import { __ } from "@/data/translate";
 
 /* A box for a passage, and the verses that many people learn first. */
@@ -53,6 +56,7 @@ watch(
 watch(
 	[shown, () => bible.value?.name],
 	async ([passages, name]) => {
+		if (!name) return;
 		const missing = passages.filter((passage) => !(passage in words.value));
 		const loaded = missing.length ? await loadWords(bible.value!, missing) : {};
 		if (name === bible.value?.name) words.value = { ...loaded, ...words.value };

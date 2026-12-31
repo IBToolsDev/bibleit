@@ -78,8 +78,9 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		<template v-if="sheet.bible && sheet.passage">
 			<p class="quote text-[19px] leading-relaxed text-ink-gray-9" :lang="sheet.bible.language" :dir="sheet.bible.direction">{{ sheet.words }}</p>
 			<p class="mt-3 text-p-lg text-ink-gray-7"><bdi>{{ getReference(sheet.bible, readPassage(sheet.passage)!) }}, {{ sheet.bible.title }}</bdi></p>
-			<p v-if="needsCredit(sheet.bible)" class="mt-1 text-p-base text-ink-gray-6">{{ sheet.bible.credit }} {{ sheet.bible.license }}</p>
+			<p v-if="needsCredit(sheet.bible)" class="mt-1 text-p-base text-ink-gray-6">{{ getCredit(sheet.bible) }}</p>
 			<p class="mt-1 break-all text-p-base text-ink-gray-6">{{ getAddress(sheet.bible, sheet.passage) }}</p>
+			<p v-if="needsAccount(sheet.bible)" class="mt-1 text-p-base text-ink-gray-7">{{ __("The link opens for people who sign in here.") }}</p>
 		</template>
 		<template #actions>
 			<div class="grid grid-cols-2 gap-2.5">
@@ -96,7 +97,7 @@ import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { get, isOffline } from "@/data/api";
-import { type Bible, type Book, getBook, getChapter, getChapterTitle, getReference, hasStart } from "@/data/bible";
+import { type Bible, type Book, getBook, getChapter, getChapterTitle, getReference, hasStart, needsAccount } from "@/data/bible";
 import { boot, listBibles } from "@/data/boot";
 import { hasChapter } from "@/data/library";
 import { getLanguageName } from "@/data/mybible";
@@ -110,7 +111,7 @@ import Articles from "@/parts/Articles.vue";
 import FormSheet from "@/parts/FormSheet.vue";
 import Row from "@/parts/Row.vue";
 import { getLinkWay, getWay } from "@/read";
-import { copy, getAddress, getShareText, needsCredit, share } from "@/share";
+import { copy, getAddress, getCredit, getShareText, needsCredit, share } from "@/share";
 import { closeSheet, isMobile, isPhone, openSheet, sheet } from "@/ui";
 
 const route = useRoute();

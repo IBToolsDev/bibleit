@@ -35,6 +35,11 @@ async function add_bibles(listview) {
 				)}</p>${rows.join("")}`,
 			},
 		],
+		secondary_action_label: __("Use your own file"),
+		secondary_action() {
+			dialog.hide();
+			frappe.ui.form.make_quick_entry("Bit Work", () => listview.refresh());
+		},
 		primary_action_label: __("Get"),
 		async primary_action() {
 			await frappe.call({

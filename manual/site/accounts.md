@@ -17,7 +17,7 @@ People need only one thing from you: the address. Open **Settings** on the left,
 
 ## Accounts
 
-Reading needs no account. People need one to keep their notes, highlights and plans when they change phones, and to have them on more than one device. Without an account, all of it stays on the one phone.
+Reading needs no account, except for [your own Bible](bibles.md#use-your-own-bible-file) when you keep it for signed-in people. People need one to keep their notes, highlights and plans when they change phones, and to have them on more than one device. Without an account, all of it stays on the one phone.
 
 **Settings** shows whether your website is ready for it:
 

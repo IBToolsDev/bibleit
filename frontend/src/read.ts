@@ -31,6 +31,9 @@ export function getWay(bible: Bible, passage: string, from: Bible, { with: secon
 	return { path, query, state: { place: { work: bible.name, passage: place.passage } } };
 }
 
+/** The address of a passage in the Bible of the person. While they can read none, the page there says why. */
+export const getOwnAddress = (passage: string): string => [getOwnBible() ? `/${getOwnBible()!.name}` : "", passage].join("/");
+
 /** The way from a sheet to a passage in the Bible that the sheet is about. Two Bibles side by side keep their places, also
  * when that is the second one. */
 export function getLinkWay(bible: Bible, passage: string, { params, query }: RouteLocationNormalizedLoaded): RouteLocationRaw {

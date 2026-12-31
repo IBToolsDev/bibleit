@@ -42,6 +42,8 @@ export interface Bible extends Work {
 	license: string;
 	credit: string;
 	source: string;
+	/** A kept copy from before a church could bring its own Bible has no such field. */
+	who_can_read?: "Everyone" | "Signed-in people";
 	books: Book[];
 	/** A person before what is perhaps a computer voice. A kept copy from before the recordings has no such field. */
 	recordings?: Recording[];
@@ -49,6 +51,9 @@ export interface Bible extends Work {
 
 /** The usual short names of the books, and what one psalm is called, by language. */
 export const NAMES: Record<string, { one_psalm: string; names: Record<string, string[]> } | undefined> = names;
+
+/** Whether a guest gets nothing of this Bible. */
+export const needsAccount = (bible: Bible): boolean => bible.who_can_read === "Signed-in people";
 
 export function getBook(bible: Bible, code: string): Book | undefined {
 	return bible.books.find((book) => book.code === code);

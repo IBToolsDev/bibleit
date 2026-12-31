@@ -93,6 +93,7 @@ import FormSheet from "@/parts/FormSheet.vue";
 import Qr from "@/parts/Qr.vue";
 import Row from "@/parts/Row.vue";
 import { getAbout, getHour, getPlanAddress, getTitle } from "@/plan";
+import { getOwnAddress } from "@/read";
 import { copy, share } from "@/share";
 import { closeSheet, isPhone, openSheet, sheet } from "@/ui";
 
@@ -113,7 +114,7 @@ function open(name: string): void {
 function goOn(fromBeginning: boolean): void {
 	startPlan(sheet.name, fromBeginning);
 	closeSheet();
-	router.push(`/${bible.value!.name}/${chooseNext(sheet.name)}`);
+	router.push(getOwnAddress(chooseNext(sheet.name)));
 }
 
 /* Make a plan */

@@ -53,10 +53,17 @@ def get_context(context):
 def get_page(path: str) -> dict:
 	"""What the address shows. Raises frappe.Redirect for a passage that somebody typed in their own way."""
 	bibles = {bible["name"]: bible for bible in get_bibles(frappe.session.user)}
+	is_guest = frappe.session.user == "Guest"
 	if not bibles:
+		# A plan and an invitation need no Bible in the app.
+		if path.startswith(("plan/", "join/")):
+			return {"view": "shell", "title": "Bibleit"}
 		return {
 			"view": "empty",
-			"title": _("This site has no Bible yet"),
+			"title": _("This site has no Bible for guests yet")
+			if is_guest
+			else _("This site has no Bible yet"),
+			"is_guest": is_guest,
 			"can_add": frappe.has_permission("Bit Work", "create"),
 		}
 
@@ -150,9 +157,15 @@ def get_missing_bible_page(own: dict, code: str, rest: str) -> dict:
 	if code in OUR_WORDS or not re.fullmatch(r"[a-z0-9_-]{1,40}", code) or not read_passage(rest):
 		return get_start_page(own, _("We could not read this address."))
 
-	message = _("This link is for the {0}, which is not on this site.").format(code.upper())
+	message = _("This link is for the {0}, which is not on this site.")
+	if frappe.session.user == "Guest":
+		message = _(
+			"This link is for the {0}. This site does not have it, or you need to sign in to read it."
+		)
 	label = _("Open it in the {0}").format(own["short_title"])
-	return get_start_page(own, message, {"href": f"/read/{own['name']}/{rest}", "label": label})
+	return get_start_page(
+		own, message.format(code.upper()), {"href": f"/read/{own['name']}/{rest}", "label": label}
+	)
 
 
 def get_passage_page(bible: dict, text: str, is_named: bool = True) -> dict:

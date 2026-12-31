@@ -40,8 +40,12 @@ a site manager adds the KJV, the BSB, the cross-references, study notes and a di
 - **A passage is text with the USFM code of its book:** `JHN.3`, `MRK.4-6`, `JHN.3.16`, `JHN.3.16-18` or
   `ACT.7.54-8.3`. It stays in one book. Write it this way in every address and record, never in a second way.
 - **Only `library.can_read(work, user)` decides who reads a Bible.** Readers have no right to Bit Work or Bit Part,
-  so every endpoint and page asks it first. It looks at `version`: a Bible can be read from its first load on, also
-  while a newer text is on its way.
+  so every endpoint and page asks it first. It looks at `version`, because a Bible can be read from its first load on,
+  also while a newer text is on its way, and at `who_can_read`.
+- **A Bible for signed-in people does not exist for a guest.** The answer is the one for a code that nobody has, and no
+  start data, page or error names it. It leaves the phone at sign-out (`deleteForGuest`) and when the start data no
+  longer has it (`deleteGone`). An ended session asks for new start data, and every other window follows the kept one.
+  So no words of a Bible stay on a phone anywhere but in `data/library.ts`.
 - **The code of a Bible never changes.** It is the name of the Bit Work and part of every address. `kjv` is
   eBible's `eng-kjv2006` on every site, and `bsb` its `engbsb`.
 - **The words of a Bible never change.** Code that reads a Bible file changes its form and never its words. Many
@@ -49,8 +53,13 @@ a site manager adds the KJV, the BSB, the cross-references, study notes and a di
 - **No Bible is called recommended,** in no text and no label. The app never changes a person's Bible for them.
 - **A Bible with other verse numbers than the KJV cannot come yet.** Marks, plans, memory verses, groups and related
   passages keep one number for every Bible, and two Bibles stand side by side by it. So such a Bible first needs a way
-  to carry a passage from one numbering to the other, in Python and in the app. `tests/test_bibles.py` stops it.
-- **Only free texts:** public domain, CC BY or CC BY-SA. The license decides, never taste.
+  to carry a passage from one numbering to the other, in Python and in the app. `tests/test_bibles.py` stops one in
+  the catalog, and `find_other_numbers` in `importer.py` the file of a church. Up to 10 chapters may differ, because
+  English Bibles end some chapters, such as 3 John, in another place.
+- **The app comes with free texts only:** public domain, CC BY or CC BY-SA. The license decides, never taste. A church
+  answers itself for its own file.
+- **A church's own file is read by the standard,** like those of the catalog, with no rule for a single one. What is
+  wrong with it is a `FileError`, in words for the person who attached it.
 - **A guest endpoint has `@rate_limit` below `@frappe.whitelist`,** or Frappe 17 does not load the module. Everyone in
   a church can have one address, so choose a limit for all of them together. What helps with a book comes in one
   answer (`get_helps`) with a limit of its own, so it never uses up the chapters of the Bible.

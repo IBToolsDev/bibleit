@@ -4,6 +4,7 @@
 """What Frappe's uninstall keeps goes with the app. scripts/check_uninstall.py compares a whole site before the
 install and after a real uninstall, which no test can do: dropping a table ends the transaction."""
 
+from os.path import exists
 from unittest.mock import patch
 
 import frappe
@@ -31,6 +32,12 @@ class TestUninstall(IntegrationTestCase):
 		dock = {"doctype": "Dock", "app": "bibleit", "user": "Administrator"}
 		frappe.get_doc(dock).insert(ignore_permissions=True)
 
+		file = frappe.get_doc(
+			{"doctype": "File", "file_name": "bible.zip", "is_private": 1, "content": b"Ruth"}
+		)
+		file.insert().db_set({"attached_to_doctype": "Bit Work", "attached_to_name": "own"})
+		self.file = file.get_full_path()
+
 	def get_leftovers(self) -> tuple[int, bool, bool, int]:
 		"""The docks of the app, its menu item, its user default and its jobs."""
 		routes = []
@@ -43,13 +50,19 @@ class TestUninstall(IntegrationTestCase):
 	def test_the_dock_the_jobs_the_menu_item_and_the_defaults_go(self):
 		self.assertEqual(self.get_leftovers(), (2, HAS_PORTAL_MENU, True, 2))
 
+		# Frappe has dropped the record types of the app by then.
+		frappe.db.delete("DocType", {"name": "Bit Work"})
+		frappe.clear_cache(doctype="Bit Work")
 		installer.remove_from_installed_apps("bibleit")
 		remove_leftovers()
 
 		self.assertEqual(self.get_leftovers(), (0, False, False, 0))
+		self.assertFalse(frappe.db.exists("File", {"attached_to_doctype": "Bit Work"}))
+		self.assertFalse(exists(self.file))
 		self.assertTrue(frappe.db.exists("DefaultValue", {"defkey": "bitten"}))
 		self.assertTrue(frappe.db.count("Scheduled Job Type"))
 
 	def test_a_dry_run_removes_nothing(self):
 		remove_leftovers()
+		self.assertTrue(exists(self.file))
 		self.assertEqual(self.get_leftovers(), (2, HAS_PORTAL_MENU, True, 2))

@@ -22,6 +22,33 @@ Now everyone can read it at `/read`, and find [related passages](../reading/rela
 
 You can add another Bible at any time, in the same way. Whoever reads on your website already stays in their Bible and in their place. From then on, everyone can [choose their Bible and compare a verse](../reading/bibles.md) in both.
 
+## Use your own Bible file
+
+Your church may read another translation, or one that your own people made. You can add it when you have two things:
+
+- **The right to show it.** Most newer translations belong to a publisher, so ask the publisher first. Bibleit does not check this for you.
+- **The text in USFM,** the format that Bible translators use everywhere. The publisher, or a program such as Paratext, gives you one file for each book. The names of the files end with `.usfm` or `.sfm`. Put all of them into one zip.
+
+1. Open **Bibles**, tap **Add Bible** and then **Use your own file**.
+2. Fill in the names and the language. The **Short Title** is what people see at the top of the page. It also becomes a part of every link: `NKJV` gives `/read/nkjv`. You can change the title later, but the link stays as it is.
+3. Under **File**, tap **Attach** and choose the zip.
+4. Under **Who Can Read It**, choose one of the two answers below.
+5. Under **Credit**, type the copyright line that the publisher asks for. It stands at every verse that somebody shares.
+6. Tap **Save** and wait until the list says **Ready**. Then open the Bible: **What Was Loaded** says how many books, chapters and verses are there.
+
+| Who can read it | What that means |
+| --- | --- |
+| **Signed-in people** | Everyone with an account on your website. Nobody else sees the text or its name, and it goes from the phone when somebody signs out. If people make their own account on your website, everyone can get one. |
+| **Everyone** | Everyone who opens your website, as with the other Bibles. |
+
+If the list says **Failed**, open the Bible. **Why It Failed** says what is wrong with the file. Under **File**, tap **Clear** and then **Yes**. A message says that the file is missing: close it. Then attach a better file, and Bibleit loads it at once. You bring a newer text in the same way, and people keep the old one until the new one is ready.
+
+Bibleit reads only Bibles that count their verses like the King James Version. Most English ones do. Many in other languages count the title of a psalm as a verse, and those cannot come yet.
+
+:::danger[Not for a secret project]
+Do not add a translation whose language or team must stay unknown. Everyone with an account sees its name and its words, and whoever manages the website can open the file.
+:::
+
 ## Add study notes and a dictionary
 
 Two works in English help people to [study a verse](../reading/study.md). Neither has a tick, so your church chooses. Tap **Add Bible**, tick the ones that you want and tap **Get**.

@@ -13,6 +13,7 @@ from frappe.utils import cint, cstr, nowdate
 from frappe.utils.html_utils import unescape_html
 
 from bibleit.groups import get_group_names, get_place
+from bibleit.library import can_read
 from bibleit.plans import get_last_day, get_ticks
 from bibleit.private import forget_form
 
@@ -148,14 +149,18 @@ def get_invitation(key: str) -> dict:
 	group = frappe.get_doc("Bit Group", find_invited(key))
 	lines, verses = group.get_lines(), get_verses(group)
 	place = get_place(group.readings, group.read_together, nowdate())
+	verse = next(
+		(verse for verse in verses if verse["learn_by"] >= nowdate()), verses[-1] if verses else None
+	)
+	# No name of a Bible for a guest who cannot read it.
+	if verse and not can_read(verse["bible"], frappe.session.user):
+		verse["bible"] = ""
 	member = group.get_member(frappe.session.user)
 	return {
 		"title": group.title,
 		"leaders": get_leaders(group),
 		"reading": " ".join(lines[place - 1][1]) if place <= len(lines) else "",
-		"verse": next(
-			(verse for verse in verses if verse["learn_by"] >= nowdate()), verses[-1] if verses else None
-		),
+		"verse": verse,
 		# Whoever is in it already goes there.
 		"name": group.name if member else "",
 	}

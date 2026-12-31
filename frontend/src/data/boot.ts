@@ -53,6 +53,15 @@ export async function refreshBoot(): Promise<void> {
 	applyBoot(await get<Boot>("boot.get_boot"));
 }
 
+/** Go on with these Bibles only. */
+export const keepBibles = (bibles: Bible[]): void => applyBoot({ ...boot, bibles });
+
+// Signing out in one window counts in all of them.
+window.addEventListener("storage", (event) => {
+	const kept = event.key === KEPT && readKept<Boot>(KEPT);
+	if (kept) boot.bibles = kept.bibles;
+});
+
 function applyBoot(loaded: Boot): void {
 	Object.assign(boot, loaded);
 	myBible.short_title = findBible(myBible.work)?.short_title ?? myBible.short_title;

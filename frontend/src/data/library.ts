@@ -5,12 +5,12 @@ import { type UseStore, clear, createStore, get as read, getMany, keys, promisif
 import { reactive, ref, watch } from "vue";
 
 import { ApiError, get, isOffline } from "./api";
-import { type Bible, type Work, getChapter } from "./bible";
-import { boot } from "./boot";
+import { type Bible, type Work, getChapter, needsAccount } from "./bible";
+import { boot, findBible, keepBibles } from "./boot";
 import { undress } from "./dress";
 import { BOOKS, readPassage } from "./passages";
 import { type Found, getSearchText, searchBible } from "./search";
-import { keep, readKept } from "./settings";
+import { keep, myBible, readKept } from "./settings";
 import { type Article, type Link, type Note, type Study, findHelp } from "./study";
 import { getQuote, getWords } from "./words";
 
@@ -80,7 +80,7 @@ export async function hasChapter(bible: Work, chapter: string): Promise<boolean>
 /** Get the newest text of one chapter, without the rest of its book. */
 export async function keepChapter(bible: Work, chapter: string): Promise<void> {
 	const kept = await readChapter(`${bible.name}/${chapter}`);
-	if (kept?.version !== bible.version) await setMany(await loadPassage(bible, chapter, 20), store).catch(() => {});
+	if (kept?.version !== bible.version) await loadAlone(bible, chapter);
 }
 
 /** The HTML of a chapter such as "JHN.3". Its book then comes behind it. */
@@ -97,13 +97,20 @@ async function loadPart(work: Work, name: string): Promise<string> {
 	if (kept?.version === work.version) return kept.html;
 
 	try {
-		await setMany(await loadPassage(work, name, 20), store).catch(() => {});
+		await loadAlone(work, name);
 	} catch (error) {
 		// An older text is better than none.
 		if (kept) return kept.html;
 		throw error;
 	}
 	return chapters.get(key)!.html;
+}
+
+/** Get a chapter or an article without the rest of its book. A Bible that left the start data in the meantime, because
+ * somebody signed out, leaves nothing here. */
+async function loadAlone(work: Work, name: string): Promise<void> {
+	const loaded = await loadPassage(work, name, 20);
+	if ([...boot.bibles, ...getHelps()].some((one) => one.name === work.name)) await setMany(loaded, store).catch(() => {});
 }
 
 /** The words of a passage, when all its chapters are on this phone. */
@@ -295,6 +302,15 @@ export async function deleteBible(code: string): Promise<void> {
 		(rows) => rows.delete(IDBKeyRange.bound(`${code}/`, `${code}/\uffff`)),
 		(list) => Object.fromEntries(Object.entries(list).filter(([key]) => !isOf(code, key))),
 	);
+}
+
+/** Delete the Bibles that a guest cannot read, when somebody signs out. They leave the start data first, so that nothing
+ * here gets them again. */
+export async function deleteForGuest(): Promise<void> {
+	const left = boot.bibles.filter(needsAccount);
+	keepBibles(boot.bibles.filter((bible) => !left.includes(bible)));
+	if (!findBible(myBible.work)) Object.assign(myBible, { work: "", short_title: "", isChosen: false });
+	await Promise.all(left.map((bible) => deleteBible(bible.name)));
 }
 
 /** Delete every Bible from this phone. */

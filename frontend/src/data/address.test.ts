@@ -67,4 +67,6 @@ test("a fault in an address is said and never hidden", () => {
 		assert.deepEqual([address.message, address.passage, address.isAsked], [message, "JHN.1", undefined], path);
 	}
 	assert.deepEqual(read("six/JHN.3").link, { to: "/one/JHN.3", label: "Open it in the ONE" });
+	const forGuest = readAddress("six/JHN.3", [one, two], one, undefined, true);
+	assert.equal(forGuest.message, "This link is for the SIX. This site does not have it, or you need to sign in to read it.");
 });

@@ -144,7 +144,7 @@ def read_names(markers: Iterable[Marker]) -> Book:
 
 	return Book(
 		code=lines.get("id", "")[:3].upper(),
-		name=lines.get("h", ""),
+		name=next((lines[line] for line in ("h", "toc2", "toc1", "mt", "mt1") if lines.get(line)), ""),
 		short_name=lines.get("toc3", ""),
 		chapter_label=lines.get("cl", ""),
 	)

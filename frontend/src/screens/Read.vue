@@ -5,7 +5,8 @@ and is licensed under MIT No Attribution (MIT-0). -->
 	<WhichBible v-if="question" :is-gone="question === 'gone'" />
 	<div v-else-if="!address" class="mx-auto max-w-[40rem] px-6 py-16 text-center">
 		<Drawing name="bible" />
-		<h1 class="mt-6 text-xl-semibold text-ink-gray-9">{{ __("This site has no Bible yet") }}</h1>
+		<h1 class="mt-6 text-xl-semibold text-ink-gray-9">{{ isOut ? __("This site has no Bible for guests yet") : __("This site has no Bible yet") }}</h1>
+		<Button v-if="isOut" size="lg" variant="solid" class="big mt-4 px-5" :label="__('Sign in')" @click="openSheet('signin')" />
 		<a v-if="boot.can_add_bibles" class="link mt-3" href="/desk/bit-work">{{ __("Add a Bible") }}</a>
 	</div>
 	<template v-else>
@@ -106,13 +107,14 @@ import { COLORS, hasColor } from "@/data/colors";
 import { dress, getSpan } from "@/data/dress";
 import { hasBook, hasChapter, keepHelps, loadChapter } from "@/data/library";
 import { getQuestion, takeFirst } from "@/data/mybible";
-import { marks } from "@/data/notes";
+import { isGuest, marks } from "@/data/notes";
 import { type Passage, readPassage, writePassage } from "@/data/passages";
 import { choose, findReading, finished, open } from "@/data/plans";
 import { isPlaying, listen, pause, player } from "@/data/player";
 import { findChapter, getName } from "@/data/readings";
 import { getRecordings } from "@/data/recordings";
 import { getStop, keepStop, myBible, place, text } from "@/data/settings";
+import { canSend, isEnded } from "@/data/server";
 import { __ } from "@/data/translate";
 import { getQuote, getVerses } from "@/data/words";
 import Credit from "@/parts/Credit.vue";
@@ -133,6 +135,9 @@ const router = useRouter();
 const bar = ref<HTMLElement>();
 const twoBibles = ref<InstanceType<typeof TwoBibles>>();
 
+/* Whoever is not signed in now does not see a Bible that needs an account. */
+const isOut = computed(() => isGuest.value || isEnded.value);
+
 /* What the address shows. The place of the person counts only at the moment when the address opens. */
 const address = shallowRef<Address>();
 /* Why /read asks which Bible the person reads. */
@@ -144,12 +149,12 @@ function readRoute(): void {
 	// The verse where the person stopped is the same one in every Bible.
 	const stop = readPassage((getStop() ?? place).passage);
 	const stopped = own && stop && hasStart(own, stop) ? writePassage(stop) : undefined;
-	address.value = own && !question.value ? readAddress(path, boot.bibles, own, stopped) : undefined;
+	address.value = own && !question.value ? readAddress(path, boot.bibles, own, stopped, isOut.value) : undefined;
 	if (address.value?.redirect) router.replace({ path: address.value.redirect, query: route.query });
 	if (address.value?.showsBooks) openSheet("goto", { bible: address.value.bible });
 }
 readRoute();
-watch(() => boot.bibles, readRoute);
+watch([() => boot.bibles, isOut], readRoute);
 /* The Bible of the account can come after the page. Only an address that names a Bible stays in that one. */
 watch(
 	() => myBible.work,
@@ -252,13 +257,14 @@ async function load(): Promise<void> {
 		othersHere.value = others;
 		goAlong(`${chapter.value}.1`);
 		failure.value = error instanceof ApiError && error.isNoAnswer ? "signal" : "other";
+		// The session can have ended.
+		canSend();
 		return;
 	}
-	if (opening === key.value) {
-		await arrive();
-		// The button that was tapped can go with the page before it, so the words get the focus.
-		if (hadFocus && document.activeElement === document.body) getWordsBox()?.focus({ preventScroll: true });
-	}
+	if (opening !== key.value) return;
+	await arrive();
+	// The button that was tapped can go with the page before it, so the words get the focus.
+	if (hadFocus && document.activeElement === document.body) getWordsBox()?.focus({ preventScroll: true });
 	// Nobody asked for the page that a wrong address shows.
 	if (!message) Object.assign(myBible, takeFirst(myBible, bible));
 	keepHelps(chapter.value!).catch(() => {});

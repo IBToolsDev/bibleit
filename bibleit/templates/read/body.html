@@ -18,6 +18,8 @@
 		{%- if view == "empty" %}
 		{%- if can_add %}
 		<a class="button" href="/desk/bit-work">{{ _("Add a Bible") }}</a>
+		{%- elif is_guest %}
+		<a class="button" href="/login?redirect-to=/read">{{ _("Sign in") }}</a>
 		{%- endif %}
 		{%- elif view == "question" %}
 		<ul class="rows" id="which-bible">

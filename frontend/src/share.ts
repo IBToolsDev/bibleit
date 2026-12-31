@@ -16,13 +16,16 @@ export function getAddress(bible: Bible, passage: string): string {
 /** The words with all that belongs to them. A Bible that is not in the public domain needs its credit. */
 export function getShareText(bible: Bible, passage: string, words: string): string {
 	const lines = [words, `${getReference(bible, readPassage(passage)!)}, ${bible.title}`];
-	if (needsCredit(bible)) lines.push(`${bible.credit} ${bible.license}`);
+	if (needsCredit(bible)) lines.push(getCredit(bible));
 	return [...lines, getAddress(bible, passage)].join("\n");
 }
 
 export function needsCredit(bible: Bible): boolean {
 	return bible.license !== "Public Domain";
 }
+
+/** The Bible that a church brings itself has its license in the credit. */
+export const getCredit = (bible: Bible): string => [bible.credit, bible.license].filter(Boolean).join(" ");
 
 /** Open the share sheet of the phone. Where there is none, copy the text. */
 export async function share(text: string): Promise<void> {

@@ -24,8 +24,8 @@ export interface Address {
 	showsBooks?: boolean;
 }
 
-/** *own* is the Bible of the person, and *place* the passage in it where they stopped. */
-export function readAddress(path: string, bibles: Bible[], own: Bible, place = getFirstChapter(own)): Address {
+/** *own* is the Bible of the person, and *place* the passage in it where they stopped. A guest does not see each Bible. */
+export function readAddress(path: string, bibles: Bible[], own: Bible, place = getFirstChapter(own), isGuest = false): Address {
 	if (!path) return { bible: own, passage: place };
 
 	const [first, ...others] = path.split("/");
@@ -33,7 +33,7 @@ export function readAddress(path: string, bibles: Bible[], own: Bible, place = g
 	const named = bibles.find((bible) => bible.name === first);
 	if (named && !rest) return { bible: named, passage: named === own ? place : getFirstChapter(named), showsBooks: true };
 	if (named) return readRest(named, rest, `/${named.name}`);
-	return rest ? getMissingBible(own, first, rest) : readRest(own, path, "");
+	return rest ? getMissingBible(own, first, rest, isGuest) : readRest(own, path, "");
 }
 
 function readRest(bible: Bible, text: string, base: string): Address {
@@ -47,12 +47,15 @@ function readRest(bible: Bible, text: string, base: string): Address {
 	return { bible, passage: book ? `${passage.book}.${passage.chapter}` : text, isAsked: true };
 }
 
-function getMissingBible(own: Bible, code: string, rest: string): Address {
+function getMissingBible(own: Bible, code: string, rest: string, isGuest: boolean): Address {
 	if (OUR_WORDS.includes(code) || !/^[a-z0-9_-]{1,40}$/.test(code) || !readPassage(rest)) {
 		return getFault(own, __("We could not read this address."));
 	}
+	const message = isGuest
+		? __("This link is for the {0}. This site does not have it, or you need to sign in to read it.", [code.toUpperCase()])
+		: __("This link is for the {0}, which is not on this site.", [code.toUpperCase()]);
 	return {
-		...getFault(own, __("This link is for the {0}, which is not on this site.", [code.toUpperCase()])),
+		...getFault(own, message),
 		link: { to: `/${own.name}/${rest}`, label: __("Open it in the {0}", [own.short_title]) },
 	};
 }

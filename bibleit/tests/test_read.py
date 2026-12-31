@@ -28,6 +28,7 @@ FIRST_JOHN = "\\id 1JN\n\\h 1 John\n\\c 1\n\\p\n\\v 1 From the beginning"
 
 def add_bible(code: str, *books: str):
 	bible = frappe.new_doc("Bit Work", title=f"{code} & more", short_title=code.upper(), language="en")
+	bible.update({"source": "eBible.org", "who_can_read": "Everyone"})
 	bible.insert(set_name=code)
 	# Without its commit, so that the test can roll back.
 	with patch.object(frappe.db, "commit"):
@@ -105,7 +106,7 @@ class TestAddresses(ReadTestCase):
 			"read/JHN.4": no_passage,
 			"read/JHN.3.21": no_passage,
 			"read/GEN.1": no_passage,
-			"read/two/JHN.3": "This link is for the TWO, which is not on this site.",
+			"read/two/JHN.3": "This link is for the TWO. This site does not have it, or you need to sign in to read it.",
 		}.items():
 			with self.subTest(path=path[:40]):
 				page = self.assert_shows(path, "John 1", 404)
@@ -123,8 +124,12 @@ class TestAddresses(ReadTestCase):
 
 	def test_a_bible_without_a_text_is_not_there(self):
 		frappe.db.set_value("Bit Work", "one", "version", 0)
-		self.assert_shows("read", "This site has no Bible yet")
-		self.assert_shows("read/one/JHN.3", "This site has no Bible yet")
+		for path in ("read", "read/one/JHN.3"):
+			page = self.assert_shows(path, "This site has no Bible for guests yet")
+			self.assertIn('href="/login?redirect-to=/read"', page)
+
+		with self.set_user(make_user("bit-website-user@example.com", "Ruth")):
+			self.assert_shows("read", "This site has no Bible yet")
 
 
 class TestSeveralBibles(ReadTestCase):

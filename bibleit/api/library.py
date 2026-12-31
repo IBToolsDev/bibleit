@@ -9,6 +9,7 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 
 from bibleit.library import can_read, catalog
+from bibleit.library.importer import queue_load
 from bibleit.library.search import fold, search_bible
 from bibleit.library.words import get_words
 from bibleit.passages import BOOKS, EXTRA_BOOKS, read_passage
@@ -149,7 +150,3 @@ def load_again(work: str) -> None:
 	"""Load the text once more, after it failed or when the first load never came to its end."""
 	frappe.get_doc("Bit Work", work).check_permission("write")
 	queue_load(work)
-
-
-def queue_load(work: str) -> None:
-	frappe.enqueue("bibleit.library.importer.load_work", queue="long", enqueue_after_commit=True, work=work)

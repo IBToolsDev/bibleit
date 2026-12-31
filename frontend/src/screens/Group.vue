@@ -94,7 +94,6 @@ import { Button, ErrorMessage, Switch } from "frappe-ui";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
-import { getOwnBible } from "@/data/boot";
 import { getDay, getPlace, getVersePlace } from "@/data/group";
 import { saveShowsReading } from "@/data/groups";
 import { learn, today } from "@/data/memory";
@@ -110,6 +109,7 @@ import GroupVerse from "@/parts/GroupVerse.vue";
 import KeptHere from "@/parts/KeptHere.vue";
 import Row from "@/parts/Row.vue";
 import TopBar from "@/parts/TopBar.vue";
+import { getOwnAddress } from "@/read";
 import { type SheetName, moveTo, openSheet, sheet } from "@/ui";
 
 const props = defineProps<{ name: string }>();
@@ -130,7 +130,7 @@ const passages = computed(() => getPassages(getPlan(key.value)!.readings, place.
 
 function read(): void {
 	choose(key.value, place.value);
-	router.push(`/${getOwnBible()!.name}/${openNow.value[0] ?? passages.value[0]}`);
+	router.push(getOwnAddress(openNow.value[0] ?? passages.value[0]));
 }
 function toggle(): void {
 	const ticks = passages.value.map((_passage, one) => `${place.value}.${one + 1}`);

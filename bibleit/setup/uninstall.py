@@ -1,7 +1,7 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""What Frappe's uninstall leaves behind: the dock, the job, the user defaults and the portal menu item."""
+"""What Frappe's uninstall leaves behind: the dock, the job, the user defaults, the portal menu item and the files."""
 
 import frappe
 
@@ -22,6 +22,11 @@ def remove_leftovers() -> None:
 		frappe.delete_doc(
 			"Scheduled Job Type", job, force=True, ignore_permissions=True, delete_permanently=True
 		)
+
+	# The zips of a church's own Bibles. Frappe would first look for the Bible of a file, which is gone by now.
+	for file in frappe.get_all("File", {"attached_to_doctype": "Bit Work"}, pluck="name"):
+		frappe.db.set_value("File", file, "attached_to_doctype", None)
+		frappe.delete_doc("File", file, force=True, ignore_permissions=True, delete_permanently=True)
 
 	if frappe.db.exists("DocType", "Portal Settings"):
 		remove_menu_item()

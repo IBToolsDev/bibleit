@@ -1,7 +1,6 @@
 {
  "actions": [],
  "allow_rename": 0,
- "autoname": "Prompt",
  "creation": "2026-12-24 00:07:12.000000",
  "description": "A Bible on this site. Its code is part of every address, so it never changes.",
  "doctype": "DocType",
@@ -12,15 +11,19 @@
   "column_break_language",
   "language",
   "direction",
+  "text_section",
+  "file",
+  "column_break_who_can_read",
+  "who_can_read",
   "state_section",
   "status",
   "reason",
   "column_break_report",
   "report",
   "license_section",
-  "license",
-  "column_break_credit",
   "credit",
+  "column_break_credit",
+  "license",
   "source_section",
   "kind",
   "source",
@@ -68,6 +71,35 @@
    "reqd": 1
   },
   {
+   "fieldname": "text_section",
+   "fieldtype": "Section Break",
+   "label": "Text"
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "depends_on": "eval:doc.source === \"Own file\"",
+   "description": "A zip with the USFM files of the Bible, as its publisher or its translators give it. Your church needs the right to show this text. Bibleit is not for the text of a secret project.",
+   "fieldname": "file",
+   "fieldtype": "Attach",
+   "label": "File",
+   "mandatory_depends_on": "eval:doc.source === \"Own file\"",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_who_can_read",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Signed-in people",
+   "description": "Signed-in people: everyone with an account on this site. Where people make their own account, that can be anyone.",
+   "fieldname": "who_can_read",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Who Can Read It",
+   "options": "Everyone\nSigned-in people",
+   "reqd": 1
+  },
+  {
    "fieldname": "state_section",
    "fieldtype": "Section Break",
    "label": "State"
@@ -109,21 +141,24 @@
    "label": "License"
   },
   {
-   "fieldname": "license",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "License",
-   "read_only": 1
+   "allow_in_quick_entry": 1,
+   "description": "The copyright line of the publisher. It stands wherever the words of this Bible stand.",
+   "fieldname": "credit",
+   "fieldtype": "Small Text",
+   "label": "Credit",
+   "mandatory_depends_on": "eval:doc.source === \"Own file\"",
+   "read_only_depends_on": "eval:doc.source !== \"Own file\""
   },
   {
    "fieldname": "column_break_credit",
    "fieldtype": "Column Break"
   },
   {
-   "description": "Stands wherever the words of this Bible stand.",
-   "fieldname": "credit",
-   "fieldtype": "Small Text",
-   "label": "Credit",
+   "depends_on": "license",
+   "fieldname": "license",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "License",
    "read_only": 1
   },
   {
@@ -139,14 +174,16 @@
    "in_standard_filter": 1,
    "label": "Kind",
    "options": "Bible\nCross-references\nStudy notes\nDictionary",
+   "read_only": 1,
    "reqd": 1,
    "set_only_once": 1
   },
   {
+   "default": "Own file",
    "fieldname": "source",
    "fieldtype": "Select",
    "label": "Source",
-   "options": "\neBible.org\nopenbible.info\ntyndaleopenresources.com\naquifer.bible",
+   "options": "\neBible.org\nopenbible.info\ntyndaleopenresources.com\naquifer.bible\nOwn file",
    "read_only": 1
   },
   {
@@ -179,11 +216,11 @@
   }
  ],
  "links": [],
- "modified": "2026-12-30 11:21:23.000000",
+ "modified": "2026-12-31 01:41:52.000000",
  "modified_by": "Administrator",
  "module": "Bibleit",
  "name": "Bit Work",
- "naming_rule": "Set by user",
+ "naming_rule": "By script",
  "owner": "Administrator",
  "permissions": [
   {
@@ -199,6 +236,7 @@
    "write": 1
   }
  ],
+ "quick_entry": 1,
  "row_format": "Dynamic",
  "search_fields": "short_title,language",
  "show_title_field_in_link": 1,

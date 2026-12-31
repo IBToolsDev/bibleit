@@ -19,7 +19,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 			<section v-if="passages.length" class="mt-8">
 				<h2 class="text-base text-ink-gray-6">{{ __("Reading") }}</h2>
-				<RouterLink v-for="passage in passages" :key="passage" :to="`/${getOwnBible()!.name}/${passage}`" class="quote flex min-h-14 items-center justify-between gap-3 text-[1.5rem] leading-tight text-ink-gray-9">
+				<RouterLink v-for="passage in passages" :key="passage" :to="getOwnAddress(passage)" class="quote flex min-h-14 items-center justify-between gap-3 text-[1.5rem] leading-tight text-ink-gray-9">
 					<bdi class="min-w-0 break-words">{{ getNames([passage]) }}</bdi><span class="lucide-arrow-right size-5 shrink-0 text-ink-gray-6 rtl:-scale-x-100" aria-hidden="true" />
 				</RouterLink>
 			</section>
@@ -43,7 +43,7 @@ import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
 import { ApiError } from "@/data/api";
-import { boot, getOwnBible } from "@/data/boot";
+import { boot } from "@/data/boot";
 import { type Invitation, getInvitation } from "@/data/groups";
 import { isGuest } from "@/data/notes";
 import { isEnded } from "@/data/server";
@@ -52,6 +52,7 @@ import { getFault, getLeaders, getNames } from "@/group";
 import Drawing from "@/parts/Drawing.vue";
 import GroupVerse from "@/parts/GroupVerse.vue";
 import Mark from "@/parts/Mark.vue";
+import { getOwnAddress } from "@/read";
 import { moveTo, openSheet } from "@/ui";
 
 const props = defineProps<{ link: string }>();

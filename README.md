@@ -14,8 +14,8 @@ Bible study tools · part of the [IBTools](https://github.com/IBToolsDev) suite 
 > **Bibleit is still being built.** People can read the King James Version and the Berean Standard Bible on a Frappe
 > site with it, listen to both and compare them, follow a reading plan, learn verses by heart, share verses, write
 > notes, find related passages, study a verse with notes and a Bible dictionary, read in a group and keep the whole
-> Bible on their phone. The app speaks English and Spanish. The [manual](manual/README.md) says how. If your ministry
-> needs it, or you would like to help build it, please
+> Bible on their phone. A church can add its own Bible as a USFM file. The app speaks English and Spanish. The
+> [manual](manual/README.md) says how. If your ministry needs it, or you would like to help build it, please
 > [open an issue](https://github.com/IBToolsDev/bibleit/issues/new) and tell us.
 
 <picture>

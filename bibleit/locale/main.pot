@@ -200,6 +200,11 @@ msgstr ""
 msgid "A verse that one person learns, and when it comes back. Only this person gets it."
 msgstr ""
 
+#. Description of the 'File' (Attach) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:81
+msgid "A zip with the USFM files of the Bible, as its publisher or its translators give it. Your church needs the right to show this text. Bibleit is not for the text of a secret project."
+msgstr ""
+
 #: frontend/src/sheets/YouSheets.vue:136
 msgid "About 2 MB"
 msgstr ""
@@ -315,6 +320,10 @@ msgstr ""
 
 #: frontend/src/sheets/ReadSheets.vue:198
 msgid "As the phone"
+msgstr ""
+
+#: bibleit/bibleit/doctype/bit_work/bit_work.py:47
+msgid "Attach the zip with the text of the Bible."
 msgstr ""
 
 #: frontend/src/parts/TopBar.vue:7 frontend/src/screens/Search.vue:7
@@ -460,6 +469,11 @@ msgstr ""
 
 #: frontend/src/sheets/PlanSheets.vue:21
 msgid "Chapters at a time"
+msgstr ""
+
+#: bibleit/library/importer.py:126
+#, python-brace-format
+msgid "Chapters that end with another verse than in the King James Version: {0}"
 msgstr ""
 
 #: frontend/src/parts/NoteEditor.vue:127
@@ -639,6 +653,11 @@ msgstr ""
 msgid "Erase all"
 msgstr ""
 
+#. Option for the 'Who Can Read It' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:99
+msgid "Everyone"
+msgstr ""
+
 #: bibleit/bibleit/doctype/bit_settings/bit_settings.js:17
 msgid "Everyone can sign up"
 msgstr ""
@@ -651,6 +670,11 @@ msgstr ""
 #. Option for the 'Status' (Select) field in DocType 'Bit Work'
 #: bibleit/bibleit/doctype/bit_work/bit_work.json:83
 msgid "Failed"
+msgstr ""
+
+#. Label of the file (Attach) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:84
+msgid "File"
 msgstr ""
 
 #: frontend/src/parts/GroupCard.vue:15 frontend/src/screens/Group.vue:33
@@ -1131,6 +1155,10 @@ msgstr ""
 msgid "No account? Ask {0}, or the person who runs this site, for an account."
 msgstr ""
 
+#: bibleit/library/importer.py:157
+msgid "No file in the zip has a chapter in USFM. Such a file ends with .usfm or .sfm."
+msgstr ""
+
 #: frontend/src/sheets/GroupSheets.vue:15
 msgid "No longer a leader"
 msgstr ""
@@ -1405,6 +1433,11 @@ msgstr ""
 
 #: frontend/src/sheets/SignInSheets.vue:20
 msgid "Other ways to sign in"
+msgstr ""
+
+#. Option for the 'Source' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:186
+msgid "Own file"
 msgstr ""
 
 #: frontend/src/sheets/PlanSheets.vue:27
@@ -1730,6 +1763,11 @@ msgstr ""
 msgid "Sign in again"
 msgstr ""
 
+#: frontend/src/parts/WhichBible.vue:16
+#, python-brace-format
+msgid "Sign in again to read the {0}"
+msgstr ""
+
 #: frontend/src/parts/KeptHere.vue:9
 msgid "Sign in to keep it safe"
 msgstr ""
@@ -1754,6 +1792,16 @@ msgstr ""
 #: frontend/src/sheets/SignInSheets.vue:44
 #: frontend/src/sheets/SignInSheets.vue:52 frontend/src/sheets/YouSheets.vue:16
 msgid "Sign out"
+msgstr ""
+
+#. Option for the 'Who Can Read It' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:99
+msgid "Signed-in people"
+msgstr ""
+
+#. Description of the 'Who Can Read It' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:94
+msgid "Signed-in people: everyone with an account on this site. Where people make their own account, that can be anyone."
 msgstr ""
 
 #: frontend/src/sheets/ReadSheets.vue:63
@@ -1801,11 +1849,6 @@ msgstr ""
 
 #: frontend/src/sheets/ListenSheets.vue:22
 msgid "Speed"
-msgstr ""
-
-#. Description of the 'Credit' (Small Text) field in DocType 'Bit Work'
-#: bibleit/bibleit/doctype/bit_work/bit_work.json:123
-msgid "Stands wherever the words of this Bible stand."
 msgstr ""
 
 #: frontend/src/screens/Plan.vue:22 frontend/src/sheets/GroupListSheets.vue:16
@@ -1979,6 +2022,11 @@ msgstr ""
 msgid "The code of the language, such as en or es."
 msgstr ""
 
+#. Description of the 'Credit' (Small Text) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:145
+msgid "The copyright line of the publisher. It stands wherever the words of this Bible stand."
+msgstr ""
+
 #: bibleit/bibleit/doctype/bit_memory_verse/bit_memory_verse.py:29
 msgid "The day of this verse is too far away. Please check the date of your device."
 msgstr ""
@@ -1994,6 +2042,14 @@ msgstr ""
 
 #: frontend/src/sheets/SignInSheets.vue:90
 msgid "The email or the password is not correct."
+msgstr ""
+
+#: bibleit/library/importer.py:180
+msgid "The file is no zip, or it is damaged or has a password."
+msgstr ""
+
+#: bibleit/library/importer.py:174
+msgid "The files in the zip have more than 100 MB."
 msgstr ""
 
 #. Description of the 'Title' (Data) field in DocType 'Bit Work'
@@ -2029,6 +2085,10 @@ msgstr ""
 
 #: frontend/src/screens/Group.vue:82
 msgid "The leaders see when I finish a reading"
+msgstr ""
+
+#: frontend/src/sheets/ReadSheets.vue:83
+msgid "The link opens for people who sign in here."
 msgstr ""
 
 #: frontend/src/sheets/GroupSheets.vue:40
@@ -2127,6 +2187,11 @@ msgstr ""
 msgid "The words of the Bible stay as they are. The rest of this website changes for you too."
 msgstr ""
 
+#: bibleit/library/importer.py:161
+#, python-brace-format
+msgid "The zip has the book {0} twice."
+msgstr ""
+
 #: frontend/src/sheets/GroupListSheets.vue:211
 #, python-brace-format
 msgid "The {0} does not have this verse: {1}."
@@ -2178,6 +2243,11 @@ msgstr ""
 msgid "They see your first name in the group. With Yes it also stands there when you finish, so they can notice when it is missing. Nobody in the group can see your notes. You can change this in the group."
 msgstr ""
 
+#: bibleit/library/importer.py:120
+#, python-brace-format
+msgid "This Bible counts its verses in another way than the King James Version, for example in {0}. Bibleit cannot read such a Bible yet."
+msgstr ""
+
 #: bibleit/api/library.py:32
 msgid "This Bible has no such chapter."
 msgstr ""
@@ -2226,6 +2296,11 @@ msgstr ""
 #: bibleit/www/read.py:153 frontend/src/data/address.ts:55
 #, python-brace-format
 msgid "This link is for the {0}, which is not on this site."
+msgstr ""
+
+#: bibleit/www/read.py:157 frontend/src/data/address.ts:55
+#, python-brace-format
+msgid "This link is for the {0}. This site does not have it, or you need to sign in to read it."
 msgstr ""
 
 #: frontend/src/screens/Read.vue:42
@@ -2293,6 +2368,10 @@ msgstr ""
 
 #: bibleit/bibleit/doctype/bit_settings/bit_settings.js:29
 msgid "This site cannot send email yet"
+msgstr ""
+
+#: bibleit/www/read.py:60 frontend/src/screens/Read.vue:8
+msgid "This site has no Bible for guests yet"
 msgstr ""
 
 #: bibleit/www/read.py:59 frontend/src/screens/Read.vue:8
@@ -2380,6 +2459,10 @@ msgstr ""
 msgid "Undo"
 msgstr ""
 
+#: bibleit/bibleit/doctype/bit_work/bit_work_list.js:38
+msgid "Use your own file"
+msgstr ""
+
 #. Label of the user (Link) field in DocType 'Bit Group Member'
 #: bibleit/bibleit/doctype/bit_group_member/bit_group_member.json:19
 msgid "User"
@@ -2448,6 +2531,11 @@ msgstr ""
 #: bibleit/www/read.py:93 frontend/src/parts/WhichBible.vue:15
 #: frontend/src/parts/WhichBible.vue:42
 msgid "Which Bible do you read?"
+msgstr ""
+
+#. Label of the who_can_read (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:98
+msgid "Who Can Read It"
 msgstr ""
 
 #: frontend/src/sheets/YouSheets.vue:11 frontend/src/sheets/YouSheets.vue:27
@@ -2529,6 +2617,10 @@ msgstr ""
 
 #: frontend/src/sheets/YouSheets.vue:93
 msgid "You are not signed in, so your notes, what you read and what you learn are not sent anywhere."
+msgstr ""
+
+#: frontend/src/parts/WhichBible.vue:15
+msgid "You are signed out."
 msgstr ""
 
 #: bibleit/api/groups.py:135
@@ -2693,6 +2785,16 @@ msgstr ""
 #: frontend/src/sheets/PlanSheets.vue:174
 #, python-brace-format
 msgid "{0} days, from {1} to {2}"
+msgstr ""
+
+#: bibleit/library/importer.py:250
+#, python-brace-format
+msgid "{0} has no verses."
+msgstr ""
+
+#: bibleit/library/importer.py:186
+#, python-brace-format
+msgid "{0} is no book in USFM that Bibleit can read. It needs UTF-8, and \\id with the code of the book."
 msgstr ""
 
 #: frontend/src/screens/Plan.vue:36

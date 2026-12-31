@@ -14,6 +14,7 @@ DOCTYPES = ("Bit Work", "Bit Part")
 
 def make_work(code: str, **values) -> str:
 	work = {"doctype": "Bit Work", "title": code.title(), "short_title": code, "language": "en", "version": 1}
+	work |= {"source": "eBible.org", "who_can_read": "Everyone"}
 	return frappe.get_doc(work | values).insert(set_name=code).name
 
 

@@ -82,6 +82,7 @@ import Drawing from "@/parts/Drawing.vue";
 import Qr from "@/parts/Qr.vue";
 import TopBar from "@/parts/TopBar.vue";
 import { getAbout, getPlanAddress, getStepName, getTitle } from "@/plan";
+import { getOwnAddress } from "@/read";
 import { moveTo, openSheet } from "@/ui";
 
 const PAGE = 60;
@@ -142,7 +143,7 @@ watch(
 function read(step: number): void {
 	const passages = getPassages(plan.value!.readings, step);
 	choose(props.name, step);
-	router.push(`/${getOwnBible()!.name}/${getOpen(plan.value!.readings, step, done.value)[0] ?? passages[0]}`);
+	router.push(getOwnAddress(getOpen(plan.value!.readings, step, done.value)[0] ?? passages[0]));
 }
 function start(): void {
 	if (isRunning.value) return read(next.value!.step);
@@ -151,7 +152,7 @@ function start(): void {
 }
 function begin(): void {
 	startPlan(props.name, true);
-	router.push(`/${getOwnBible()!.name}/${chooseNext(props.name)}`);
+	router.push(getOwnAddress(chooseNext(props.name)));
 }
 function toggle(step: number, isDone: boolean): void {
 	const ticks = getPassages(plan.value!.readings, step).map((_passage, place) => `${step}.${place + 1}`);

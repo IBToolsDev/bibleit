@@ -60,6 +60,7 @@ import { computed, ref, watch } from "vue";
 
 import { ApiError } from "@/data/api";
 import { boot } from "@/data/boot";
+import { deleteForGuest } from "@/data/library";
 import { guestVerseCount } from "@/data/memory";
 import { addGuest, declineGuest, forgetMine, refusedCount, waitingCount as waiting } from "@/data/mine";
 import { guestCount } from "@/data/notes";
@@ -117,6 +118,8 @@ async function leave(): Promise<void> {
 	try {
 		if (!isEnded.value) await signOut();
 		await forgetMine();
+		// Where the browser refuses its storage, no word of them is here.
+		await deleteForGuest().catch(() => {});
 		forgetPerson();
 		window.location.assign("/read");
 	} catch (failure) {

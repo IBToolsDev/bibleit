@@ -9,13 +9,15 @@ from bibleit.library.catalog import get_catalog
 
 
 def can_read(work: str, user: str) -> bool:
-	"""Whether *user* may read *work*, a Bible or a help such as the cross-references. Every one is free to all
-	once its text was loaded, and stays so while a newer text is on its way."""
-	return bool(frappe.db.get_value("Bit Work", work, "version"))
+	"""Whether *user* may read *work*, a Bible or a help such as the cross-references, once its text was loaded, and
+	also while a newer text is on its way."""
+	found = frappe.db.get_value("Bit Work", work, ["version", "who_can_read"], as_dict=True)
+	return bool(found and found.version and (found.who_can_read == "Everyone" or user != "Guest"))
 
 
 def get_bibles(user: str) -> list[dict]:
-	"""The Bibles that *user* may read, the first one added first, each with who reads it aloud."""
+	"""The Bibles that *user* may read, the first one added first, each with who reads it aloud. A phone deletes one
+	that is not for everyone when its person signs out."""
 	fields = [
 		"name",
 		"title",
@@ -25,6 +27,7 @@ def get_bibles(user: str) -> list[dict]:
 		"license",
 		"credit",
 		"source",
+		"who_can_read",
 		"version",
 		"books",
 	]

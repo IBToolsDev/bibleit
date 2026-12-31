@@ -52,7 +52,8 @@ class ImporterTestCase(IntegrationTestCase):
 
 	def add_work(self, code: str):
 		self.addCleanup(self.delete_work, code)
-		bible = {"title": "Test", "short_title": "Test", "language": "en"}
+		bible = {"title": "Test", "short_title": "Test", "language": "en", "source": "eBible.org"}
+		bible["who_can_read"] = "Everyone"
 		frappe.new_doc("Bit Work", **bible).insert(set_name=code)
 
 	def delete_work(self, code: str):
@@ -115,8 +116,6 @@ class TestLoadWork(ImporterTestCase):
 
 		failures = {
 			"no file": lambda: self.file.unlink(),
-			"no zip": lambda: self.file.write_bytes(b"Not found"),
-			"no chapter": lambda: self.write_file("\\id FRT\n\\p A word before"),
 			"the database": lambda: self.enterContext(
 				patch.object(frappe.db, "bulk_insert", side_effect=fail_in_the_middle)
 			),

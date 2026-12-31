@@ -69,6 +69,7 @@ import KeptHere from "@/parts/KeptHere.vue";
 import Row from "@/parts/Row.vue";
 import TopBar from "@/parts/TopBar.vue";
 import { getStepName, getTitle } from "@/plan";
+import { getOwnAddress } from "@/read";
 import { moveTo, openSheet } from "@/ui";
 
 const router = useRouter();
@@ -87,7 +88,7 @@ function getStepText(plan: Plan, step: number): string {
 
 function read(plan: string, step: number, one: string): void {
 	choose(plan, step);
-	router.push(`/${bible.value!.name}/${one}`);
+	router.push(getOwnAddress(one));
 }
 
 const groupList = computed(() => Object.values(groups.value));

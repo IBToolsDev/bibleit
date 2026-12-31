@@ -3,7 +3,7 @@ title: Sign In
 emoji: 🔑
 sidebar_position: 13
 ---
-You need no account to read, search or share. With one, your notes, highlights, reading plans and memory verses are safe and come to each device where you sign in, and you can join a [group](groups.md).
+You need no account to read, search or share. Only a Bible that your church keeps for people with an account needs one. With one, your notes, highlights, reading plans and memory verses are safe and come to each device where you sign in, and you can join a [group](groups.md).
 
 <picture>
   <source srcset="../../bibleit/public/manual/reading/account-dark.webp" media="(prefers-color-scheme: dark)">
@@ -24,7 +24,7 @@ When you read on your phone and later open the app on another device, one line s
 
 ## Sign out
 
-Tap the round button and then **Sign out**. Your notes, plans and memory verses go from this phone and stay in your account. What was not sent yet waits on the phone until you sign in again.
+Tap the round button and then **Sign out**. Your notes, plans and memory verses go from this phone and stay in your account. A Bible that your church shows only to people with an account goes from the phone too. What was not sent yet waits on the phone until you sign in again.
 
 ## Who can see your notes
 

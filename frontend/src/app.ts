@@ -8,12 +8,13 @@ import { createApp, watch } from "vue";
 
 import App from "./App.vue";
 import { getChapter, getChapterTitle } from "./data/bible";
-import { boot, findBible } from "./data/boot";
+import { boot, findBible, refreshBoot } from "./data/boot";
 import { getSpan } from "./data/dress";
 import { loadWanted } from "./data/library";
 import { startMine } from "./data/mine";
 import { takeFirst } from "./data/mybible";
 import { startPlace } from "./data/place";
+import { isEnded } from "./data/server";
 import { keepStop, myBible } from "./data/settings";
 import { __, translation } from "./data/translate";
 import router from "./router";
@@ -41,6 +42,8 @@ export function mountApp(): void {
 	// The kept start data can be older than what the site has now.
 	watch(() => [boot.bibles, boot.cross_references, boot.studies], goOn, { immediate: true });
 	window.addEventListener("online", goOn);
+	// A Bible can need an account.
+	watch(isEnded, () => refreshBoot().catch(() => {}));
 }
 
 /** The page from the server is in the Bible of the account. Whoever has read on in it stays at the verse where they are. */

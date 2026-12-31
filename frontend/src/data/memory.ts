@@ -73,7 +73,10 @@ export const getBible = (verse: Verse): Bible | undefined => findBible(verse.bib
 /** Such as "KJV", also when it is gone. */
 export const getBibleName = (verse: Verse): string => getBible(verse)?.short_title ?? verse.bible.toUpperCase();
 /** Its name, from another Bible when its own is gone. */
-export const getVerseName = (verse: Verse): string => getName((getBible(verse) ?? getOwnBible())!, verse.passage);
+export function getVerseName(verse: Verse): string {
+	const bible = getBible(verse) ?? getOwnBible();
+	return bible ? getName(bible, verse.passage) : verse.passage;
+}
 export const guestVerseCount = computed(() => Object.values(all.value[GUEST] ?? {}).filter(isLearned).length);
 
 /* What the person does */

@@ -202,6 +202,11 @@ msgstr "Un pasaje corto para hoy"
 msgid "A verse that one person learns, and when it comes back. Only this person gets it."
 msgstr "Un versículo que una persona memoriza, y cuándo le vuelve a tocar. Solo lo recibe esa persona."
 
+#. Description of the 'File' (Attach) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:81
+msgid "A zip with the USFM files of the Bible, as its publisher or its translators give it. Your church needs the right to show this text. Bibleit is not for the text of a secret project."
+msgstr "Un zip con los archivos USFM de la Biblia, tal como lo entrega la editorial o el equipo de traducción. Tu iglesia necesita el derecho de mostrar este texto. Bibleit no es para el texto de un proyecto secreto."
+
 #: frontend/src/sheets/YouSheets.vue:136
 msgid "About 2 MB"
 msgstr "Unos 2 MB"
@@ -318,6 +323,10 @@ msgstr "Automático"
 #: frontend/src/sheets/ReadSheets.vue:198
 msgid "As the phone"
 msgstr "Automático"
+
+#: bibleit/bibleit/doctype/bit_work/bit_work.py:47
+msgid "Attach the zip with the text of the Bible."
+msgstr "Adjunta el zip con el texto de la Biblia."
 
 #: frontend/src/parts/TopBar.vue:7 frontend/src/screens/Search.vue:7
 msgid "Back"
@@ -463,6 +472,11 @@ msgstr "Capítulos"
 #: frontend/src/sheets/PlanSheets.vue:21
 msgid "Chapters at a time"
 msgstr "Capítulos por lectura"
+
+#: bibleit/library/importer.py:126
+#, python-brace-format
+msgid "Chapters that end with another verse than in the King James Version: {0}"
+msgstr "Capítulos que terminan en otro versículo que en la King James Version: {0}"
 
 #: frontend/src/parts/NoteEditor.vue:127
 msgid "Checklist"
@@ -641,6 +655,11 @@ msgstr "Fin del capítulo"
 msgid "Erase all"
 msgstr "Borrar todo"
 
+#. Option for the 'Who Can Read It' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:99
+msgid "Everyone"
+msgstr "Todos"
+
 #: bibleit/bibleit/doctype/bit_settings/bit_settings.js:17
 msgid "Everyone can sign up"
 msgstr "Cualquiera puede registrarse"
@@ -654,6 +673,11 @@ msgstr "Todos lo ven en “Empezar un plan”, también sin cuenta."
 #: bibleit/bibleit/doctype/bit_work/bit_work.json:83
 msgid "Failed"
 msgstr "Falló"
+
+#. Label of the file (Attach) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:84
+msgid "File"
+msgstr "Archivo"
 
 #: frontend/src/parts/GroupCard.vue:15 frontend/src/screens/Group.vue:33
 #, python-brace-format
@@ -1133,6 +1157,10 @@ msgstr "¿No tienes cuenta? Pídele una a la persona que administra este sitio."
 msgid "No account? Ask {0}, or the person who runs this site, for an account."
 msgstr "¿No tienes cuenta? Pídele una a {0} o a la persona que administra este sitio."
 
+#: bibleit/library/importer.py:157
+msgid "No file in the zip has a chapter in USFM. Such a file ends with .usfm or .sfm."
+msgstr "Ningún archivo del zip tiene un capítulo en USFM. Un archivo así termina en .usfm o .sfm."
+
 #: frontend/src/sheets/GroupSheets.vue:15
 msgid "No longer a leader"
 msgstr "Quitar como líder"
@@ -1408,6 +1436,11 @@ msgstr "Las demás personas que usan este sitio no pueden ver tus notas, ni lo q
 #: frontend/src/sheets/SignInSheets.vue:20
 msgid "Other ways to sign in"
 msgstr "Otras formas de iniciar sesión"
+
+#. Option for the 'Source' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:186
+msgid "Own file"
+msgstr "Archivo propio"
 
 #: frontend/src/sheets/PlanSheets.vue:27
 msgid "Pace"
@@ -1732,6 +1765,11 @@ msgstr "Iniciar sesión"
 msgid "Sign in again"
 msgstr "Volver a iniciar sesión"
 
+#: frontend/src/parts/WhichBible.vue:16
+#, python-brace-format
+msgid "Sign in again to read the {0}"
+msgstr "Vuelve a iniciar sesión para leer la {0}"
+
 #: frontend/src/parts/KeptHere.vue:9
 msgid "Sign in to keep it safe"
 msgstr "Inicia sesión para tenerlo a salvo"
@@ -1757,6 +1795,16 @@ msgstr "Inicia sesión para enviar {0} cambios"
 #: frontend/src/sheets/SignInSheets.vue:52 frontend/src/sheets/YouSheets.vue:16
 msgid "Sign out"
 msgstr "Cerrar sesión"
+
+#. Option for the 'Who Can Read It' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:99
+msgid "Signed-in people"
+msgstr "Personas con sesión iniciada"
+
+#. Description of the 'Who Can Read It' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:94
+msgid "Signed-in people: everyone with an account on this site. Where people make their own account, that can be anyone."
+msgstr "Personas con sesión iniciada: todos los que tienen una cuenta en este sitio. Donde la gente crea su propia cuenta, puede ser cualquiera."
 
 #: frontend/src/sheets/ReadSheets.vue:63
 #, python-brace-format
@@ -1804,11 +1852,6 @@ msgstr "Fuente"
 #: frontend/src/sheets/ListenSheets.vue:22
 msgid "Speed"
 msgstr "Velocidad"
-
-#. Description of the 'Credit' (Small Text) field in DocType 'Bit Work'
-#: bibleit/bibleit/doctype/bit_work/bit_work.json:123
-msgid "Stands wherever the words of this Bible stand."
-msgstr "Aparece en todos los lugares donde aparecen las palabras de esta Biblia."
 
 #: frontend/src/screens/Plan.vue:22 frontend/src/sheets/GroupListSheets.vue:16
 #: frontend/src/sheets/GroupSheets.vue:10 frontend/src/sheets/PlanSheets.vue:33
@@ -1981,6 +2024,11 @@ msgstr "El código de una Biblia no se puede cambiar, porque forma parte de toda
 msgid "The code of the language, such as en or es."
 msgstr "El código del idioma, como en o es."
 
+#. Description of the 'Credit' (Small Text) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:145
+msgid "The copyright line of the publisher. It stands wherever the words of this Bible stand."
+msgstr "La línea de derechos de autor de la editorial. Aparece donde aparecen las palabras de esta Biblia."
+
 #: bibleit/bibleit/doctype/bit_memory_verse/bit_memory_verse.py:29
 msgid "The day of this verse is too far away. Please check the date of your device."
 msgstr "El día de este versículo está demasiado lejos. Revisa la fecha de tu dispositivo, por favor."
@@ -1997,6 +2045,14 @@ msgstr "El correo llega a esta hora: {0}"
 #: frontend/src/sheets/SignInSheets.vue:90
 msgid "The email or the password is not correct."
 msgstr "El correo electrónico o la contraseña no son correctos."
+
+#: bibleit/library/importer.py:180
+msgid "The file is no zip, or it is damaged or has a password."
+msgstr "El archivo no es un zip, está dañado o tiene una contraseña."
+
+#: bibleit/library/importer.py:174
+msgid "The files in the zip have more than 100 MB."
+msgstr "Los archivos del zip tienen más de 100 MB."
 
 #. Description of the 'Title' (Data) field in DocType 'Bit Work'
 #: bibleit/bibleit/doctype/bit_work/bit_work.json:34
@@ -2032,6 +2088,10 @@ msgstr "La última lectura que leyeron juntos antes de que el grupo volviera a s
 #: frontend/src/screens/Group.vue:82
 msgid "The leaders see when I finish a reading"
 msgstr "Los líderes ven cuándo termino una lectura"
+
+#: frontend/src/sheets/ReadSheets.vue:83
+msgid "The link opens for people who sign in here."
+msgstr "El enlace se abre para quienes inician sesión aquí."
 
 #: frontend/src/sheets/GroupSheets.vue:40
 msgid "The link stops working, also for those who only read along."
@@ -2129,6 +2189,11 @@ msgstr "Aquí está toda la Biblia"
 msgid "The words of the Bible stay as they are. The rest of this website changes for you too."
 msgstr "Las palabras de la Biblia no cambian. El resto de este sitio web también cambiará para ti."
 
+#: bibleit/library/importer.py:161
+#, python-brace-format
+msgid "The zip has the book {0} twice."
+msgstr "El zip tiene dos veces el libro {0}."
+
 #: frontend/src/sheets/GroupListSheets.vue:211
 #, python-brace-format
 msgid "The {0} does not have this verse: {1}."
@@ -2180,6 +2245,11 @@ msgstr "Estas palabras juntas: {0}"
 msgid "They see your first name in the group. With Yes it also stands there when you finish, so they can notice when it is missing. Nobody in the group can see your notes. You can change this in the group."
 msgstr "Los líderes ven tu nombre de pila en el grupo. Si eliges Sí, tu nombre también aparece cuando terminas una lectura, así que pueden notar si falta. Nadie en el grupo puede ver tus notas. Puedes cambiar esto en el grupo."
 
+#: bibleit/library/importer.py:120
+#, python-brace-format
+msgid "This Bible counts its verses in another way than the King James Version, for example in {0}. Bibleit cannot read such a Bible yet."
+msgstr "Esta Biblia numera sus versículos de otra manera que la King James Version, por ejemplo en {0}. Bibleit todavía no puede leer una Biblia así."
+
 #: bibleit/api/library.py:32
 msgid "This Bible has no such chapter."
 msgstr "Esta Biblia no tiene ese capítulo."
@@ -2229,6 +2299,11 @@ msgstr "Esto no se guardó en el servidor: {0}"
 #, python-brace-format
 msgid "This link is for the {0}, which is not on this site."
 msgstr "Este enlace es para la {0}, que no está en este sitio."
+
+#: bibleit/www/read.py:157 frontend/src/data/address.ts:55
+#, python-brace-format
+msgid "This link is for the {0}. This site does not have it, or you need to sign in to read it."
+msgstr "Este enlace es para la {0}. Este sitio no la tiene, o necesitas iniciar sesión para leerla."
 
 #: frontend/src/screens/Read.vue:42
 #, python-brace-format
@@ -2296,6 +2371,10 @@ msgstr "Este sitio puede enviar correos"
 #: bibleit/bibleit/doctype/bit_settings/bit_settings.js:29
 msgid "This site cannot send email yet"
 msgstr "Este sitio todavía no puede enviar correos"
+
+#: bibleit/www/read.py:60 frontend/src/screens/Read.vue:8
+msgid "This site has no Bible for guests yet"
+msgstr "Este sitio todavía no tiene una Biblia para quien no ha iniciado sesión"
 
 #: bibleit/www/read.py:59 frontend/src/screens/Read.vue:8
 msgid "This site has no Bible yet"
@@ -2382,6 +2461,10 @@ msgstr "Subrayado"
 msgid "Undo"
 msgstr "Deshacer"
 
+#: bibleit/bibleit/doctype/bit_work/bit_work_list.js:38
+msgid "Use your own file"
+msgstr "Usar tu propio archivo"
+
 #. Label of the user (Link) field in DocType 'Bit Group Member'
 #: bibleit/bibleit/doctype/bit_group_member/bit_group_member.json:19
 msgid "User"
@@ -2451,6 +2534,11 @@ msgstr "Lo que escribiste se queda en este teléfono hasta que vuelvas a iniciar
 #: frontend/src/parts/WhichBible.vue:42
 msgid "Which Bible do you read?"
 msgstr "¿Qué Biblia lees?"
+
+#. Label of the who_can_read (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:98
+msgid "Who Can Read It"
+msgstr "Quién puede leerla"
 
 #: frontend/src/sheets/YouSheets.vue:11 frontend/src/sheets/YouSheets.vue:27
 msgid "Who can see what"
@@ -2532,6 +2620,10 @@ msgstr "No estás en este grupo."
 #: frontend/src/sheets/YouSheets.vue:93
 msgid "You are not signed in, so your notes, what you read and what you learn are not sent anywhere."
 msgstr "No has iniciado sesión, así que tus notas, lo que lees y lo que memorizas no se envían a ninguna parte."
+
+#: frontend/src/parts/WhichBible.vue:15
+msgid "You are signed out."
+msgstr "Tu sesión terminó."
 
 #: bibleit/api/groups.py:135
 msgid "You are the last leader. Please choose another one first."
@@ -2696,6 +2788,16 @@ msgstr "{0} vuelve {1}"
 #, python-brace-format
 msgid "{0} days, from {1} to {2}"
 msgstr "{0} días, desde {1} hasta {2}"
+
+#: bibleit/library/importer.py:250
+#, python-brace-format
+msgid "{0} has no verses."
+msgstr "{0} no tiene versículos."
+
+#: bibleit/library/importer.py:186
+#, python-brace-format
+msgid "{0} is no book in USFM that Bibleit can read. It needs UTF-8, and \\id with the code of the book."
+msgstr "{0} no es un libro en USFM que Bibleit pueda leer. Necesita UTF-8 y \\id con el código del libro."
 
 #: frontend/src/screens/Plan.vue:36
 #, python-brace-format
