@@ -19,6 +19,21 @@ In a note or an article you can tap a passage to open it. The back button of you
 
 When **No notes for this verse** shows, the introduction of the book is still there.
 
+## Beside the text
+
+On a computer, or on a tablet that you hold sideways, **Study** opens beside the chapter.
+
+<picture>
+  <source srcset="../../bibleit/public/manual/reading/study-beside-dark.webp" media="(prefers-color-scheme: dark)">
+  <img src="../../bibleit/public/manual/reading/study-beside-light.webp" alt="John 3 with verse 16 marked, and beside it the study notes for John 3:16 and for the longer passages around it">
+</picture>
+
+- **Go on reading:** the notes go along with you. Tap another verse to see its notes. When your verse is out of sight, you see the notes for the verse at the top.
+- **Open an article or a passage:** the article stays open while you read its passages in the Bible beside it, until you tap the arrow.
+- **Go back to the text alone:** tap the cross at the top of the notes.
+
+When you read [two Bibles side by side](bibles.md#read-two-bibles-side-by-side), **Study** opens in a window over them.
+
 ## Find an article by its name
 
 Tap the name of the chapter at the top, such as **John 3**, and write two letters or more, such as `abim`. Below the passages you see articles of the dictionary whose title starts with them. This needs a signal.

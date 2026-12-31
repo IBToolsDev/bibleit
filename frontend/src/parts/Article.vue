@@ -2,9 +2,9 @@
 and is licensed under MIT No Attribution (MIT-0). -->
 
 <template>
-	<!-- One article of the study notes or of a dictionary. The way back stays in view on a phone. -->
+	<!-- One article of the study notes or of a dictionary. The way back stays in view on a phone and beside a chapter. -->
 	<section :data-work="work.name">
-		<div class="-mx-3 flex items-start gap-0.5 bg-surface-base max-lg:sticky max-lg:top-0 lg:bg-transparent">
+		<div class="-mx-3 flex items-start gap-0.5 bg-surface-base max-lg:sticky max-lg:top-0 lg:bg-transparent [.study-beside_&]:sticky [.study-beside_&]:top-0 [.study-beside_&]:bg-surface-base">
 			<button type="button" class="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-gray-8 hover:bg-surface-gray-2" :aria-label="__('Back')" @click="emit('back')">
 				<span class="lucide-chevron-left size-6 rtl:-scale-x-100" aria-hidden="true" />
 			</button>

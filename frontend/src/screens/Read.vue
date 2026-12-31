@@ -84,7 +84,8 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			</div>
 		</div>
 
-		<VerseFoot ref="verseFoot" :bible="tapped.bible" :passage="picked" @close="drop()" @share="sharePicked()" @compare="compare()" />
+		<StudyBeside v-if="hasStudy && studied" ref="studyBeside" :key="studyVisit" :bible="address.bible" :passage="studied" @close="router.replace({ path: route.path })" />
+		<VerseFoot ref="verseFoot" :bible="tapped.bible" :passage="picked" @close="drop()" @share="sharePicked()" @study="study()" @compare="compare()" />
 		<Foot ref="noteFoot" :open="note > 0" :title="__('Footnote {0}', [shownNote.letter])" :aside="second ? shownNote.bible?.short_title : ''" @close="note = 0">
 			<!-- eslint-disable-next-line vue/no-v-html -->
 			<p class="quote pb-3 pt-1 text-[18px] leading-relaxed text-ink-gray-9" :lang="shownNote.bible?.language" :dir="shownNote.bible?.direction" v-html="shownNote.words" />
@@ -119,6 +120,7 @@ import Drawing from "@/parts/Drawing.vue";
 import Foot from "@/parts/Foot.vue";
 import ReadingEnd from "@/parts/ReadingEnd.vue";
 import Row from "@/parts/Row.vue";
+import StudyBeside from "@/parts/StudyBeside.vue";
 import TwoBibles from "@/parts/TwoBibles.vue";
 import VerseFoot from "@/parts/VerseFoot.vue";
 import WhichBible from "@/parts/WhichBible.vue";
@@ -182,6 +184,8 @@ const second = computed(() => {
 	const bible = address.value && isWide.value ? findBible([route.query.with].flat()[0]) : undefined;
 	return bible?.name === address.value?.bible.name ? undefined : bible;
 });
+/** Whether what helps with a verse stands beside the text, which ?with=study asks for. No Bible has this code. */
+const hasStudy = computed(() => isWide.value && route.query.with === "study" && Boolean(boot.studies?.length));
 /** The Bible of the person, while the page shows another one. */
 const mine = computed(() => {
 	const own = findBible(myBible.work);
@@ -246,6 +250,7 @@ async function load(): Promise<void> {
 		const others = await findChapterElsewhere(bible, chapter.value!);
 		if (opening !== key.value) return;
 		othersHere.value = others;
+		goAlong(`${chapter.value}.1`);
 		failure.value = error instanceof ApiError && error.isNoAnswer ? "signal" : "other";
 		return;
 	}
@@ -290,9 +295,9 @@ async function putBeside(loaded: string): Promise<void> {
 	if (top && window.scrollY) moveTo(window.scrollY + top.getBoundingClientRect().top - before!);
 }
 
-/* A second Bible comes, goes or changes. */
+/* A second Bible comes, goes or changes, or the notes come or go beside the text. */
 watch(
-	() => second.value?.name,
+	() => second.value?.name ?? hasStudy.value,
 	async () => {
 		if (!address.value) return;
 		if (tapped.value.bible.name !== tappedWork.value) note.value = 0;
@@ -333,12 +338,15 @@ onUnmounted(() => observer.disconnect());
 
 /** Mark the passage of the address and move to it, or to the verse where the person stopped. */
 async function arrive(): Promise<void> {
-	await nextTick();
-	paint();
 	const { bible, passage } = address.value!;
 	const stop = getStop();
 	const isBack = stop?.work === bible.name && readPassage(stop.passage) && getChapter(stop.passage) === chapter.value;
 	const verse = readPassage(isBack ? stop.passage : passage)!.verse ?? 1;
+	const asked = readPassage(passage)!;
+	goAlong(asked.verse && asked.lastChapter === asked.chapter ? passage : `${chapter.value}.${verse}`);
+
+	await nextTick();
+	paint();
 	const node = getVerseNodes().find((one) => getSpan(one.dataset.v!)[1] >= verse);
 	if (verse === 1 || !node) return moveTo(0);
 	// A passage stands a little lower, so that a person sees what comes before it.
@@ -376,6 +384,7 @@ function keepPlace(): void {
 	const top = getTopVerse();
 	const verse = top ? getSpan(top.dataset.v!)[0] : 1;
 	keepStop(address.value.bible.name, `${chapter.value}.${verse}`);
+	if (!isInSight(studied.value)) goAlong(`${chapter.value}.${verse}`);
 }
 const onScroll = () => {
 	clearTimeout(timer);
@@ -388,6 +397,23 @@ onUnmounted(() => {
 	window.removeEventListener("pagehide", keepPlace);
 });
 watch(html, () => html.value && onScroll());
+
+/* The verses beside which their notes stand: those of the address or those that somebody tapped, and once they are out of
+ * sight the one at the top. An article that somebody reads there stays. */
+const studied = ref("");
+const studyBeside = ref<InstanceType<typeof StudyBeside>>();
+/** Grows when somebody asks for the notes, so that no old article covers them. */
+const studyVisit = ref(0);
+function goAlong(passage: string): void {
+	if (!studyBeside.value?.hasArticle()) studied.value = passage;
+}
+function isInSight(passage: string): boolean {
+	if (!passage || getChapter(passage) !== chapter.value) return false;
+	return getVerseNodes().some((node) => {
+		const { top, bottom } = node.getBoundingClientRect();
+		return isIn(node.dataset.v!, readPassage(passage)) && bottom > getBarHeight() + 8 && top < window.innerHeight;
+	});
+}
 
 /* Tap a verse, and another one to extend: one unbroken range in one chapter. */
 const picked = ref("");
@@ -427,6 +453,7 @@ function onTap(event: MouseEvent): void {
 	const { book, chapter: number } = readPassage(chapter.value)!;
 	const [verse, lastVerse] = [Math.min(span[0], anchor[0]), Math.max(span[1], anchor[1])];
 	picked.value = writePassage({ book, chapter: number, verse, lastChapter: number, lastVerse });
+	goAlong(picked.value);
 }
 
 function isIn(label: string, passage: Passage | null): boolean {
@@ -486,6 +513,18 @@ function sharePicked(): void {
 	const chosen = Array.from(getVerses(html)).filter(([label]) => isIn(label, passage));
 	const words = getQuote(chosen.map(([, words]) => words).join(" "));
 	openSheet("share", { bible, passage: picked.value, words });
+}
+
+/** What helps with the tapped verses: in a sheet, or beside the text where there is room and no second Bible. */
+async function study(): Promise<void> {
+	const { bible } = tapped.value;
+	if (!isWide.value || second.value) return openSheet("study", { bible, passage: picked.value });
+	const isByKeys = document.activeElement?.matches(":focus-visible");
+	studied.value = picked.value;
+	studyVisit.value++;
+	await router.push({ path: `/${bible.name}/${picked.value}`, query: { with: "study" } });
+	drop();
+	if (isByKeys) setTimeout(() => studyBeside.value?.focus());
 }
 
 /** The tapped verses in the other Bibles: in a sheet, or beside this one where there is room. */

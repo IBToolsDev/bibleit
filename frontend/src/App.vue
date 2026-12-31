@@ -12,9 +12,9 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			</div>
 			<div class="p-2"><SidebarItem :label="person.full_name || __('You')" icon="lucide-circle-user-round" @click="openSheet('you')" /></div>
 		</Sidebar>
-		<main class="min-h-dvh pb-[var(--player,0px)] print:!p-0" :class="isInvitation ? '' : 'lg:ps-60'"><RouterView /></main>
+		<main class="min-h-dvh pb-[var(--player,0px)] pe-[var(--beside,0px)] print:!p-0" :class="isInvitation ? '' : 'lg:ps-60'"><RouterView /></main>
 		<!-- The places slide away on the way down the page, and the player comes down to the edge. -->
-		<div v-if="!isInvitation" class="feet fixed inset-x-0 bottom-0 z-20 transition-transform duration-200 lg:start-60 print:hidden" :class="isMobile && isBarHidden ? 'translate-y-full' : ''">
+		<div v-if="!isInvitation" class="feet fixed inset-x-0 bottom-0 end-[var(--beside,0px)] z-20 transition-transform duration-200 lg:start-60 print:hidden" :class="isMobile && isBarHidden ? 'translate-y-full' : ''">
 			<Player class="inset-x-0 bottom-full max-lg:absolute" :class="isBarHidden ? 'max-lg:pb-[env(safe-area-inset-bottom)]' : ''" />
 			<MobileNav v-if="isMobile" :aria-label="__('Places')" class="places" @focusin="isBarHidden = false">
 				<MobileNavItem v-for="place in places" :key="place.route" :label="place.label" :route="place.route" :active="place.isActive" @click="isBarHidden = false">

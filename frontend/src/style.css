@@ -390,6 +390,10 @@ button.big {
 	text-decoration-color: currentColor;
 }
 
+/* The page, its foot and the player make room for what stands beside the chapter (src/parts/StudyBeside.vue). */
+:root:has(.study-beside) {
+	--beside: clamp(20rem, 30vw, 28rem);
+}
 /* The end of a page, a foot on a wide screen and a message make room for the player (src/parts/Player.vue). */
 :root:has(.player) {
 	--player: var(--player-height);

@@ -31,13 +31,13 @@ const trail = ref<{ work: Study; article: string; title: string; from: HTMLEleme
 const isOpen = computed(() => trail.value.length > 0);
 defineExpose({ isOpen });
 
-// They are still there when a sheet opens again before it has moved away.
+// They are still there when a sheet opens again before it has moved away. Beside a chapter they stay under a sheet.
 watch(
 	() => sheet.open,
-	() => sheet.open && (trail.value = []),
+	() => sheet.open && box.value?.closest("[role=dialog]") && (trail.value = []),
 );
 
-// The element of the sheet that scrolls, in Frappe UI's BottomSheet and Dialog.
+// The element that scrolls: beside a chapter, and in Frappe UI's BottomSheet and Dialog.
 const getScroller = () => box.value!.closest(".overflow-y-auto")!;
 
 function onTap(event: MouseEvent): void {

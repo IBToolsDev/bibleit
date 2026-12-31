@@ -22,8 +22,8 @@ give the people in USERS one password. Add the KJV first, because Today shows th
 
     uv run docs/screenshots.py website --url ... --password ...         # the pictures of ibtools.org
 
-reading/study needs the study notes and the dictionary too. Add them after you took the others, which show a
-site without them, and take that picture on its own.
+reading/study and reading/study-beside need the study notes and the dictionary too. Add them after you took the others,
+which show a site without them, and take these two on their own.
 
 The pictures go to bibleit/public/manual/<folder>/<name>-<light|dark>.webp. A picture keeps its file name when it is
 taken again: the wiki notices that its content changed.
@@ -203,6 +203,7 @@ MANUAL_SHOTS = [
 	ManualShot("reading/notes", "/read/kjv/PSA.23", show_note),
 	ManualShot("reading/related", "/read/kjv/JHN.3", show_related, GUEST),
 	ManualShot("reading/study", "/read/kjv/JHN.3", show_study, GUEST),
+	ManualShot("reading/study-beside", "/read/kjv/JHN.3.16?with=study", None, GUEST, 640, "body"),
 	ManualShot("reading/text", "/read/kjv/JHN.3", show_text, GUEST),
 	ManualShot("reading/offline", "/read/kjv/JHN.3", show_phone),
 	ManualShot("reading/account", "/read/kjv/JHN.3", sign_in, GUEST),

@@ -131,6 +131,8 @@ chapter, and `can_read` decides about them. The study notes and the dictionary a
   have to differ in more than that.
 - **An address in a credit ends at a space.** `parts/StudyCredit.vue` makes a link of it, so only a period may stand
   right behind it, also in a translation.
+- **On a wide page `?with=study` puts them beside the text,** in the place of a second Bible. No work can have the code
+  "study" (`OUR_WORDS`). `Read.vue` says which verse they are about, and never while somebody reads an article there.
 - **A new study work needs** its file in `library/texts/` and a line in the `README.md` there, an entry in
   `catalog.json` whose credit gives the license and its address, its kind and source in `bit_work.json`, and a reader
   for the kind in `READERS` of `importer.py`. A new kind also goes into `get_studies` and into `Study` in
