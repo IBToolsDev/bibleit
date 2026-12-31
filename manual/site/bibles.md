@@ -3,7 +3,7 @@ title: Add a Bible
 emoji: 📚
 sidebar_position: 2
 ---
-A new website has no Bible yet. Two come with Bibleit: the King James Version (KJV) in the text of 1769, and the Berean Standard Bible (BSB) in the English of today. So do the cross-references, the lists of related passages for each verse, and [study notes and a Bible dictionary](#add-study-notes-and-a-dictionary). You can add all of them without the internet.
+A new website has no Bible yet. Two come with Bibleit: the King James Version (KJV) in the text of 1769, and the Berean Standard Bible (BSB) in the English of today. So do the cross-references, the lists of related passages for each verse, [topics](#add-topics), and [study notes and a Bible dictionary](#add-study-notes-and-a-dictionary). You can add all of them without the internet.
 
 <picture>
   <source srcset="../../bibleit/public/manual/site/bibles-dark.webp" media="(prefers-color-scheme: dark)">
@@ -48,6 +48,14 @@ Bibleit reads only Bibles that count their verses like the King James Version. M
 :::danger[Not for a secret project]
 Do not add a translation whose language or team must stay unknown. Everyone with an account sees its name and its words, and whoever manages the website can open the file.
 :::
+
+## Add topics
+
+Topics help whoever knows no passage to begin with: under `anger` they [find passages about it](../reading/search.md#find-a-topic). They are in English and have no tick, so your church chooses. Tap **Add Bible**, tick **Topics of openbible.info** and tap **Get**. They need about 1 MB on your website.
+
+Visitors of openbible.info made this list. They look for a topic there and vote on its passages, so now and then a passage does not fit. There are hard topics too, such as abuse, divorce and suicide. Bibleit leaves out 70 names, such as insults and the names of companies, and changes no passage. To look at the topics first, open `www.openbible.info/topics` and look for one.
+
+You can delete them like a Bible. The topics then leave each phone at its next visit with a signal.
 
 ## Add study notes and a dictionary
 

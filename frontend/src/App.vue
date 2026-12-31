@@ -28,6 +28,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		<NoteSheet />
 		<RelatedSheet />
 		<StudySheet />
+		<TopicSheet />
 		<CompareSheet />
 		<PlanSheets />
 		<MemorySheets />
@@ -57,6 +58,7 @@ import ReadSheets from "@/sheets/ReadSheets.vue";
 import RelatedSheet from "@/sheets/RelatedSheet.vue";
 import SignInSheets from "@/sheets/SignInSheets.vue";
 import StudySheet from "@/sheets/StudySheet.vue";
+import TopicSheet from "@/sheets/TopicSheet.vue";
 import YouSheets from "@/sheets/YouSheets.vue";
 import { isBarHidden, isMobile, openSheet } from "@/ui";
 

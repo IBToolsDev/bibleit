@@ -6,17 +6,17 @@ you add a doctype, a field, a hook, an endpoint or a page.
 
 Bibleit is a [Frappe](https://frappe.io/framework) app for reading, studying and learning the Bible. The
 Python package is `bibleit`, and the name of every doctype starts with "Bit ". Work on it has just started:
-a site manager adds the KJV, the BSB, the cross-references, study notes and a dictionary, and everyone reads at
-`/read`.
+a site manager adds the KJV, the BSB, the cross-references, topics, study notes and a dictionary, and everyone
+reads at `/read`.
 
 ## Where things are
 
 | Path | What it holds |
 | --- | --- |
-| `bibleit/bibleit/doctype/` | The doctypes. Bit Work is a Bible or what helps to study it (`kind`: Cross-references, Study notes or Dictionary), Bit Part one chapter or article of it, Bit Plan a reading plan, and Bit Settings has the choices for the whole site. |
+| `bibleit/bibleit/doctype/` | The doctypes. Bit Work is a Bible or what helps to study it (`kind`: Cross-references, Topics, Study notes or Dictionary), Bit Part one chapter, article or topic of it, Bit Plan a reading plan, and Bit Settings has the choices for the whole site. |
 | `bibleit/passages.py`, `frontend/src/data/passages.ts` | Read and write a passage. See [Passages](#passages). |
-| `bibleit/library/` | The Bibles: `can_read` says who may read one. `usfm.py` makes the HTML of each chapter from a Bible file, `words.py` reads the words of a verse out of it, and `search.py` finds them. `cross_references.py` reads the lists of related passages, `study_notes.py` and `dictionary.py` read the notes and articles, and `study.py` writes the HTML and the lists for these two. `importer.py` loads each kind in a background job, and `names.py` finds the passage that a person types. |
-| `bibleit/library/catalog.json`, `bibleit/library/texts/` | What a site can add, and the files, unchanged and with a notice. So far the KJV, the BSB (Berean Standard Bible), the cross-references of openbible.info, the Tyndale Open Study Notes and the Aquifer Open Bible Dictionary. |
+| `bibleit/library/` | The Bibles: `can_read` says who may read one. `usfm.py` makes the HTML of each chapter from a Bible file, `words.py` reads the words of a verse out of it, and `search.py` finds them. `cross_references.py` reads the lists of related passages, `topics.py` the topics, `study_notes.py` and `dictionary.py` read the notes and articles, and `study.py` writes the HTML and the lists for these two. `importer.py` loads each kind in a background job, and `names.py` finds the passage that a person types. |
+| `bibleit/library/catalog.json`, `bibleit/library/texts/` | What a site can add, and the files, unchanged and with a notice. So far the KJV, the BSB (Berean Standard Bible), the cross-references and the topics of openbible.info, the Tyndale Open Study Notes and the Aquifer Open Bible Dictionary. |
 | `bibleit/www/read.py`, `bibleit/templates/read/` | The page `/read` and every address under it, with the words in it, also for whoever has no JavaScript. |
 | `bibleit/plans/` | The reading plans that come with the app, and what a person reads next. See [Reading plans](#reading-plans). |
 | `bibleit/jobs/` | `reminders.py`: the email that a reading waits, looked at each hour. |
@@ -25,7 +25,7 @@ a site manager adds the KJV, the BSB, the cross-references, study notes and a di
 | `bibleit/translations/en.csv` | The plain name of each doctype, because nobody knows what a Bit Work is. |
 | `bibleit/dock/`, `bibleit/bibleit/sidebar/`, `bibleit/bibleit/workspace/` | The place of Bibleit in the desk. |
 | `bibleit/__init__.py` | The version, and `MANUAL_URL`, the address of the manual. |
-| `bibleit/api/` | `permission.py`: who has the tile on the Apps screen. `boot.py`: what the app needs to start. `library.py`: the chapters and articles for the app, and what the window Add Bibles calls. `member.py`: whose session this is, where the person stopped, and the hour of their reminder. `mine.py`: what changed in a person's own records. `plans.py`: the plans, and how far the person is in each. |
+| `bibleit/api/` | `permission.py`: who has the tile on the Apps screen. `boot.py`: what the app needs to start. `library.py`: the chapters, articles and topics for the app, and what the window Add Bibles calls. `member.py`: whose session this is, where the person stopped, and the hour of their reminder. `mine.py`: what changed in a person's own records. `plans.py`: the plans, and how far the person is in each. |
 | `bibleit/private.py`, `frontend/src/data/phone.ts` | The records that only their owner gets, and their copy on the phone. See [Private records](#private-records). |
 | `bibleit/setup/` | `sample_data.py` makes a family, a class and a reader who are all made up, and removes them again. `uninstall.py` removes what Frappe's uninstall leaves behind. |
 | `docs/screenshots.py` | Takes the pictures of the manual into `bibleit/public/manual/`, and whole screens into `docs/assets/screenshots/`. |
@@ -128,8 +128,9 @@ page need a build.
 
 ## What helps to study
 
-The cross-references, the study notes and the dictionary are works like a Bible: one Bit Work each, a Bit Part for each
-chapter, and `can_read` decides about them. The study notes and the dictionary also have a part for each article.
+The cross-references, the topics, the study notes and the dictionary are works like a Bible: one Bit Work each, a Bit
+Part for each chapter, and `can_read` decides about them. The study notes and the dictionary also have a part for each
+article, and the topics have only these.
 
 - **The words of notes and articles never change.** Their license would allow it, but their credit on the screen says
   that we changed the form and the links, and no words. `tests/test_studies.py` compares every letter with the files.
@@ -138,14 +139,20 @@ chapter, and `can_read` decides about them. The study notes and the dictionary a
 - **An article has no name like a book.** Its part is `<work>/article.<name>`, and only the introduction of a book has
   the code of the book there, as in `article.JHN`. MariaDB takes small and capital letters for the same, so two names
   have to differ in more than that.
+- **A topic is an article with passages in place of HTML.** Its part has the words of its name, `article.self-control`,
+  and never a number, so it stays the same when the file gets new topics. It helps with no verse and no book. So it is
+  not in `get_studies`, and what counts whether the whole Bible is on the phone does not see it.
+- **A name stays out of the topics only for a reason in `library/topics_left_out.json`.** One stays in when a person with
+  a real question could be glad to find it, also on a hard subject such as abuse or suicide. No passage is taken away or
+  moved, also when it does not fit, because the votes are not ours. `parts/PassageList.vue` shows them, as in **Related**.
 - **An address in a credit ends at a space.** `parts/StudyCredit.vue` makes a link of it, so only a period may stand
   right behind it, also in a translation.
 - **On a wide page `?with=study` puts them beside the text,** in the place of a second Bible. No work can have the code
   "study" (`OUR_WORDS`). `Read.vue` says which verse they are about, and never while somebody reads an article there.
 - **A new study work needs** its file in `library/texts/` and a line in the `README.md` there, an entry in
   `catalog.json` whose credit gives the license and its address, its kind and source in `bit_work.json`, and a reader
-  for the kind in `READERS` of `importer.py`. A new kind also goes into `get_studies` and into `Study` in
-  `frontend/src/data/study.ts`.
+  for the kind in `READERS` of `importer.py`. A new kind that helps with a verse also goes into `get_studies` and into
+  `Study` in `frontend/src/data/study.ts`.
 
 ## Private records
 

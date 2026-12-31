@@ -4,18 +4,20 @@
 import { reactive } from "vue";
 
 import { get } from "./api";
-import type { Bible, Work } from "./bible";
+import type { Bible } from "./bible";
 import { sortBibles } from "./mybible";
 import { setNamesLanguage } from "./names";
 import { keep, myBible, readKept } from "./settings";
-import type { Study } from "./study";
+import type { Credited, Study } from "./study";
 import { setTranslations } from "./translate";
 
 /** What `bibleit.api.boot.get_boot` answers. Nothing private is in it, so the phone keeps a copy. */
 export interface Boot {
 	bibles: Bible[];
 	/** The lists of related passages, when the site has them. A kept copy from before them has no such field. */
-	cross_references?: (Work & { credit: string }) | null;
+	cross_references?: Credited | null;
+	/** The topics with their passages, when the site has them. A kept copy from before them has no such field. */
+	topics?: Credited | null;
 	/** The study notes and the dictionaries. A kept copy from before them has no such field. */
 	studies?: Study[];
 	/** The code of the Bible for new readers, when the site has chosen one. */

@@ -16,6 +16,11 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			<TextInput v-model="typed" size="lg" class="tall" type="search" :label="__('Words in the {0}', [bible.short_title])" autocomplete="off" enterkeyhint="search" />
 		</form>
 
+		<div v-if="seen.topics.length && !failure" class="mt-4" lang="en" dir="ltr">
+			<Row v-for="{ article, title } in seen.topics" :key="article" icon="lucide-tag" :label="title" @click="openSheet('topic', { bible, name: article, words: title })">
+				<span class="text-base text-ink-gray-6" :lang="boot.lang">{{ __("Topic") }}</span>
+			</Row>
+		</div>
 		<div v-if="failure" class="mt-6" role="status">
 			<Drawing v-if="needsSignal" name="cloud" class="mb-4 [&_svg]:!ms-0" />
 			<p class="text-p-xl text-ink-gray-9">{{ failure }}</p>
@@ -58,7 +63,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 <script lang="ts">
 /** The last search. Back returns to it, with the same verses at the same place. */
-const seen = reactive({ key: "", question: "", book: "", found: null as Found | null, verses: [] as Found["verses"], top: 0 });
+const seen = reactive({ key: "", question: "", book: "", topics: [] as Titled[], found: null as Found | null, verses: [] as Found["verses"], top: 0 });
 </script>
 
 <script setup lang="ts">
@@ -69,13 +74,15 @@ import { onBeforeRouteLeave, useRoute, useRouter } from "vue-router";
 import { ApiError } from "@/data/api";
 import { getBook, getReference } from "@/data/bible";
 import { boot, getOwnBible } from "@/data/boot";
-import { searchLibrary } from "@/data/library";
+import { findArticles, searchLibrary } from "@/data/library";
 import { readPassage } from "@/data/passages";
 import { type Found, fold, getPieces } from "@/data/search";
+import { type Titled, findWhole } from "@/data/study";
 import { __ } from "@/data/translate";
 import { getQuote } from "@/data/words";
 import Credit from "@/parts/Credit.vue";
 import Drawing from "@/parts/Drawing.vue";
+import Row from "@/parts/Row.vue";
 import { isPhone, moveTo, openSheet } from "@/ui";
 
 const route = useRoute();
@@ -106,17 +113,28 @@ async function run({ together, book = "" }: { together?: boolean; book?: string 
 	failure.value = "";
 	if (!bible.value || !question.value) return;
 	const key = `${bible.value.name}/${question.value}`;
-	if (seen.key !== key) seen.found = null;
+	if (seen.key !== key) Object.assign(seen, { found: null, topics: [] });
 	isSearching.value = !seen.found;
 	Object.assign(seen, { key, question: question.value });
+	const coming = seen.found ? seen.topics : findTopics(question.value);
 	try {
 		const found = await searchLibrary(bible.value, question.value, { together, book });
-		if (seen.key === key) Object.assign(seen, { found, book, verses: found.verses });
+		// They stand above the verses, so they come together with these. The verses do not wait long for them.
+		const topics = await Promise.race([coming, new Promise<Titled[]>((done) => setTimeout(done, 500, []))]);
+		if (seen.key === key) Object.assign(seen, { topics, found, book, verses: found.verses });
 	} catch (error) {
 		if (seen.key === key) showFailure(error);
 	} finally {
 		if (seen.key === key) isSearching.value = false;
 	}
+}
+
+/** Up to 3 topics whose name begins with these words. "sin" finds no "Single", because there is "Sin". But "parable"
+ * finds "Parables". Three letters would find too much in this way. */
+async function findTopics(words: string): Promise<Titled[]> {
+	const topics = (await findArticles(words)).filter((one) => one.work === boot.topics?.name);
+	const whole = findWhole(topics, words);
+	return (whole.length || words.length < 4 ? whole : topics).slice(0, 3);
 }
 
 async function loadMore(): Promise<void> {
@@ -147,8 +165,10 @@ function showFailure(error: unknown): void {
 }
 
 function ask(): void {
-	if (typed.value.trim() === question.value) run();
-	else if (typed.value.trim()) router.replace({ path: "/search", query: { q: typed.value.trim() } });
+	const words = typed.value.trim();
+	if (words && words !== question.value) return void router.replace({ path: "/search", query: { q: words } });
+	// The topics of a second search could come after the verses of the first one, and push these away.
+	if (words && !isSearching.value) run();
 }
 function goBack(): void {
 	if (window.history.state?.back) router.back();

@@ -25,11 +25,11 @@ export const isWide = media("(min-width: 56.25em)");
 /** What the words call it: this phone, and on a tablet or a computer this device. */
 export const isPhone = media("(max-width: 639.98px)");
 
-export type SheetName = "" | "goto" | "bibles" | "text" | "credit" | "share" | "you" | "device" | "language" | "erase" | "note" | "related" | "study" | "compare" | "second" | "signin" | "mine" | "signout" | "sees" | "startplan" | "makeplan" | "goon" | "shareplan" | "reminder" | "learnverse" | "verse" | "listen" | "readers" | "timer" | GroupSheetName;
+export type SheetName = "" | "goto" | "bibles" | "text" | "credit" | "share" | "you" | "device" | "language" | "erase" | "note" | "related" | "study" | "topic" | "compare" | "second" | "signin" | "mine" | "signout" | "sees" | "startplan" | "makeplan" | "goon" | "shareplan" | "reminder" | "learnverse" | "verse" | "listen" | "readers" | "timer" | GroupSheetName;
 type GroupSheetName = "namegroup" | "groupreading" | "groupplan" | "reading" | "readings" | "groupverses" | "addverses" | "groupverse" | "person" | "newlink" | "invite" | "leavegroup" | "deletegroup" | "showreading";
 
-/** The open sheet and what it is about. *name* is that of a note, a plan or a group, or the key of a memory verse. *part*
- * is what of the group: the place of a reading or of a verse, a person, or a plan for it. One is open at a time. */
+/** The open sheet and what it is about. *name* is that of a note, a plan, a group or a topic, or the key of a memory verse.
+ * *part* is what of the group: the place of a reading or of a verse, a person, or a plan for it. One is open at a time. */
 export const sheet = reactive({ open: "" as SheetName, bible: null as Bible | null, passage: "", words: "", name: "", part: "" });
 
 export function openSheet(name: SheetName, about: Partial<Omit<typeof sheet, "open">> = {}): void {

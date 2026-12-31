@@ -2422,8 +2422,14 @@ msgstr ""
 msgid "Too many searches. Try again in a minute"
 msgstr ""
 
+#: frontend/src/screens/Search.vue:21 frontend/src/sheets/ReadSheets.vue:165
+#: frontend/src/sheets/TopicSheet.vue:6
+msgid "Topic"
+msgstr ""
+
 #. Option for the 'Kind' (Select) field in DocType 'Bit Work'
 #: bibleit/bibleit/doctype/bit_work/bit_work.json:141
+#: frontend/src/sheets/ReadSheets.vue:15
 msgid "Topics"
 msgstr ""
 

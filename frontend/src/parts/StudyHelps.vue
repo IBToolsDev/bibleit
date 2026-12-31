@@ -52,7 +52,7 @@ const MOST = 5;
 const props = defineProps<{ bible: Bible; passage: string }>();
 const emit = defineEmits<{ change: [] }>();
 const articles = ref<InstanceType<typeof Articles>>();
-defineExpose({ hasArticle: () => articles.value!.isOpen });
+defineExpose({ hasArticle: () => Boolean(articles.value!.work) });
 
 const noteWorks = computed(() => (boot.studies ?? []).filter((work) => work.kind === "Study notes"));
 const works = computed(() => [...noteWorks.value, ...(boot.studies ?? []).filter((work) => work.kind === "Dictionary")]);

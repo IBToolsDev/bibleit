@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Bible } from "./bible.ts";
-import { dressStudy, findHelp } from "./study.ts";
+import { dressStudy, findWhole, findHelp } from "./study.ts";
 
 const BIBLE = { books: [{ code: "JHN", last_verses: { 3: 36, 4: 54 } }] } as unknown as Bible;
 
@@ -46,4 +46,12 @@ test("the HTML gets headings below the title, links for the keyboard and tables 
 test("a passage that the Bible does not have is no link", () => {
 	const html = '<a href="/read/JHN.4.54">4:54</a>, <a href="/read/JHN.4.55-5.2"><em>4:55</em></a>, <a href="/read/3JN.1.15">3 Jn 1:15</a>, <a href="/read/JHN.3">3</a>';
 	assert.equal(dressStudy(html, BIBLE), '<a href="/read/JHN.4.54">4:54</a>, <em>4:55</em>, 3 Jn 1:15, <a href="/read/JHN.3">3</a>');
+});
+
+test("a topic begins with whole words", () => {
+	const topics = ["Sin", "Single", "Sin and Death", "Gods Love"].map((title) => ({ work: "one", article: title, title }));
+	const find = (words: string) => findWhole(topics, words).map((one) => one.title);
+	assert.deepEqual(find("SIN"), ["Sin", "Sin and Death"]);
+	assert.deepEqual(find("sin a"), []);
+	assert.deepEqual(find("God\u2019s love"), ["Gods Love"]);
 });

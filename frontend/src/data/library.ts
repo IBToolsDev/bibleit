@@ -9,9 +9,9 @@ import { type Bible, type Work, getChapter, needsAccount } from "./bible";
 import { boot, findBible, keepBibles } from "./boot";
 import { undress } from "./dress";
 import { BOOKS, readPassage } from "./passages";
-import { type Found, getSearchText, searchBible } from "./search";
+import { type Found, fold, getSearchText, searchBible } from "./search";
 import { keep, myBible, readKept } from "./settings";
-import { type Article, type Link, type Note, type Study, findHelp } from "./study";
+import { type Article, type Link, type Note, type Study, type Titled, type Topic, findHelp } from "./study";
 import { getQuote, getWords } from "./words";
 
 /**
@@ -57,6 +57,9 @@ export function hasBook(bible: Work, book: string): boolean {
 
 /** What the site has to help with the words of a Bible. */
 const getHelps = (): Work[] => [boot.cross_references, ...(boot.studies ?? [])].filter((work) => work != null);
+
+/** Whether the site still has a work. A phone keeps no other one. */
+const isHere = (code: string): boolean => [...boot.bibles, boot.topics, ...getHelps()].some((work) => work?.name === code);
 
 /** Whether everything that helps with a book is on this phone. */
 export function hasHelps(book: string): boolean {
@@ -110,7 +113,7 @@ async function loadPart(work: Work, name: string): Promise<string> {
  * somebody signed out, leaves nothing here. */
 async function loadAlone(work: Work, name: string): Promise<void> {
 	const loaded = await loadPassage(work, name, 20);
-	if ([...boot.bibles, ...getHelps()].some((one) => one.name === work.name)) await setMany(loaded, store).catch(() => {});
+	if (isHere(work.name)) await setMany(loaded, store).catch(() => {});
 }
 
 /** The words of a passage, when all its chapters are on this phone. */
@@ -134,12 +137,14 @@ export async function loadWords(bible: Bible, passages: string[]): Promise<Recor
 	const kept = await Promise.all(passages.map(async (passage) => [passage, await getKeptWords(bible, passage)] as const));
 	const words = Object.fromEntries(kept.filter(([, found]) => found !== undefined)) as Record<string, string>;
 	const missing = passages.filter((passage) => !(passage in words) && readPassage(passage)!.verse);
-	for (let start = 0; start < missing.length; start += MOST_PASSAGES) {
-		const asked = missing.slice(start, start + MOST_PASSAGES);
-		const params = { work: bible.name, passages: asked.join(" ") };
-		const answer = await get<Record<string, string>>("library.get_passages", params).catch(() => undefined);
-		if (answer) for (const passage of asked) words[passage] = getQuote(answer[passage] ?? "");
-	}
+	const groups = Array.from({ length: Math.ceil(missing.length / MOST_PASSAGES) }, (_one, place) => missing.slice(place * MOST_PASSAGES, (place + 1) * MOST_PASSAGES));
+	await Promise.all(
+		groups.map(async (asked) => {
+			const params = { work: bible.name, passages: asked.join(" ") };
+			const answer = await get<Record<string, string>>("library.get_passages", params).catch(() => undefined);
+			if (answer) for (const passage of asked) words[passage] = getQuote(answer[passage] ?? "");
+		}),
+	);
 	return words;
 }
 
@@ -154,8 +159,16 @@ export async function loadHelp(work: Study, passage: string): Promise<{ notes: N
 	return findHelp(JSON.parse(await loadChapter(work, getChapter(passage))), passage);
 }
 
-/** An article, by its name. The code of a book is the name of its introduction. */
-export async function loadArticle(work: Study, article: string): Promise<Article> {
+/** The topics and the articles of dictionaries whose title begins with these words, the best ones first. They need a
+ * signal, and without one there are none. */
+export async function findArticles(question: string): Promise<Titled[]> {
+	const hasTitles = boot.topics || boot.studies?.some((work) => work.kind === "Dictionary");
+	if (!hasTitles || isOffline.value || fold(question).length < 2) return [];
+	return get<Titled[]>("library.find_articles", { question }).catch(() => []);
+}
+
+/** An article or a topic, by its name. The code of a book is the name of its introduction. */
+export async function loadArticle(work: Work, article: string): Promise<Article | Topic> {
 	return JSON.parse(await loadPart(work, `article.${article}`));
 }
 
@@ -324,7 +337,7 @@ const isOf = (code: string, key: string) => key.startsWith(`${code}/`);
 /** Take the chapter that the server wrote into the page, and find what this phone has. */
 export async function startLibrary(): Promise<void> {
 	Object.assign(books, await read<Books>("books", store).catch(() => undefined));
-	watch(() => [boot.bibles, boot.cross_references, boot.studies], deleteGone, { immediate: true });
+	watch(() => [boot.bibles, boot.cross_references, boot.topics, boot.studies], deleteGone, { immediate: true });
 
 	// Its Bible can be newer than the kept start data, so it comes after the look at what is gone.
 	const page = document.querySelector<HTMLElement>(".scripture[data-chapter]");
@@ -338,7 +351,6 @@ export async function startLibrary(): Promise<void> {
 /** What is no longer on the site goes from the phone too, also a chapter or an article that came without its book. */
 async function deleteGone(): Promise<void> {
 	const kept = [...Object.keys(books), ...(await keys<string>(store).catch(() => []))].filter((key) => key.includes("/"));
-	const here = [...boot.bibles, boot.cross_references, ...(boot.studies ?? [])].map((work) => work?.name);
 	const codes = new Set(kept.map((key) => key.split("/")[0]));
-	for (const code of codes) if (!here.includes(code)) deleteBible(code).catch(() => {});
+	for (const code of codes) if (!isHere(code)) deleteBible(code).catch(() => {});
 }

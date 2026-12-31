@@ -1,16 +1,22 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
-// What helps with a verse, as `bibleit/library/study.py` writes it: short notes, and articles to open.
+// What helps with a verse, as `bibleit/library/study.py` writes it: short notes, and articles to open. And topics, as
+// `bibleit/library/topics.py` writes them: a name and its passages, to open like an article.
 
 import { type Bible, type Work, hasStart } from "./bible.ts";
 import { type Passage, readPassage } from "./passages.ts";
+import { fold } from "./search.ts";
+
+/** A work that names who made it, below what it shows. */
+export interface Credited extends Work {
+	credit: string;
+}
 
 /** Study notes or a dictionary of the site, as `library.get_studies` gives it. */
-export interface Study extends Work {
+export interface Study extends Credited {
 	title: string;
 	kind: "Study notes" | "Dictionary";
-	credit: string;
 }
 
 export interface Note {
@@ -28,6 +34,26 @@ export interface Link {
 export interface Article {
 	title: string;
 	html: string;
+}
+
+/** The passages stand with a space between two of them, the best one first. */
+export interface Topic {
+	title: string;
+	passages: string;
+}
+
+/** A topic or an article of a dictionary, as `library.find_articles` gives it. */
+export interface Titled {
+	work: string;
+	article: string;
+	title: string;
+}
+
+/** The topics whose name begins with these words as whole words, so "sin" finds "Sin and Death" and no "Single". */
+export function findWhole(topics: Titled[], words: string): Titled[] {
+	// Their names have no apostrophes.
+	const start = `${fold(words).replaceAll("'", "")} `;
+	return topics.filter(({ title }) => `${fold(title)} `.startsWith(start));
 }
 
 /** The entries of a chapter that touch these verses, in their order. An article stands once. */

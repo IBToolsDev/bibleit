@@ -2,8 +2,9 @@
 and is licensed under MIT No Attribution (MIT-0). -->
 
 <template>
-	<FormSheet name="goto" :title="articles?.isOpen ? __('Study') : __('Go to')">
-		<Articles v-if="sheet.bible" ref="articles" :bible="sheet.bible">
+	<FormSheet name="goto" :title="title">
+		<!-- It fills the sheet, so that no row moves when others come below it. -->
+		<Articles v-if="sheet.bible" ref="articles" class="min-h-[calc(90dvh-7rem)] lg:min-h-[calc(100dvh-12rem)]" :bible="sheet.bible">
 			<form @submit.prevent="enter()">
 				<TextInput v-model="typed" size="lg" class="tall" :label="__('A passage or words')" :placeholder="__('John 3:16')" autocomplete="off" enterkeyhint="go" :autofocus="!isMobile" />
 			</form>
@@ -11,9 +12,13 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				<Row v-for="one in found" :key="one.passage" icon="lucide-book-open" class="mt-1" :label="one.label" @click="go(one.passage)" />
 				<p v-if="isMissing" class="mt-3 text-p-lg text-ink-gray-7" role="status">{{ __("No such passage") }}</p>
 				<Row v-if="!found.some((one) => readPassage(one.passage))" icon="lucide-search" class="mt-1" :label="__('Search for “{0}”', [typed.trim()])" @click="look()" />
-				<section v-for="{ work, found: titles } in dictionaries" :key="work.name" class="mt-4" :data-work="work.name" lang="en" dir="ltr">
+				<section v-if="topics.length" class="mt-4" :data-work="boot.topics!.name" lang="en" dir="ltr">
+					<h3 class="text-base-medium text-ink-gray-6" :lang="boot.lang">{{ __("Topics") }}</h3>
+					<Row v-for="{ article, title } in topics" :key="article" icon="lucide-tag" :label="title" :data-article="article" />
+				</section>
+				<section v-for="{ work, found: ofWork } in dictionaries" :key="work.name" class="mt-4" :data-work="work.name" lang="en" dir="ltr">
 					<h3 class="text-base-medium text-ink-gray-6">{{ work.title }}</h3>
-					<Row v-for="{ article, title } in titles" :key="article" icon="lucide-file-text" :label="title" :data-article="article" />
+					<Row v-for="{ article, title } in ofWork" :key="article" icon="lucide-file-text" :label="title" :data-article="article" />
 				</section>
 			</template>
 			<template v-else-if="book">
@@ -96,16 +101,16 @@ import { Button, Switch, TabButtons, TextInput } from "frappe-ui";
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
-import { get, isOffline } from "@/data/api";
+import { isOffline } from "@/data/api";
 import { type Bible, type Book, getBook, getChapter, getChapterTitle, getReference, hasStart, needsAccount } from "@/data/bible";
 import { boot, listBibles } from "@/data/boot";
-import { hasChapter } from "@/data/library";
+import { findArticles, hasChapter } from "@/data/library";
 import { getLanguageName } from "@/data/mybible";
 import { findPassages } from "@/data/names";
 import { BOOKS, readPassage } from "@/data/passages";
 import { chooseBible } from "@/data/place";
-import { fold } from "@/data/search";
 import { SIZES, scheme, text } from "@/data/settings";
+import type { Titled } from "@/data/study";
 import { __ } from "@/data/translate";
 import Articles from "@/parts/Articles.vue";
 import FormSheet from "@/parts/FormSheet.vue";
@@ -153,28 +158,32 @@ function look(): void {
 	router.push({ path: "/search", query: { q: typed.value.trim() } });
 }
 
-/* The articles of the dictionaries stand below everything else, so that no row moves when they come. */
+/* The topics and the articles of the dictionaries come in one answer and stand below everything else. They are there only
+ * for what is typed now, because a better one that comes above them would move them. */
 const articles = ref<InstanceType<typeof Articles>>();
-const answered = ref<{ work: string; article: string; title: string }[]>([]);
+const title = computed(() => {
+	const work = articles.value?.work;
+	if (!work) return __("Go to");
+	return work.name === boot.topics?.name ? __("Topic") : __("Study");
+});
+const answered = ref({ question: "", found: [] as Titled[] });
 let timer = 0;
 watch(typed, () => {
 	clearTimeout(timer);
-	timer = window.setTimeout(findArticles, 250);
+	timer = window.setTimeout(async () => {
+		const question = typed.value.trim();
+		const found = await findArticles(question);
+		if (question === typed.value.trim()) answered.value = { question, found };
+	}, 250);
 });
-async function findArticles(): Promise<void> {
-	const question = typed.value.trim();
-	if (fold(question).length < 2 || isOffline.value || !boot.studies?.some((work) => work.kind === "Dictionary")) return;
-	const found = await get<typeof answered.value>("library.find_articles", { question }).catch(() => []);
-	if (question === typed.value.trim()) answered.value = found;
-}
-const dictionaries = computed(() => {
-	const words = fold(typed.value);
-	const fitting = answered.value.filter((one) => words.length > 1 && fold(one.title).startsWith(words));
-	return (boot.studies ?? []).flatMap((work) => {
-		const found = fitting.filter((one) => one.work === work.name);
+const titles = computed(() => (answered.value.question === typed.value.trim() ? answered.value.found : []));
+const topics = computed(() => titles.value.filter((one) => one.work === boot.topics?.name));
+const dictionaries = computed(() =>
+	(boot.studies ?? []).flatMap((work) => {
+		const found = titles.value.filter((one) => one.work === work.name);
 		return found.length ? [{ work, found }] : [];
-	});
-});
+	}),
+);
 
 /** Open a passage, or show the chapters of a book. A book with one chapter opens. */
 function go(passage: string): void {

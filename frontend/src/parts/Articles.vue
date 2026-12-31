@@ -2,10 +2,10 @@
 and is licensed under MIT No Attribution (MIT-0). -->
 
 <template>
-	<!-- What is inside, and over it the articles that somebody opened from it, the last one on top. Those below keep their
-	place. A tap on anything with data-article opens that article of the work whose code stands in data-work around it. -->
+	<!-- What is inside, and over it the articles and topics that somebody opened from it, the last one on top. Those below keep
+	their place. A tap on anything with data-article opens that article of the work whose code stands in data-work around it. -->
 	<div ref="box" @click="onTap" @keydown.enter="onEnter">
-		<div v-show="!isOpen"><slot /></div>
+		<div v-show="!trail.length"><slot /></div>
 		<Article v-for="({ work, article, title }, index) in trail" v-show="index === trail.length - 1" :key="index" :bible="bible" :work="work" :article="article" :title="title" @back="goBack()" />
 	</div>
 </template>
@@ -16,7 +16,7 @@ import { useRoute, useRouter } from "vue-router";
 
 import type { Bible } from "@/data/bible";
 import { boot } from "@/data/boot";
-import type { Study } from "@/data/study";
+import type { Credited } from "@/data/study";
 import Article from "@/parts/Article.vue";
 import { getLinkWay } from "@/read";
 import { closeSheet, sheet } from "@/ui";
@@ -27,9 +27,10 @@ const router = useRouter();
 const box = ref<HTMLElement>();
 
 /** The open articles, each with what was tapped to open it and how far the sheet had moved then. */
-const trail = ref<{ work: Study; article: string; title: string; from: HTMLElement; top: number }[]>([]);
-const isOpen = computed(() => trail.value.length > 0);
-defineExpose({ isOpen });
+const trail = ref<{ work: Credited; article: string; title: string; from: HTMLElement; top: number }[]>([]);
+/** The work of the one on top. */
+const work = computed(() => trail.value.at(-1)?.work);
+defineExpose({ work });
 
 // They are still there when a sheet opens again before it has moved away. Beside a chapter they stay under a sheet.
 watch(
@@ -62,8 +63,8 @@ function onEnter(event: KeyboardEvent): void {
 async function open(from: HTMLElement): Promise<void> {
 	const code = from.closest<HTMLElement>("[data-work]")!.dataset.work;
 	// The site can have deleted the work of an open article since.
-	const work = trail.value.at(-1)?.work ?? boot.studies!.find((one) => one.name === code)!;
-	trail.value.push({ work, article: from.dataset.article!, title: from.textContent!.trim(), from, top: getScroller().scrollTop });
+	const opened = work.value ?? [boot.topics, ...(boot.studies ?? [])].find((one) => one?.name === code)!;
+	trail.value.push({ work: opened, article: from.dataset.article!, title: from.textContent!.trim(), from, top: getScroller().scrollTop });
 	await nextTick();
 	getScroller().scrollTop = 0;
 }

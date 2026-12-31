@@ -35,9 +35,9 @@ export function getWay(bible: Bible, passage: string, from: Bible, { with: secon
 export const getOwnAddress = (passage: string): string => [getOwnBible() ? `/${getOwnBible()!.name}` : "", passage].join("/");
 
 /** The way from a sheet to a passage in the Bible that the sheet is about. Two Bibles side by side keep their places, also
- * when that is the second one. */
-export function getLinkWay(bible: Bible, passage: string, { params, query }: RouteLocationNormalizedLoaded): RouteLocationRaw {
-	const first = query.with === bible.name ? (findBible([params.address].flat()[0]) ?? getOwnBible())! : bible;
+ * when that is the second one. The words of a search stay behind. */
+export function getLinkWay(bible: Bible, passage: string, { params, query: { with: second } }: RouteLocationNormalizedLoaded): RouteLocationRaw {
+	const first = second === bible.name ? (findBible([params.address].flat()[0]) ?? getOwnBible())! : bible;
 	// Forced, so that the page also moves back to a passage that it already has as its address.
-	return { path: `/${first.name}/${passage}`, query, force: true };
+	return { path: `/${first.name}/${passage}`, query: second ? { with: second } : {}, force: true };
 }

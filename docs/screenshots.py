@@ -22,8 +22,8 @@ give the people in USERS one password. Add the KJV first, because Today shows th
 
     uv run docs/screenshots.py website --url ... --password ...         # the pictures of ibtools.org
 
-reading/study and reading/study-beside need the study notes and the dictionary too. Add them after you took the others,
-which show a site without them, and take these two on their own.
+reading/topics, reading/study and reading/study-beside need the topics, the study notes and the dictionary too. Add
+them after you took the others, which show a site without them, and take these three on their own.
 
 The pictures go to bibleit/public/manual/<folder>/<name>-<light|dark>.webp. A picture keeps its file name when it is
 taken again: the wiki notices that its content changed.
@@ -140,6 +140,12 @@ def show_related(page):
 	tap(page, "Related")
 
 
+def show_topic(page):
+	page.locator("header button").first.click()
+	page.get_by_label("A passage or words").fill("anger")
+	page.locator("[data-article=anger]").click()
+
+
 def share_verse(page):
 	tap_verse(page, 16)
 	tap(page, "Share")
@@ -199,6 +205,7 @@ MANUAL_SHOTS = [
 	ManualShot("reading/plans", "/read/today"),
 	ManualShot("reading/learn", "/read/learn", show_first_letters),
 	ManualShot("reading/search", "/read/kjv/JHN.4", search, GUEST),
+	ManualShot("reading/topics", "/read/kjv/JHN.3", show_topic, GUEST),
 	ManualShot("reading/share", "/read/kjv/JHN.3", share_verse, GUEST),
 	ManualShot("reading/notes", "/read/kjv/PSA.23", show_note),
 	ManualShot("reading/related", "/read/kjv/JHN.3", show_related, GUEST),
