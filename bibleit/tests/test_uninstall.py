@@ -55,6 +55,8 @@ class TestUninstall(IntegrationTestCase):
 		frappe.clear_cache(doctype="Bit Work")
 		installer.remove_from_installed_apps("bibleit")
 		remove_leftovers()
+		# Newer versions of Frappe delete a file from the disk only at the commit.
+		frappe.db.after_commit.run()
 
 		self.assertEqual(self.get_leftovers(), (0, False, False, 0))
 		self.assertFalse(frappe.db.exists("File", {"attached_to_doctype": "Bit Work"}))

@@ -18,6 +18,7 @@ from frappe.website.doctype.personal_data_download_request.personal_data_downloa
 
 from bibleit.api import groups, plans
 from bibleit.groups import GROUP_DOCTYPES, get_group_names, get_place
+from bibleit.tests.test_library import make_work
 from bibleit.tests.test_privacy import PrivacyTestCase, call_with_form
 from bibleit.tests.users import make_user
 
@@ -177,9 +178,9 @@ class TestGroup(GroupsTestCase):
 
 class TestPeople(GroupsTestCase):
 	def test_an_invitation_shows_no_names_but_those_of_the_leaders(self):
-		self.change(
-			readings=get_readings(-1, 3), verses=[get_verse("JHN.3.16", -1), get_verse("JHN.3.17", 6)]
-		)
+		with self.set_user("Administrator"):
+			verse = {**get_verse("JHN.3.17", 6), "bible": make_work("invited")}
+		self.change(readings=get_readings(-1, 3), verses=[get_verse("JHN.3.16", -1), verse])
 		self.join(self.daniel)
 		with self.set_user("Guest"):
 			invitation = groups.get_invitation(self.group["join_key"])
@@ -189,7 +190,7 @@ class TestPeople(GroupsTestCase):
 				"title": TITLE,
 				"leaders": ["Ruth"],
 				"reading": "MRK.2",
-				"verse": get_verse("JHN.3.17", 6),
+				"verse": verse,
 				"name": "",
 			},
 		)
