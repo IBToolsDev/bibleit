@@ -1,6 +1,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
+{#- Another server, such as the one with the recordings, does not learn from which site and page a request comes. #}
+<meta name="referrer" content="same-origin">
 <link rel="icon" href="/assets/bibleit/images/favicon.svg">
 {%- if view == "chapter" %}
 {%- set page_title = reference ~ ", " ~ bible.short_title %}

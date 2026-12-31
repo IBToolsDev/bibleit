@@ -57,7 +57,10 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			{{ onlyHereCount === 1 ? __("1 note, plan or memory verse is only here. It is gone for good.") : __("{0} notes, plans and memory verses are only here. They are gone for good.", [onlyHereCount]) }}
 		</p>
 		<p v-if="!isGuest" class="mt-3 text-p-lg text-ink-gray-8">{{ isOffline ? __("There is no signal, so your sign-in stays.") : __("It also signs you out.") }}</p>
-		<p class="mt-3 text-p-base text-ink-gray-7">{{ __("It cannot clear the history of the browser.") }}</p>
+		<p class="mt-3 text-p-base text-ink-gray-7">
+			{{ __("It cannot clear the history of the browser.") }}
+			<template v-if="player.isTold">{{ __("For some time the browser can also keep the sound of the chapters that you have heard here.") }}</template>
+		</p>
 		<template #actions>
 			<Button size="lg" variant="solid" theme="red" class="big w-full" :label="__('Erase all')" :loading="isErasing" @click="erase()" />
 		</template>
@@ -78,8 +81,10 @@ import { isGuest } from "@/data/notes";
 import { BOOKS } from "@/data/passages";
 import { hasSession, person, signOut } from "@/data/person";
 import { open, reminder } from "@/data/plans";
+import { player } from "@/data/player";
 import { change, isEnded } from "@/data/server";
 import { __ } from "@/data/translate";
+import { getOrigin } from "@/listen";
 import FormSheet from "@/parts/FormSheet.vue";
 import KeptHere from "@/parts/KeptHere.vue";
 import Row from "@/parts/Row.vue";
@@ -96,6 +101,7 @@ const sees = computed(() => [
 		? __("Whoever holds this phone can open the app and read your notes. So use the lock of the phone.")
 		: __("Whoever uses this device can open the app and read your notes. Sign out on a device that others use."),
 	__("The history of the browser lists every passage and search. The web server writes down which address opened which passage."),
+	...(boot.bibles.some((bible) => bible.recordings?.length) ? [getOrigin()] : []),
 ]);
 
 // The app shows es-MX in Spanish, and a language that it does not speak in English.

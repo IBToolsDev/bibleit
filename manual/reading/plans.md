@@ -1,7 +1,7 @@
 ---
 title: Follow a Reading Plan
 emoji: 🗓️
-sidebar_position: 3
+sidebar_position: 4
 ---
 A plan tells you what to read next, for each day or each week. You can miss a day, or three weeks: the plan waits for you, and **Today** always shows the reading that comes next. Nothing counts the days that you missed.
 

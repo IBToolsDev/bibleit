@@ -250,6 +250,13 @@ Notes and highlights (Bit Mark), how far a person is in a plan (Bit Plan Progres
 - **What is perhaps a computer voice comes after the persons, and its credit says "perhaps".** The publisher does not say
   what David and Sophia are, so nothing here may say it as a fact. Bible Hub names Joel David as the narrator of the
   KJV, but the files of both have the same spoken title and the same track numbers, as from one tool.
+- **`frontend/src/data/player.ts` is the one owner of what plays,** with one sound for the whole app. `player.state` comes
+  from the events of that sound, never from a tap, because the controls of a phone and other apps stop it too.
+- **At the end of a chapter `play()` comes with nothing awaited before it.** A phone with a locked screen lets the next
+  chapter start only then, and no check on a computer shows when this breaks.
+- **Nothing asks the publisher's server before the person taps Play,** and the first time the sheet says who sees it.
+  `<meta name="referrer">` in `templates/read/head.html` keeps the address of the site from that server.
+- **A slider that has the focus keeps its words while the voice reads,** or a screen reader talks over the voice.
 
 ## Words
 

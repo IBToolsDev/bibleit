@@ -170,6 +170,20 @@ def sign_in(page):
 	tap(page, "You", "Sign in")
 
 
+def show_player(page):
+	# A chapter that somebody has stopped in, so the picture needs no sound. The next picture has no player.
+	page.evaluate(
+		"""() => localStorage.setItem(
+			"bibleit-listen",
+			JSON.stringify({ work: "kjv", chapter: "JHN.3", second: 84, length: 282, isTold: true })
+		)"""
+	)
+	page.reload()
+	page.locator(".player").get_by_role("button", name="John 3").click()
+	page.wait_for_timeout(700)
+	page.evaluate("localStorage.removeItem('bibleit-listen')")
+
+
 def search(page):
 	page.locator("header button").first.click()
 	page.get_by_label("A passage or words").fill("living water")
@@ -193,6 +207,7 @@ MANUAL_SHOTS = [
 	ManualShot("reading/offline", "/read/kjv/JHN.3", show_phone),
 	ManualShot("reading/account", "/read/kjv/JHN.3", sign_in, GUEST),
 	ManualShot("reading/groups", "/read/today", show_group, height=844),
+	ManualShot("reading/listen", "/read/kjv/JHN.3", show_player, GUEST),
 	ManualShot("site/bibles", "/desk/bit-work", None, MANAGER, 350, DESK_PAGE),
 	ManualShot("site/plans", "/desk/bit-plan/gospels-30", None, MANAGER, 640, DESK_PAGE),
 	ManualShot("site/accounts", "/desk/bit-settings", None, MANAGER, 640, DESK_PAGE),

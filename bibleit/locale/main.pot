@@ -77,6 +77,14 @@ msgstr ""
 msgid "100 passages of 5 to 12 verses"
 msgstr ""
 
+#: frontend/src/sheets/ListenSheets.vue:91
+msgid "15 seconds back"
+msgstr ""
+
+#: frontend/src/sheets/ListenSheets.vue:92
+msgid "15 seconds forward"
+msgstr ""
+
 #. Description of a DocType
 #: bibleit/bibleit/doctype/bit_work/bit_work.json:6
 msgid "A Bible on this site. Its code is part of every address, so it never changes."
@@ -622,6 +630,10 @@ msgstr ""
 msgid "Empty when the invitation is closed."
 msgstr ""
 
+#: frontend/src/listen.ts:24
+msgid "End of the chapter"
+msgstr ""
+
 #: frontend/src/sheets/YouSheets.vue:48 frontend/src/sheets/YouSheets.vue:52
 #: frontend/src/sheets/YouSheets.vue:62
 msgid "Erase all"
@@ -666,6 +678,10 @@ msgstr ""
 #: frontend/src/data/dress.ts:27 frontend/src/screens/Read.vue:84
 #, python-brace-format
 msgid "Footnote {0}"
+msgstr ""
+
+#: frontend/src/sheets/YouSheets.vue:62
+msgid "For some time the browser can also keep the sound of the chapters that you have heard here."
 msgstr ""
 
 #: frontend/src/parts/GroupCard.vue:12 frontend/src/parts/GroupVerse.vue:8
@@ -971,6 +987,20 @@ msgstr ""
 #. Label of the list_in_search_engines (Check) field in DocType 'Bit Settings'
 #: bibleit/bibleit/doctype/bit_settings/bit_settings.json:28
 msgid "List in Search Engines"
+msgstr ""
+
+#: frontend/src/parts/Player.vue:6 frontend/src/screens/Read.vue:33
+#: frontend/src/sheets/ListenSheets.vue:5
+msgid "Listen"
+msgstr ""
+
+#: frontend/src/sheets/ListenSheets.vue:5
+#, python-brace-format
+msgid "Listen to {0}"
+msgstr ""
+
+#: frontend/src/listen.ts:12
+msgid "Listening needs a signal."
 msgstr ""
 
 #: frontend/src/sheets/NoteSheet.vue:14
@@ -1400,6 +1430,10 @@ msgstr ""
 msgid "Paul’s letters"
 msgstr ""
 
+#: frontend/src/parts/PlayButton.vue:5 frontend/src/screens/Read.vue:33
+msgid "Pause"
+msgstr ""
+
 #. Label of the people (HTML) field in DocType 'Bit Settings'
 #: bibleit/bibleit/doctype/bit_settings/bit_settings.json:38
 #: frontend/src/screens/Group.vue:68 frontend/src/screens/Group.vue:74
@@ -1434,6 +1468,10 @@ msgstr ""
 msgid "Place in the Bible"
 msgstr ""
 
+#: frontend/src/sheets/ListenSheets.vue:10
+msgid "Place in the chapter"
+msgstr ""
+
 #: frontend/src/App.vue:6 frontend/src/App.vue:16
 msgid "Places"
 msgstr ""
@@ -1450,6 +1488,10 @@ msgstr ""
 #: bibleit/bibleit/workspace/bibleit/bibleit.json:45
 #: frontend/src/sheets/GroupListSheets.vue:7
 msgid "Plans"
+msgstr ""
+
+#: frontend/src/parts/PlayButton.vue:5 frontend/src/sheets/ListenSheets.vue:34
+msgid "Play"
 msgstr ""
 
 #: bibleit/api/member.py:84
@@ -1719,6 +1761,11 @@ msgstr ""
 msgid "Size {0} of {1}"
 msgstr ""
 
+#: frontend/src/sheets/ListenSheets.vue:29
+#: frontend/src/sheets/ListenSheets.vue:46
+msgid "Sleep timer"
+msgstr ""
+
 #: frontend/src/sheets/ReadSheets.vue:62
 msgid "Smaller"
 msgstr ""
@@ -1750,6 +1797,10 @@ msgstr ""
 #: bibleit/bibleit/doctype/bit_work/bit_work.json:133
 #: frontend/src/sheets/ReadSheets.vue:190
 msgid "Source"
+msgstr ""
+
+#: frontend/src/sheets/ListenSheets.vue:22
+msgid "Speed"
 msgstr ""
 
 #. Description of the 'Credit' (Small Text) field in DocType 'Bit Work'
@@ -2042,6 +2093,10 @@ msgstr ""
 msgid "The sample data is here already."
 msgstr ""
 
+#: frontend/src/listen.ts:9
+msgid "The sound comes from openbible.com, which sees the chapter that you play."
+msgstr ""
+
 #: bibleit/bibleit/doctype/bit_plan/bit_plan.py:25
 #, python-brace-format
 msgid "The text about a plan has at most {0} letters."
@@ -2228,6 +2283,10 @@ msgstr ""
 msgid "This reading goes on to {0}"
 msgstr ""
 
+#: frontend/src/listen.ts:12
+msgid "This recording did not load"
+msgstr ""
+
 #: bibleit/bibleit/doctype/bit_settings/bit_settings.js:29
 msgid "This site can send email"
 msgstr ""
@@ -2393,6 +2452,11 @@ msgstr ""
 
 #: frontend/src/sheets/YouSheets.vue:11 frontend/src/sheets/YouSheets.vue:27
 msgid "Who can see what"
+msgstr ""
+
+#: frontend/src/sheets/ListenSheets.vue:31
+#: frontend/src/sheets/ListenSheets.vue:38
+msgid "Who reads"
 msgstr ""
 
 #: frontend/src/sheets/PlanSheets.vue:56
@@ -2586,6 +2650,11 @@ msgstr ""
 msgid "tyndaleopenresources.com"
 msgstr ""
 
+#: frontend/src/sheets/ListenSheets.vue:29
+#, python-brace-format
+msgid "until {0}"
+msgstr ""
+
 #: bibleit/bibleit/doctype/bit_work/bit_work.py:21
 #, python-brace-format
 msgid "{0} already has another meaning in an address. Take another code."
@@ -2654,6 +2723,11 @@ msgstr ""
 #: frontend/src/sheets/YouSheets.vue:57
 #, python-brace-format
 msgid "{0} notes, plans and memory verses are only here. They are gone for good."
+msgstr ""
+
+#: frontend/src/sheets/ListenSheets.vue:109
+#, python-brace-format
+msgid "{0} of {1}"
 msgstr ""
 
 #: frontend/src/sheets/YouSheets.vue:138

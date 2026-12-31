@@ -1,7 +1,7 @@
 ---
 title: Search for Words
 emoji: 🕵️
-sidebar_position: 5
+sidebar_position: 6
 ---
 You can find every verse of your Bible with a word or a phrase in it.
 

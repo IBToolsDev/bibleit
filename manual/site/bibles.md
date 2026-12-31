@@ -16,7 +16,7 @@ A new website has no Bible yet. Two come with Bibleit: the King James Version (K
 4. Tap **Get**.
 5. Wait until the list says **Ready**. That takes less than a minute. When nothing changes, load the page again.
 
-Now everyone can read it at `/read`, and find [related passages](../reading/related.md). See [Open a Passage](../reading/passages.md).
+Now everyone can read it at `/read`, and find [related passages](../reading/related.md). See [Open a Passage](../reading/passages.md). People can also [listen to both Bibles](../reading/listen.md). The sound comes from openbible.com and takes no room on your website.
 
 ## Add a second Bible
 

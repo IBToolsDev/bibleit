@@ -17,9 +17,9 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		>
 			<div class="flex min-h-[52px] items-center gap-0.5 px-1.5">
 				<div class="flex min-w-0 flex-1 flex-wrap items-center ps-1.5">
-					<button type="button" class="flex min-h-11 items-center gap-1 rounded-5 px-2 text-xl-semibold text-ink-gray-9 hover:bg-surface-gray-2" :aria-label="__('{0}. Go to', [title])" @click="openSheet('goto', { bible: address.bible })">
-						<bdi class="line-clamp-2 break-words text-start">{{ title }}</bdi>
-						<span class="lucide-chevron-down size-4 shrink-0 text-ink-gray-6" aria-hidden="true" />
+					<button type="button" class="flex min-h-11 items-center gap-1 rounded-5 px-2 text-xl-semibold text-ink-gray-9 hover:bg-surface-gray-2 max-[359px]:px-1 max-[359px]:text-lg-semibold" :aria-label="__('{0}. Go to', [title])" @click="openSheet('goto', { bible: address.bible })">
+						<bdi class="line-clamp-3 break-words text-start">{{ title }}</bdi>
+						<span class="lucide-chevron-down size-[16px] shrink-0 text-ink-gray-6" aria-hidden="true" />
 					</button>
 					<button v-if="boot.bibles.length > 1" type="button" class="flex min-h-11 min-w-11 items-center gap-1 rounded-5 px-2 text-lg text-ink-gray-7 hover:bg-surface-gray-2" :aria-label="__('{0}. Bibles', [address.bible.title])" @click="openSheet('bibles', { bible: address.bible, passage: asked })">
 						<bdi>{{ address.bible.short_title }}</bdi>
@@ -29,8 +29,12 @@ and is licensed under MIT No Attribution (MIT-0). -->
 						<bdi>{{ address.bible.short_title }}</bdi>
 					</button>
 				</div>
-				<button type="button" class="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-gray-7 hover:bg-surface-gray-2" :aria-label="__('Text settings')" @click="openSheet('text')">
-					<span class="lucide-a-large-small size-6" aria-hidden="true" />
+				<!-- With large text in the browser these buttons do not grow, so that the name of the chapter has room. -->
+				<button v-if="getRecordings(address.bible, chapter!).length" type="button" class="flex size-[44px] shrink-0 items-center justify-center rounded-full text-ink-gray-7 hover:bg-surface-gray-2" :aria-label="isHeard ? __('Pause') : __('Listen')" @click="tapListen()">
+					<span :class="isHeard ? 'lucide-pause' : 'lucide-headphones'" class="size-[22px]" aria-hidden="true" />
+				</button>
+				<button type="button" class="flex size-[44px] shrink-0 items-center justify-center rounded-full text-ink-gray-7 hover:bg-surface-gray-2" :aria-label="__('Text settings')" @click="openSheet('text')">
+					<span class="lucide-a-large-small size-[24px]" aria-hidden="true" />
 				</button>
 				<YouButton v-if="isMobile" />
 			</div>
@@ -48,7 +52,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 		</header>
 
 		<div class="mx-auto w-full px-6 pb-28 pt-6 lg:pb-14 lg:pt-10" :class="second ? 'max-w-[72rem] lg:px-10' : 'max-w-[40rem]'" :style="{ paddingBottom: room ? `${room}px` : '' }">
-			<h1 :class="page && second ? 'sr-only' : 'quote mb-5 text-balance text-[2rem] leading-tight text-ink-gray-9'" v-bind="language"><bdi>{{ title }}</bdi></h1>
+			<h1 :class="page && second ? 'sr-only' : 'quote mb-5 text-balance break-words text-[2rem] leading-tight text-ink-gray-9'" v-bind="language"><bdi>{{ title }}</bdi></h1>
 
 			<TwoBibles v-if="page && second" ref="twoBibles" :chapter="chapter!" :first="address.bible" :words="page.words" :second="second" :second-words="secondPage?.words ?? ''" :failure="secondFailure" :bar="barHeight" :aria-label="title" @click="onTap" @close="router.replace({ path: route.path })" @again="loadSecond()" />
 			<!-- eslint-disable-next-line vue/no-v-html -->
@@ -104,7 +108,9 @@ import { getQuestion, takeFirst } from "@/data/mybible";
 import { marks } from "@/data/notes";
 import { type Passage, readPassage, writePassage } from "@/data/passages";
 import { choose, findReading, finished, open } from "@/data/plans";
+import { isPlaying, listen, pause, player } from "@/data/player";
 import { findChapter, getName } from "@/data/readings";
+import { getRecordings } from "@/data/recordings";
 import { getStop, keepStop, myBible, place, text } from "@/data/settings";
 import { __ } from "@/data/translate";
 import { getQuote, getVerses } from "@/data/words";
@@ -194,6 +200,23 @@ function openReading(): void {
 	choose(plan, step);
 	router.push({ path: `/${address.value!.bible.name}/${open[0]}`, query: route.query });
 }
+
+/* Listening */
+const isHeard = computed(() => isPlaying(address.value!.bible, chapter.value!));
+function tapListen(): void {
+	if (isHeard.value) return pause();
+	const { bible } = address.value!;
+	if (player.isTold) listen(bible, chapter.value!);
+	else openSheet("listen", { bible, passage: chapter.value });
+}
+/* The page goes on with the voice while it shows the chapter that has ended, unless the person works with a verse. */
+watch(
+	() => [player.work, player.chapter],
+	([work, next], [workBefore, last]) => {
+		if (!next || work !== workBefore || work !== address.value?.bible.name || last !== chapter.value || picked.value || note.value) return;
+		router.push({ path: `/${work}/${next}`, query: route.query });
+	},
+);
 
 /* The words */
 const html = ref("");

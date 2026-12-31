@@ -14,7 +14,7 @@ import { today } from "./memory";
 import { person } from "./person";
 import { GUEST } from "./phone";
 import { type Changes, EMPTY, type Progress, type Row, change, compare, getDone, getLastDay, isStopped, join, settle, takeRow } from "./progress";
-import { type Plan, type Reading, findChapter, getNextReading, getOpen, getTick } from "./readings";
+import { type Plan, type Reading, findChapter, getHeard, getNextReading, getOpen, getTick } from "./readings";
 import { answer, call, canSend, makeName, makeSync } from "./server";
 import { keep, readKept } from "./settings";
 
@@ -205,7 +205,7 @@ export function getPassageOfToday(plan: Plan): string {
 
 /* Reading with a plan */
 
-interface Step {
+export interface Step {
 	plan: string;
 	step: number;
 }
@@ -217,7 +217,7 @@ export interface Current extends Step {
 }
 
 /** The step that the person opened last. It comes before the next readings of all plans. */
-const chosen = ref<Step | null>(readKept(CHOSEN));
+export const chosen = ref<Step | null>(readKept(CHOSEN));
 /** The step that is read to its end, while its last chapter is still open. */
 export const finished = ref<Current | null>(null);
 
@@ -255,6 +255,9 @@ export function findReading(chapter: string): Current | undefined {
 	}
 	return undefined;
 }
+
+/** The chapters of a step to hear while this one plays, or none when it is not in the step. */
+export const getStepChapters = ({ plan, step }: Step, chapter: string): string[] => getHeard(getPlan(plan)?.readings ?? [], step, getTicks(plan), chapter);
 
 /** Tick a passage. The answer is the next one of the same step, if there is one. */
 export function finish(current: Current): string | undefined {

@@ -375,6 +375,14 @@ class TestAppFiles(ReadTestCase):
 		self.assertIn('class="opening"', page)
 		self.assertNotIn("Word 1:1", page)
 
+	def test_other_servers_do_not_learn_from_which_site_a_request_comes(self):
+		with self.set_user("Administrator"):
+			add_bible("one", JOHN)
+		for path in ("read/one/JHN.3", "read/plans"):
+			self.assertIn(
+				'<meta name="referrer" content="same-origin">', self.get(path).get_data(as_text=True)
+			)
+
 	def test_the_addresses_that_only_the_app_knows_open_it(self):
 		with self.set_user("Administrator"):
 			add_bible("one", JOHN)

@@ -1,7 +1,7 @@
 ---
 title: Learn Verses
 emoji: 🧠
-sidebar_position: 4
+sidebar_position: 5
 ---
 The app helps you to learn a verse by heart and to keep it. You read it, say it from memory, and it comes back after a few days, then after a few weeks, before you forget it.
 

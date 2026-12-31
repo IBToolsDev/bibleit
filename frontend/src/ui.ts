@@ -25,7 +25,7 @@ export const isWide = media("(min-width: 56.25em)");
 /** What the words call it: this phone, and on a tablet or a computer this device. */
 export const isPhone = media("(max-width: 639.98px)");
 
-export type SheetName = "" | "goto" | "bibles" | "text" | "credit" | "share" | "you" | "device" | "language" | "erase" | "note" | "related" | "study" | "compare" | "second" | "signin" | "mine" | "signout" | "sees" | "startplan" | "makeplan" | "goon" | "shareplan" | "reminder" | "learnverse" | "verse" | GroupSheetName;
+export type SheetName = "" | "goto" | "bibles" | "text" | "credit" | "share" | "you" | "device" | "language" | "erase" | "note" | "related" | "study" | "compare" | "second" | "signin" | "mine" | "signout" | "sees" | "startplan" | "makeplan" | "goon" | "shareplan" | "reminder" | "learnverse" | "verse" | "listen" | "readers" | "timer" | GroupSheetName;
 type GroupSheetName = "namegroup" | "groupreading" | "groupplan" | "reading" | "readings" | "groupverses" | "addverses" | "groupverse" | "person" | "newlink" | "invite" | "leavegroup" | "deletegroup" | "showreading";
 
 /** The open sheet and what it is about. *name* is that of a note, a plan or a group, or the key of a memory verse. *part*

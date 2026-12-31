@@ -12,13 +12,18 @@ and is licensed under MIT No Attribution (MIT-0). -->
 			</div>
 			<div class="p-2"><SidebarItem :label="person.full_name || __('You')" icon="lucide-circle-user-round" @click="openSheet('you')" /></div>
 		</Sidebar>
-		<main class="min-h-dvh print:!ps-0" :class="isInvitation ? '' : 'lg:ps-60'"><RouterView /></main>
-		<MobileNav v-if="isMobile && !isInvitation" :aria-label="__('Places')" class="places fixed inset-x-0 bottom-0 z-20 transition-transform duration-200 print:hidden" :class="isBarHidden ? 'translate-y-full' : ''" @focusin="isBarHidden = false">
-			<MobileNavItem v-for="place in places" :key="place.route" :label="place.label" :route="place.route" :active="place.isActive" @click="isBarHidden = false">
-				<span :class="[place.icon, place.isActive ? 'text-[var(--accent)]' : 'text-ink-gray-6']" class="size-6" aria-hidden="true" />
-			</MobileNavItem>
-		</MobileNav>
+		<main class="min-h-dvh pb-[var(--player,0px)] print:!p-0" :class="isInvitation ? '' : 'lg:ps-60'"><RouterView /></main>
+		<!-- The places slide away on the way down the page, and the player comes down to the edge. -->
+		<div v-if="!isInvitation" class="feet fixed inset-x-0 bottom-0 z-20 transition-transform duration-200 lg:start-60 print:hidden" :class="isMobile && isBarHidden ? 'translate-y-full' : ''">
+			<Player class="inset-x-0 bottom-full max-lg:absolute" :class="isBarHidden ? 'max-lg:pb-[env(safe-area-inset-bottom)]' : ''" />
+			<MobileNav v-if="isMobile" :aria-label="__('Places')" class="places" @focusin="isBarHidden = false">
+				<MobileNavItem v-for="place in places" :key="place.route" :label="place.label" :route="place.route" :active="place.isActive" @click="isBarHidden = false">
+					<span :class="[place.icon, place.isActive ? 'text-[var(--accent)]' : 'text-ink-gray-6']" class="size-6" aria-hidden="true" />
+				</MobileNavItem>
+			</MobileNav>
+		</div>
 		<ReadSheets />
+		<ListenSheets />
 		<YouSheets />
 		<NoteSheet />
 		<RelatedSheet />
@@ -40,9 +45,11 @@ import { useRoute, useRouter } from "vue-router";
 import { person } from "@/data/person";
 import { __ } from "@/data/translate";
 import Mark from "@/parts/Mark.vue";
+import Player from "@/parts/Player.vue";
 import CompareSheet from "@/sheets/CompareSheet.vue";
 import GroupListSheets from "@/sheets/GroupListSheets.vue";
 import GroupSheets from "@/sheets/GroupSheets.vue";
+import ListenSheets from "@/sheets/ListenSheets.vue";
 import MemorySheets from "@/sheets/MemorySheets.vue";
 import NoteSheet from "@/sheets/NoteSheet.vue";
 import PlanSheets from "@/sheets/PlanSheets.vue";

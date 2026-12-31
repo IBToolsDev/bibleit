@@ -66,6 +66,15 @@ export function getChapters(passage: string): string[] {
 	return Array.from({ length: lastChapter - chapter + 1 }, (_, place) => `${book}.${chapter + place}`);
 }
 
+/** What to hear of a step when *chapter* plays, each chapter once. What has a tick is passed over, but not the passage
+ * that plays: whoever reads along can be done before the voice. Empty when the step does not have the chapter. */
+export function getHeard(readings: string[], step: number, done: string[], chapter: string): string[] {
+	const passages = getPassages(readings, step);
+	const played = findChapter(passages, chapter);
+	const open = getOpen(readings, step, done);
+	return played ? [...new Set(passages.filter((one) => one === played || open.includes(one)).flatMap(getChapters))] : [];
+}
+
 /** The name of a passage. A book that the Bible does not have keeps its code. */
 export function getName(bible: Bible, passage: string): string {
 	const read = readPassage(passage);

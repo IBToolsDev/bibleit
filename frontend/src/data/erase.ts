@@ -3,9 +3,12 @@
 
 import { eraseLibrary } from "./library";
 import { eraseNotes } from "./notes";
+import { close } from "./player";
 
 /** Delete everything of Bibleit on this device: Bibles, notes, the worker with its files, the settings and the place. */
 export async function eraseAll(): Promise<void> {
+	// A sound that plays would store its place once more.
+	close();
 	await eraseLibrary();
 	await eraseNotes();
 	const worker = await navigator.serviceWorker?.getRegistration("/read");

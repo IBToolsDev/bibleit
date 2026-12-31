@@ -1,7 +1,7 @@
 ---
 title: Read with No Signal
 emoji: 📶
-sidebar_position: 11
+sidebar_position: 12
 ---
 After your first visit, the page also opens with no signal, and so does every book that you have opened, in the Bible in which you read it. The next seven readings of each of your [plans](plans.md) and your [memory verses](learn.md) are there too. To have the whole Bible with you, keep it on your phone.
 
@@ -19,11 +19,15 @@ After your first visit, the page also opens with no signal, and so does every bo
 
 When the signal goes away before that, the rest comes the next time that you open the page with a signal.
 
+[Listening](listen.md) always needs a signal, because the app does not keep the sound.
+
 A chapter that is not on your phone says **This chapter needs a signal** and lists the books that you have. If the chapter is there in another Bible, that one is in the list too. In the list **Bibles**, a Bible that cannot open is gray and says **needs a signal**.
 
 ## Erase everything
 
-When you give the phone away, or read on a computer that others use too, tap **Erase all** at the end of the same list, and once more to confirm. This erases the kept Bibles, your notes, your plans, your memory verses, the settings, the choice of your Bible and your place on this phone, and signs you out. What is in your account stays there. It cannot clear the history of the browser.
+When you give the phone away, or read on a computer that others use too, tap **Erase all** at the end of the same list, and once more to confirm. This erases the kept Bibles, your notes, your plans, your memory verses, the settings, the choice of your Bible and your place on this phone, and signs you out. What is in your account stays there.
+
+It cannot clear the history of the browser. For some time the browser can also keep the sound of the chapters that you have [heard](listen.md). You can clear both in the settings of the browser.
 
 :::danger[Without an account]
 Notes, plans and memory verses that are only on this phone are gone for good. The app says how many there are before you confirm.

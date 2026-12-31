@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import type { Bible } from "./bible.ts";
-import { findChapter, getChapters, getName, getNextReading, getOpen, getTick, makeReadings, readBooks, readLines, writeLines } from "./readings.ts";
+import { findChapter, getChapters, getHeard, getName, getNextReading, getOpen, getTick, makeReadings, readBooks, readLines, writeLines } from "./readings.ts";
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../../../bibleit/tests/cases/${name}.json`, import.meta.url), "utf-8"));
 
@@ -42,6 +42,15 @@ test("a passage that comes twice in a day has two ticks", () => {
 	const readings = ["PSA.23 JUD.1 PSA.23"];
 	assert.equal(getTick(readings, 1, "PSA.23", []), "1.1");
 	assert.equal(getTick(readings, 1, "PSA.23", ["1.1", "1.2"]), "1.3");
+});
+
+test("what to hear of a step", () => {
+	const readings = ["GEN.1", "ROM.1-3 PSA.23 JUD.1 PSA.23"];
+	assert.deepEqual(getHeard(readings, 2, [], "PSA.23"), ["ROM.1", "ROM.2", "ROM.3", "PSA.23", "JUD.1"]);
+	assert.deepEqual(getHeard(readings, 2, ["2.2", "2.4"], "ROM.2"), ["ROM.1", "ROM.2", "ROM.3", "JUD.1"]);
+	assert.deepEqual(getHeard(readings, 2, ["2.1"], "ROM.2"), ["ROM.1", "ROM.2", "ROM.3", "PSA.23", "JUD.1"], "the passage that plays stays");
+	assert.deepEqual(getHeard(readings, 2, [], "GEN.1"), []);
+	assert.deepEqual(getHeard([], 1, [], "GEN.1"), [], "a plan that is gone");
 });
 
 test("Paul's letters, two chapters a day", () => {

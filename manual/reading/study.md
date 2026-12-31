@@ -1,7 +1,7 @@
 ---
 title: Study a Verse
 emoji: 🎓
-sidebar_position: 9
+sidebar_position: 10
 ---
 Study notes explain what you read, and a Bible dictionary tells you about its people, places and words. Both are in English.
 

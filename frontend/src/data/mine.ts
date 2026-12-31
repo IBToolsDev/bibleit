@@ -6,6 +6,7 @@ import { computed } from "vue";
 import * as memory from "./memory";
 import * as notes from "./notes";
 import * as plans from "./plans";
+import { forgetReading } from "./player";
 
 // Everything that belongs to the person: notes and highlights, plans, and memory verses.
 
@@ -53,4 +54,5 @@ export async function forgetMine(): Promise<void> {
 	await notes.forgetNotes();
 	plans.forgetPlans();
 	memory.forgetVerses();
+	forgetReading();
 }

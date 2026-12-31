@@ -35,6 +35,11 @@ body {
 :focus-visible {
 	outline-color: var(--accent);
 }
+/* Frappe UI shows no frame around the knob of a slider. */
+[role="slider"]:focus-visible {
+	outline: 2px solid var(--accent) !important;
+	outline-offset: 2px;
+}
 
 /* Read: the words with their buttons (src/data/dress.ts). */
 .scripture {
@@ -315,7 +320,7 @@ textarea {
 }
 /* Over the keys of a phone it would only take room. */
 @media (pointer: coarse) {
-	body:has(input[type="search"]:focus) .places {
+	body:has(input[type="search"]:focus) .feet {
 		display: none;
 	}
 }
@@ -385,11 +390,21 @@ button.big {
 	text-decoration-color: currentColor;
 }
 
+/* The end of a page, a foot on a wide screen and a message make room for the player (src/parts/Player.vue). */
+:root:has(.player) {
+	--player: var(--player-height);
+}
+@media (min-width: 1024px) {
+	[data-sonner-toaster] {
+		--offset-bottom: calc(1.5rem + var(--player, 0px)) !important;
+	}
+}
+
 /* A message stands over the three places at the bottom, and never on them. */
 @media (max-width: 1023.98px) {
 	[data-sonner-toaster] {
-		--offset-bottom: calc(4.25rem + env(safe-area-inset-bottom)) !important;
-		--mobile-offset-bottom: 4.25rem !important;
+		--offset-bottom: calc(4.25rem + var(--player, 0px) + env(safe-area-inset-bottom)) !important;
+		--mobile-offset-bottom: calc(4.25rem + var(--player, 0px)) !important;
 	}
 }
 
