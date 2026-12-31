@@ -29,6 +29,7 @@ def extract_plan(fileobj, keywords, comment_tags, options):
 
 
 def extract_catalog(fileobj, keywords, comment_tags, options):
-	"""The credit of each work that a site can add."""
+	"""The credit of each work that a site can add, and of its recordings."""
 	for work in json.loads(fileobj.read().decode("utf-8")):
-		yield 1, "_", work["credit"], []
+		for credited in (work, *work.get("recordings", [])):
+			yield 1, "_", credited["credit"], []

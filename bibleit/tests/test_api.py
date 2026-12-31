@@ -54,6 +54,15 @@ class TestBoot(ReadTestCase):
 				for private in ("bit-website-user", "bit-desk-user", "csrf", "token"):
 					self.assertNotIn(private, text)
 
+	def test_a_bible_of_the_catalog_says_who_reads_it_aloud(self):
+		with self.set_user("Administrator"):
+			add_bible("bsb", JOHN)
+		with self.set_user("Guest"):
+			bibles = {bible["name"]: bible for bible in get_boot()["bibles"]}
+
+		self.assertEqual(bibles["bsb"]["recordings"][0]["reader"], "Bob Souer")
+		self.assertEqual(bibles["one"]["recordings"], [])
+
 
 class TestChapters(ReadTestCase):
 	def setUp(self):

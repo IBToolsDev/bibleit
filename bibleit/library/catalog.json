@@ -9,7 +9,19 @@
 		"source": "eBible.org",
 		"source_id": "eng-kjv2006",
 		"license": "Public Domain",
-		"credit": "Public domain. In the United Kingdom the Crown holds the right to print it."
+		"credit": "Public domain. In the United Kingdom the Crown holds the right to print it.",
+		"recordings": [
+			{
+				"reader": "David",
+				"credit": "Perhaps a computer voice: the publisher does not say. Public domain, from openbible.com.",
+				"address": "https://openbible.com/audio/kjv/KJV_{number}_{book}_{chapter}.mp3"
+			},
+			{
+				"reader": "Sophia",
+				"credit": "Perhaps a computer voice: the publisher does not say. Public domain, from openbible.com.",
+				"address": "https://openbible.com/audio/kjv_sophia/KJV_{number}_{book}_{chapter}_S.mp3"
+			}
+		]
 	},
 	{
 		"code": "bsb",
@@ -21,7 +33,20 @@
 		"source": "eBible.org",
 		"source_id": "engbsb",
 		"license": "Public Domain",
-		"credit": "Public domain, from BSB Publishing."
+		"credit": "Public domain, from BSB Publishing.",
+		"recordings": [
+			{
+				"reader": "Bob Souer",
+				"credit": "Public domain, from openbible.com.",
+				"address": "https://openbible.com/audio/souer/BSB_{number}_{book}_{chapter}.mp3"
+			},
+			{
+				"reader": "Jordan Scott Gilbert",
+				"credit": "Public domain, from openbible.com.",
+				"address": "https://openbible.com/audio/gilbert/BSB_{number}_{book}_{chapter}_G.mp3",
+				"left_out": ["JDG.17", "LUK.14"]
+			}
+		]
 	},
 	{
 		"code": "openbible-references",

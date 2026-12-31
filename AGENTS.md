@@ -237,6 +237,20 @@ Notes and highlights (Bit Mark), how far a person is in a plan (Bit Plan Progres
 - **The search has one rule on the server and on the phone.** The phone searches a Bible that it holds as a whole, and
   asks `api/library.py` for every other. The cases are in `bibleit/tests/cases/search.json`.
 
+## Recordings
+
+- **`library/catalog.json` names who reads a Bible aloud, the same on every site.** The sound stays on the publisher's
+  server. `frontend/src/data/recordings.ts` makes the address of a chapter.
+- **A recording has to read the words of our file,** and no test hears when it does not. eBible's file of the BSB has the
+  older words of about 870 verses that its publisher has changed (https://bereanbible.com/changelog.txt). Bob Souer and
+  Jordan Scott Gilbert read these too. Barry Hays, David, Sophia, Arabella and Frederick Surrey read the new ones, so
+  they are not in the catalog. After a new file of the BSB, compare Leviticus 3 and 2 Corinthians 8 again.
+- **A file can hold another chapter than its name says.** `left_out` names these. Before a recording comes in, compare
+  the length of each of its files with the other readers.
+- **What is perhaps a computer voice comes after the persons, and its credit says "perhaps".** The publisher does not say
+  what David and Sophia are, so nothing here may say it as a fact. Bible Hub names Joel David as the narrator of the
+  KJV, but the files of both have the same spoken title and the same track numbers, as from one tool.
+
 ## Words
 
 - Every text that a person sees goes through `_()` in Python and Jinja, and `__()` in JavaScript.

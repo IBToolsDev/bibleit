@@ -1423,6 +1423,10 @@ msgstr "Personas que leen juntas y memorizan versículos. Solo lo reciben las pe
 msgid "People's Accounts"
 msgstr "Cuentas de las personas"
 
+#: bibleit/library/catalog.json:1
+msgid "Perhaps a computer voice: the publisher does not say. Public domain, from openbible.com."
+msgstr "Quizá una voz de computadora: la editorial no lo dice. Dominio público, de openbible.com."
+
 #: frontend/src/ui.ts:96
 msgid "Pink"
 msgstr "Rosa"
@@ -1473,6 +1477,10 @@ msgstr "Los Salmos en 30 días"
 #: bibleit/library/catalog.json:1
 msgid "Public domain, from BSB Publishing."
 msgstr "Dominio público, de BSB Publishing."
+
+#: bibleit/library/catalog.json:1
+msgid "Public domain, from openbible.com."
+msgstr "Dominio público, de openbible.com."
 
 #: bibleit/library/catalog.json:1
 msgid "Public domain. In the United Kingdom the Crown holds the right to print it."
@@ -2684,6 +2692,11 @@ msgstr "{0} en espera"
 #, python-brace-format
 msgid "{0} weeks, from {1} to {2}"
 msgstr "{0} semanas, desde {1} hasta {2}"
+
+#: frontend/src/data/recordings.ts:21
+#, python-brace-format
+msgid "{0}, perhaps a computer voice"
+msgstr "{0}, quizá una voz de computadora"
 
 #: frontend/src/group.ts:38
 #, python-brace-format

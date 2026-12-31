@@ -5,6 +5,8 @@
 
 import frappe
 
+from bibleit.library.catalog import get_catalog
+
 
 def can_read(work: str, user: str) -> bool:
 	"""Whether *user* may read *work*, a Bible or a help such as the cross-references. Every one is free to all
@@ -13,7 +15,7 @@ def can_read(work: str, user: str) -> bool:
 
 
 def get_bibles(user: str) -> list[dict]:
-	"""The Bibles that *user* may read, the first one added first."""
+	"""The Bibles that *user* may read, the first one added first, each with who reads it aloud."""
 	fields = [
 		"name",
 		"title",
@@ -27,8 +29,11 @@ def get_bibles(user: str) -> list[dict]:
 		"books",
 	]
 	bibles = frappe.get_all("Bit Work", {"kind": "Bible"}, fields, order_by="creation, name")
+	recordings = {work["code"]: work.get("recordings", []) for work in get_catalog()}
 	return [
-		{**bible, "books": frappe.parse_json(bible.books)} for bible in bibles if can_read(bible.name, user)
+		{**bible, "books": frappe.parse_json(bible.books), "recordings": recordings.get(bible.name, [])}
+		for bible in bibles
+		if can_read(bible.name, user)
 	]
 
 

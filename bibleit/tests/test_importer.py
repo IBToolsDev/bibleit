@@ -18,6 +18,7 @@ from frappe.tests import IntegrationTestCase
 from bibleit.api import library as api
 from bibleit.library import can_read, importer
 from bibleit.library.catalog import get_catalog, get_file
+from bibleit.passages import read_passage
 from bibleit.tests.users import make_user
 
 RUTH = r"""\id RUT
@@ -184,6 +185,18 @@ class TestCatalog(IntegrationTestCase):
 				self.assertIn(bible["license"], ("Public Domain", "CC BY", "CC BY-SA"))
 				if bible["license"] == "CC BY-SA":
 					self.assertIn("https://creativecommons.org/licenses/by-sa/4.0/", bible["credit"])
+
+	def test_every_recording_says_who_reads_and_where_each_chapter_is(self):
+		for bible in get_catalog():
+			for recording in bible.get("recordings", []):
+				with self.subTest(bible=bible["code"], reader=recording["reader"]):
+					self.assertTrue(recording["credit"])
+					address = recording["address"].format(number="43", book="Jhn", chapter="003")
+					self.assertRegex(
+						address, r"^https://openbible\.com/audio/\w+/[A-Z]{3}_43_Jhn_003\w*\.mp3$"
+					)
+					for chapter in recording.get("left_out", []):
+						self.assertIsNone(read_passage(chapter).verse)
 
 
 class TestApi(IntegrationTestCase):

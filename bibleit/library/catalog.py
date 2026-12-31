@@ -11,7 +11,8 @@ HERE = Path(__file__).parent
 
 
 def get_catalog() -> list[dict]:
-	"""A row for each of them: its code, and the values of its Bit Work."""
+	"""A row for each of them: its code, the values of its Bit Work, and the recordings of a Bible. A recording leaves
+	out a chapter when the publisher's file for it holds another one."""
 	return json.loads((HERE / "catalog.json").read_text(encoding="utf-8"))
 
 

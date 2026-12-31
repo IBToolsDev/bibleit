@@ -22,6 +22,17 @@ export interface Work {
 	version: number;
 }
 
+/** Somebody who reads a Bible aloud, as `library/catalog.json` names them. */
+export interface Recording {
+	reader: string;
+	/** Where the sound comes from. It starts with "Perhaps a computer voice" where the publisher does not say. */
+	credit: string;
+	/** With the places {number}, {book} and {chapter}, which `getSoundAddress` fills in. */
+	address: string;
+	/** Chapters such as "LUK.14", whose file holds another chapter. */
+	left_out?: string[];
+}
+
 /** A Bible of the site, as `library.get_bibles` gives it. */
 export interface Bible extends Work {
 	title: string;
@@ -32,6 +43,8 @@ export interface Bible extends Work {
 	credit: string;
 	source: string;
 	books: Book[];
+	/** A person before what is perhaps a computer voice. A kept copy from before the recordings has no such field. */
+	recordings?: Recording[];
 }
 
 /** The usual short names of the books, and what one psalm is called, by language. */
