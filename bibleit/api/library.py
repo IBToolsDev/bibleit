@@ -1,8 +1,8 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""The Bibles and the study helps: their chapters and articles for everyone who may read them, and new ones for
-whoever may add one."""
+"""The Bibles and the study helps: their chapters, articles and topics for everyone who may read them, and new
+ones for whoever may add one."""
 
 import frappe
 from frappe import _
@@ -15,15 +15,16 @@ from bibleit.library.words import get_words
 from bibleit.passages import BOOKS, EXTRA_BOOKS, read_passage
 
 MOST_PASSAGES = 20
-MOST_ARTICLES = 8
 MOST_HELPS = 10
+MOST_TOPICS = 5
+MOST_ARTICLES = 8
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=1200, seconds=60)
 def get_chapters(work: str, passage: str) -> dict:
-	"""One chapter ("JHN.3"), each chapter of a book with its introduction ("JHN") or an article ("article.TheWorld"),
-	and the version of the work. A chapter of a Bible is HTML, and everything else JSON."""
+	"""One chapter ("JHN.3"), each chapter of a book with its introduction ("JHN") or an article or a topic
+	("article.TheWorld"), and the version of the work. A chapter of a Bible is HTML, and everything else JSON."""
 	check_can_read(work)
 
 	found = find_chapters(work, passage)
@@ -93,19 +94,35 @@ def search(
 @frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=600, seconds=60)
 def find_articles(question: str) -> list[dict[str, str]]:
-	"""Up to 8 articles of a dictionary whose title starts with these words, in the order of the alphabet."""
+	"""Up to 5 topics and 8 articles of a dictionary whose title starts with these words. The topic with exactly these
+	words comes first and then the most used ones (`topics.convert`). The articles stand in the order of the alphabet."""
 	words = fold(question)
+	return [
+		# No name of a topic has an apostrophe.
+		*find_titles("Topics", words.replace("'", ""), "position", MOST_TOPICS),
+		*find_titles("Dictionary", words, "search_text", MOST_ARTICLES),
+	]
+
+
+def find_titles(kind: str, words: str, order: str, most: int) -> list[dict[str, str]]:
+	"""The one with exactly these words, then the others in this order."""
 	if len(words) < 2:
 		return []
 
-	works = frappe.get_all("Bit Work", {"kind": "Dictionary"}, pluck="name")
+	works = frappe.get_all("Bit Work", {"kind": kind}, pluck="name")
 	works = [work for work in works if can_read(work, frappe.session.user)]
-	parts = frappe.get_all(
-		"Bit Part",
-		{"work": ["in", works], "search_text": ["like", f"{words}%"]},
-		["name", "work", "content"],
-		order_by="search_text, position",
-		limit=MOST_ARTICLES,
+	if not works:
+		return []
+
+	part = frappe.qb.DocType("Bit Part")
+	parts = (
+		frappe.qb.from_(part)
+		.select(part.name, part.work, part.content)
+		.where(part.work.isin(works) & part.search_text.like(f"{words}%"))
+		.orderby(part.search_text == words, order=frappe.qb.desc)
+		.orderby(part[order], part.position)
+		.limit(most)
+		.run(as_dict=True)
 	)
 	return [
 		{

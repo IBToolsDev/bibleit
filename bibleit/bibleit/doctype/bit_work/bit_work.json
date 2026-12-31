@@ -173,7 +173,7 @@
    "fieldtype": "Select",
    "in_standard_filter": 1,
    "label": "Kind",
-   "options": "Bible\nCross-references\nStudy notes\nDictionary",
+   "options": "Bible\nCross-references\nStudy notes\nDictionary\nTopics",
    "read_only": 1,
    "reqd": 1,
    "set_only_once": 1
@@ -216,7 +216,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-31 01:41:52.000000",
+ "modified": "2026-12-31 10:34:18.000000",
  "modified_by": "Administrator",
  "module": "Bibleit",
  "name": "Bit Work",

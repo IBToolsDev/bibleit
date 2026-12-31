@@ -2227,7 +2227,7 @@ msgid "There is no such kind of record."
 msgstr ""
 
 #: bibleit/bibleit/doctype/bit_work/bit_work_list.js:33
-msgid "These Bibles come with Bibleit, and so do related passages, study notes and a Bible dictionary. You can add more later."
+msgid "These Bibles come with Bibleit, and so do related passages, topics, study notes and a Bible dictionary. You can add more later."
 msgstr ""
 
 #: frontend/src/sheets/CompareSheet.vue:16
@@ -2420,6 +2420,20 @@ msgstr ""
 
 #: frontend/src/screens/Search.vue:137
 msgid "Too many searches. Try again in a minute"
+msgstr ""
+
+#. Option for the 'Kind' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:141
+msgid "Topics"
+msgstr ""
+
+#: bibleit/library/catalog.json:1
+msgid "Topics from openbible.info, https://www.openbible.info/topics/. The license is CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Bibleit left out some topics and wrote the names with capital letters."
+msgstr ""
+
+#: bibleit/library/importer.py:79
+#, python-brace-format
+msgid "Topics: {0}, passages: {1}, topics and passages left out: {2}"
 msgstr ""
 
 #: bibleit/bibleit/doctype/bit_work/bit_work.js:13 frontend/src/main.ts:43

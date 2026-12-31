@@ -2229,8 +2229,8 @@ msgid "There is no such kind of record."
 msgstr "No existe ese tipo de registro."
 
 #: bibleit/bibleit/doctype/bit_work/bit_work_list.js:33
-msgid "These Bibles come with Bibleit, and so do related passages, study notes and a Bible dictionary. You can add more later."
-msgstr "Estas Biblias vienen con Bibleit, y también los pasajes relacionados, las notas de estudio y un diccionario bíblico. Más adelante puedes agregar más."
+msgid "These Bibles come with Bibleit, and so do related passages, topics, study notes and a Bible dictionary. You can add more later."
+msgstr "Estas Biblias vienen con Bibleit, y también los pasajes relacionados, los temas, las notas de estudio y un diccionario bíblico. Más adelante puedes agregar más."
 
 #: frontend/src/sheets/CompareSheet.vue:16
 msgid "These words did not load"
@@ -2423,6 +2423,20 @@ msgstr "Hoy"
 #: frontend/src/screens/Search.vue:137
 msgid "Too many searches. Try again in a minute"
 msgstr "Demasiadas búsquedas. Inténtalo de nuevo en un minuto"
+
+#. Option for the 'Kind' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:141
+msgid "Topics"
+msgstr "Temas"
+
+#: bibleit/library/catalog.json:1
+msgid "Topics from openbible.info, https://www.openbible.info/topics/. The license is CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Bibleit left out some topics and wrote the names with capital letters."
+msgstr "Temas de openbible.info, https://www.openbible.info/topics/. La licencia es CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Bibleit omitió algunos temas y escribió los nombres con mayúsculas."
+
+#: bibleit/library/importer.py:79
+#, python-brace-format
+msgid "Topics: {0}, passages: {1}, topics and passages left out: {2}"
+msgstr "Temas: {0}, pasajes: {1}, temas y pasajes omitidos: {2}"
 
 #: bibleit/bibleit/doctype/bit_work/bit_work.js:13 frontend/src/main.ts:43
 #: frontend/src/parts/TwoBibles.vue:29 frontend/src/screens/Group.vue:15

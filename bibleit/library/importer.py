@@ -16,7 +16,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import now
 
-from bibleit.library import cross_references, dictionary, study_notes
+from bibleit.library import cross_references, dictionary, study_notes, topics
 from bibleit.library.catalog import get_file
 from bibleit.library.search import fold, get_search_text
 from bibleit.library.study import write_json
@@ -86,16 +86,27 @@ def read_study_notes(path: Path) -> Text:
 
 
 def read_dictionary(path: Path) -> Text:
-	"""The titles are the words for the search."""
 	chapters, articles, counts = dictionary.convert(path)
 	report = _("Articles: {0}, passages: {1}, passages and links left out: {2}").format(
 		f"{counts['articles']:,}", f"{counts['passages']:,}", f"{counts['left out']:,}"
 	)
 	parts = [(passage, content, "") for passage, content in chapters.items()]
-	parts += [
+	return Text(parts + get_titled_parts(articles), [], report)
+
+
+def read_topics(path: Path) -> Text:
+	found, counts = topics.convert(path)
+	report = _("Topics: {0}, passages: {1}, topics and passages left out: {2}").format(
+		f"{counts['topics']:,}", f"{counts['passages']:,}", f"{counts['left out']:,}"
+	)
+	return Text(get_titled_parts(found), [], report)
+
+
+def get_titled_parts(articles: dict[str, dict]) -> list[tuple[str, str, str]]:
+	"""Articles that a person finds by the title."""
+	return [
 		(f"article.{name}", write_json(article), fold(article["title"])) for name, article in articles.items()
 	]
-	return Text(parts, [], report)
 
 
 def read_bible(path: Path) -> Text:
@@ -107,6 +118,7 @@ READERS = {
 	"Cross-references": read_cross_references,
 	"Study notes": read_study_notes,
 	"Dictionary": read_dictionary,
+	"Topics": read_topics,
 }
 
 

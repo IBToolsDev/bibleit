@@ -61,6 +61,18 @@
 		"credit": "Cross-references: openbible.info, CC BY 4.0, shortened."
 	},
 	{
+		"code": "openbible-topics",
+		"kind": "Topics",
+		"title": "Topics of openbible.info",
+		"short_title": "Topics",
+		"language": "en",
+		"direction": "ltr",
+		"source": "openbible.info",
+		"source_id": "topic-scores",
+		"license": "CC BY",
+		"credit": "Topics from openbible.info, https://www.openbible.info/topics/. The license is CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Bibleit left out some topics and wrote the names with capital letters."
+	},
+	{
 		"code": "tyndale-notes",
 		"kind": "Study notes",
 		"title": "Tyndale Open Study Notes",

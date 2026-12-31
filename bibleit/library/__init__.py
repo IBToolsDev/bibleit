@@ -48,7 +48,7 @@ def get_studies(user: str) -> list[dict]:
 	return [work for work in works if can_read(work.name, user)]
 
 
-def get_cross_references(user: str) -> dict | None:
-	"""The cross-references of the site, when it has them."""
-	works = frappe.get_all("Bit Work", {"kind": "Cross-references"}, ["name", "credit", "version"], limit=1)
+def get_only_work(kind: str, user: str) -> dict | None:
+	"""The cross-references or the topics of the site, when it has them."""
+	works = frappe.get_all("Bit Work", {"kind": kind}, ["name", "credit", "version"], limit=1)
 	return next((work for work in works if can_read(work.name, user)), None)

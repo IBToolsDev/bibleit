@@ -34,17 +34,11 @@ def convert(path: Path) -> tuple[dict[str, str], Counter]:
 	found, counts = defaultdict(list), Counter()
 
 	for source, target, votes in read_pairs(path):
-		first, _dash, last = target.partition("-")
-		(book, chapter, verse), (last_book, last_chapter, last_verse) = (
-			read_place(first),
-			read_place(last or first),
-		)
-		# A passage stays in one book.
-		if votes < FEWEST_VOTES or book != last_book:
+		passage = read_target(target)
+		if votes < FEWEST_VOTES or not passage:
 			counts["left out"] += 1
 			continue
 		counts["kept"] += 1
-		passage = write_passage(Passage(book, chapter, verse, last_chapter, last_verse))
 		found[read_place(source)].append((votes, passage))
 
 	chapters = defaultdict(dict)
@@ -60,11 +54,24 @@ def convert(path: Path) -> tuple[dict[str, str], Counter]:
 
 
 def read_pairs(path: Path) -> Iterator[tuple[str, str, int]]:
+	"""The lines of a file of openbible.info: from a verse or a topic, to a passage, and the votes or the score."""
 	with zipfile.ZipFile(path) as archive, archive.open(archive.namelist()[0]) as file:
 		rows = csv.reader(io.TextIOWrapper(file, "utf-8"), delimiter="\t")
 		next(rows)  # the names of the columns
 		for source, target, votes, *_rest in rows:
 			yield source, target, int(votes)
+
+
+def read_target(text: str) -> str | None:
+	"""The passage from "1John.4.9-1John.4.10". None for one in two books."""
+	first, _dash, last = text.partition("-")
+	(book, chapter, verse), (last_book, last_chapter, last_verse) = (
+		read_place(first),
+		read_place(last or first),
+	)
+	if book != last_book:
+		return None
+	return write_passage(Passage(book, chapter, verse, last_chapter, last_verse))
 
 
 def read_place(text: str) -> tuple[str, int, int]:

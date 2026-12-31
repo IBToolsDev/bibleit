@@ -1,8 +1,8 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""What a site can get: Bibles, the cross-references, study notes and a dictionary. Each has its file in `texts/`,
-unchanged, as its publisher made it."""
+"""What a site can get: Bibles, the cross-references, topics, study notes and a dictionary. Each has its file in
+`texts/`, unchanged, as its publisher made it."""
 
 import json
 from pathlib import Path
