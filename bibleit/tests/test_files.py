@@ -39,8 +39,8 @@ def read_records() -> list[tuple[Path, dict]]:
 class TestFiles(IntegrationTestCase):
 	def test_no_file_has_an_em_dash_or_an_en_dash(self):
 		dashes = re.compile("\N{EM DASH}|\N{EN DASH}|&[mn]dash;".encode())
-		# The packed bytes of a zip can look like a dash.
-		files = [path for path in get_files() if path.suffix != ".zip"]
+		# The packed bytes of a zip or a picture can look like a dash.
+		files = [path for path in get_files() if path.suffix not in (".webp", ".zip")]
 		self.assertEqual([path for path in files if dashes.search(path.read_bytes())], [])
 
 	def test_every_source_file_starts_with_the_notice(self):
