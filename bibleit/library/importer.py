@@ -8,15 +8,18 @@ import zipfile
 import zlib
 from collections.abc import Iterable
 from functools import cache
+from hashlib import sha256
 from pathlib import Path, PurePath
 from typing import NamedTuple
+from urllib.parse import quote, urlsplit
 
 import frappe
+import requests
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import now
 
-from bibleit.library import cross_references, dictionary, study_notes, topics
+from bibleit.library import cross_references, dictionary, interlinear, strongs, study_notes, topics
 from bibleit.library.catalog import get_file
 from bibleit.library.search import fold, get_search_text
 from bibleit.library.study import write_json
@@ -55,7 +58,7 @@ def load_work(work: str) -> None:
 	doc = frappe.get_doc("Bit Work", work)
 	doc.db_set({"status": "Getting", "reason": None}, notify=True, commit=True)
 	try:
-		store(doc, read_own_bible(doc.file) if doc.file else READERS[doc.kind](get_file(doc.source_id)))
+		store(doc, read_text(doc))
 	except FileError as error:
 		doc.db_set({"status": "Failed", "reason": str(error)}, notify=True, commit=True)
 	except Exception:
@@ -65,6 +68,14 @@ def load_work(work: str) -> None:
 		)
 		reason = _("Something went wrong while the text was loaded. The Error Log says what it was.")
 		doc.db_set({"status": "Failed", "reason": reason}, notify=True, commit=True)
+
+
+def read_text(work: Document) -> Text:
+	if work.file:
+		return read_own_bible(work.file)
+	if work.source_id in interlinear.FILES:
+		return read_interlinear(work.source_id)
+	return READERS[work.kind](get_file(work.source_id))
 
 
 def read_cross_references(path: Path) -> Text:
@@ -109,6 +120,41 @@ def get_titled_parts(articles: dict[str, dict]) -> list[tuple[str, str, str]]:
 	]
 
 
+def read_words(path: Path) -> Text:
+	"""*path* is the Bible that has the numbers. The dictionaries lie beside it."""
+	chapters, entries, counts = strongs.convert(read_books(path))
+	report = _("Words with a number: {0}, entries: {1}, left out: {2}").format(
+		f"{counts['words']:,}", f"{counts['entries']:,}", f"{counts['left out']:,}"
+	)
+	parts = [(passage, content, "") for passage, content in chapters.items()]
+	parts += [(f"article.{number}", write_json(entry), "") for number, entry in entries.items()]
+	return Text(parts, [], report)
+
+
+def read_interlinear(source_id: str) -> Text:
+	"""One file after the other, because all of them together would fill the memory of a small server."""
+	files = (
+		download(f"{interlinear.ADDRESS}/{quote(path)}", checksum)
+		for path, checksum in interlinear.FILES[source_id]
+	)
+	chapters, forms, counts = interlinear.convert(next(files), files, strongs.read_entries())
+	report = _("Verses: {0}, words: {1}").format(f"{counts['verses']:,}", f"{counts['words']:,}")
+	parts = [(passage, content, "") for passage, content in chapters.items()]
+	return Text([*parts, ("article.forms", write_json(forms), "")], [], report)
+
+
+def download(address: str, checksum: str) -> str:
+	message = _("The text did not come from {0}. Look whether the server has internet, and try again.")
+	message = message.format(urlsplit(address).hostname)
+	try:
+		content = requests.get(address, timeout=60).content
+	except requests.RequestException as error:
+		raise FileError(message) from error
+	if sha256(content).hexdigest() != checksum:
+		raise FileError(message)
+	return content.decode("utf-8-sig")
+
+
 def read_bible(path: Path) -> Text:
 	return get_text(read_books(path))
 
@@ -119,6 +165,7 @@ READERS = {
 	"Study notes": read_study_notes,
 	"Dictionary": read_dictionary,
 	"Topics": read_topics,
+	"Words": read_words,
 }
 
 

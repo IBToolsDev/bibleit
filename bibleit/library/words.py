@@ -47,3 +47,8 @@ def get_words(chapters: dict[int, str], passage: Passage) -> str:
 			if (chapter, int(last or first)) >= start and (chapter, int(first)) <= end:
 				words.append(text)
 	return " ".join(words)
+
+
+def get_quote(words: str) -> str:
+	"""Words to show or share outside their chapter. The sign of a new paragraph belongs to the printed page."""
+	return re.sub(r"\u00b6\s*", "", words)

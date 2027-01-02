@@ -28,6 +28,8 @@ MARKER = re.compile(
 )
 # The number of a verse: "3", "3a", "29-30" or "29,30".
 VERSE_NUMBER = re.compile(r"\s*(\d+)(?:[a-z]\b)?(?:\u200f?[-,](\d+)(?:[a-z]\b)?)*\s*")
+# What a word says about itself, as in \w God|strong="H0430"\w*: the number of the Hebrew or Greek word behind it.
+STRONG = re.compile(r'(?:^|\s)strong="([^"]*)"')
 
 # Lines about the text: the names of the file and the book, the introduction, the title and remarks.
 LINES_ABOUT_THE_TEXT = set(
@@ -62,6 +64,7 @@ class Marker(NamedTuple):
 	number: str
 	is_end: bool
 	text: str  # the words behind it, up to the next marker
+	strong: str  # as it stands there, such as "H0430", else empty
 
 
 @dataclass
@@ -76,6 +79,10 @@ class Book:
 
 	chapters: dict[int, str] = field(default_factory=dict)
 	"""The HTML of each chapter. Front matter has none."""
+
+	tagged: dict[int, dict[str, list[tuple[int, int, str]]]] = field(default_factory=dict)
+	"""The words of each chapter and verse that name a Hebrew or Greek word: start, length and `strong`. Both count
+	the signs of the verse without its spaces, because the HTML has fewer spaces than the file."""
 
 	unknown: Counter[str] = field(default_factory=Counter)
 	"""How often each marker stood there that is not known here. Its words are in the HTML."""
@@ -105,6 +112,7 @@ def convert(source: bytes | str) -> Book:
 			chapter.add(marker)
 
 	book.chapters = {number: chapter.to_html() for number, chapter in chapters.items()}
+	book.tagged = {number: chapter.tagged for number, chapter in chapters.items()}
 	book.source_letters = count_letters("".join(marker.text for marker in body))
 	text = NOTE_MARK_OR_TAG.sub("", "".join(book.chapters.values()))
 	book.result_letters = count_letters(html.unescape(text))
@@ -127,13 +135,14 @@ def read_markers(source: str) -> Iterator[Marker]:
 
 	for marker, end in zip(found, ends, strict=False):
 		name, is_end = marker["name"] or "", bool(marker["end"])
-		text = source[marker.end() : end]
+		text, strong = source[marker.end() : end], None
 		if name and not is_end and name not in BLOCKS:
 			# \w word|strong="H1234"\w* keeps only the word.
-			text = text.split("|")[0]
+			text, _bar, attributes = text.partition("|")
+			strong = STRONG.search(attributes)
 		# // is a line break that the publisher suggests, and ~ a no-break space.
 		text = text.replace("//", " ").replace("~", "\N{NO-BREAK SPACE}")
-		yield Marker(name, marker["number"] or "", is_end, text)
+		yield Marker(name, marker["number"] or "", is_end, text, strong[1] if strong else "")
 
 
 def read_names(markers: Iterable[Marker]) -> Book:
@@ -201,6 +210,8 @@ class Chapter:
 		self.block = None  # the open tag: "p", or "h2" to "h5"
 		self.verse = None  # the verse that the words belong to: "3" or "29-30"
 		self.is_verse_open = False
+		self.tagged = {}
+		self.lengths = Counter()  # how many signs each verse has so far, without spaces
 		self.open_styles = []
 		self.open_note = None  # the marker that began the note that is being read
 		self.note_parts = []
@@ -217,7 +228,7 @@ class Chapter:
 			self.open_note = marker.name
 			self.note_parts = [marker.text]
 		else:
-			self.add_text(self.apply_marker(marker))
+			self.add_text(self.apply_marker(marker), marker.strong)
 
 	def apply_marker(self, marker: Marker) -> str:
 		"""Change the state for a marker, and give back the words that stay of the text behind it."""
@@ -309,11 +320,17 @@ class Chapter:
 			number = len(self.notes)
 			self.parts.append(f'<a class="n" href="#n{number}"><sup>{get_note_letter(number)}</sup></a>')
 
-	def add_text(self, text: str) -> None:
+	def add_text(self, text: str, strong: str = "") -> None:
 		if text.strip():
 			self.open_verse()
 		if self.block:
 			self.parts.append(html.escape(text, quote=False))
+
+		if self.is_verse_open:
+			start, length = self.lengths[self.verse], len("".join(text.split()))
+			self.lengths[self.verse] += length
+			if strong and length:
+				self.tagged.setdefault(self.verse, []).append((start, length, strong))
 
 	def to_html(self) -> str:
 		if self.open_note:

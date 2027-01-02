@@ -205,6 +205,26 @@ class TestConverter(UnitTestCase):
 		self.assert_html("\\v 1 one", '<p class="p"><span data-v="1"><sup>1</sup>one</span></p>')
 		self.assert_html("\\add one\\add*", '<p class="p"><i>one</i></p>')
 
+	def test_the_number_behind_a_word_is_handed_on_with_its_place(self):
+		"""Start and length count the signs of the verse without spaces. A title and a note have no such words."""
+		for source, expected in {
+			'\\w In|strong="H1"\\w* the': {"1": [(0, 2, "H1")]},
+			'\u00b6 And\\f + \\ft Or, \\w so|strong="H2"\\w*\\f* \\w a\nman\u2019s|strong="H1"\\w*': {
+				"1": [(4, 6, "H1")]
+			},
+			'\\nd \\+w Lord|lemma="x" strong="H1,H2"\\+w*\\nd*': {"1": [(0, 4, "H1,H2")]},
+			'a\n\\q2 b & \\w c|strong="G1"\\w*\n\\v 2-3 \\w d|strong="G2"\\w*': {
+				"1": [(3, 1, "G1")],
+				"2-3": [(0, 1, "G2")],
+			},
+			'a\n\\d \\w Song|strong="H1"\\w*\n\\p \\w b|strong="H2"\\w*': {"1": [(1, 1, "H2")]},
+			'\\w a|x-strong="H1"\\w* \\w b|H1\\w* \\w c\\w* \\w |strong="H1"\\w* d': {},
+		}.items():
+			with self.subTest(source):
+				book, chapter = convert_chapter(f"\\p\n\\v 1 {source}")
+				self.assertEqual(book.tagged, {1: expected})
+				self.assertNotIn("strong", chapter)
+
 
 class TestUntrustedFile(UnitTestCase):
 	def test_only_our_own_tags_are_in_the_html(self):
@@ -245,7 +265,7 @@ class TestUntrustedFile(UnitTestCase):
 	def test_a_broken_line_costs_no_time(self):
 		"""A rule that reads the rest of the file again for each marker needs minutes for one of these."""
 		for piece in (
-			"\\f + ", "\\va 3 ", "\\fig ", "\\qt-s |", "\\", "\\add ", "\\add x\\add*", "\\zown ", "\\w a|", "\\rq x\\f*",
+			"\\f + ", "\\va 3 ", "\\fig ", "\\qt-s |", "\\", "\\add ", "\\add x\\add*", "\\zown ", "\\w a|", '\\w a|strong="', "\\rq x\\f*",
 			"\\v 1-", "\\c 1 ", "\\p ", "word", "<", " ", "1-", "&lt;",
 		):  # fmt: skip
 			with self.subTest(piece=piece):

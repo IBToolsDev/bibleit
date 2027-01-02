@@ -783,6 +783,10 @@ msgstr ""
 msgid "Goes up with each change of the title, the readings or the verses, so that no leader writes over another."
 msgstr ""
 
+#: bibleit/library/catalog.json:1
+msgid "Greek text: created by STEPBible.org, based on work at Tyndale House, Cambridge, from https://STEPBible.github.io/STEPBible-Data. Bibleit changed its form, and left out the notes and the words of other editions. The license is CC BY 4.0, https://creativecommons.org/licenses/by/4.0/."
+msgstr ""
+
 #: frontend/src/ui.ts:94
 msgid "Green"
 msgstr ""
@@ -793,6 +797,14 @@ msgstr ""
 
 #: frontend/src/parts/NoteEditor.vue:123
 msgid "Heading"
+msgstr ""
+
+#: bibleit/library/catalog.json:1
+msgid "Hebrew text: created by STEPBible.org, based on work at Tyndale House, Cambridge, from https://STEPBible.github.io/STEPBible-Data. Bibleit changed its form, and left out the notes and the words that are only in the old Greek translation. The license is CC BY 4.0, https://creativecommons.org/licenses/by/4.0/."
+msgstr ""
+
+#: bibleit/library/catalog.json:1
+msgid "Hebrew: Strong's dictionary by the Open Scriptures Hebrew Bible Project, from https://github.com/openscriptures/HebrewLexicon. Bibleit changed its form and left out the notes on corrections. The license is CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Greek: Strong's dictionary, in the file by Ulrik Petersen, and the lexicon by John Jeffrey Dodson. These two are in the public domain, and so are the numbers behind the words of the KJV, from eBible.org."
 msgstr ""
 
 #: frontend/src/sheets/YouSheets.vue:12
@@ -1661,6 +1673,11 @@ msgstr ""
 msgid "Romans to Philemon"
 msgstr ""
 
+#. Option for the 'Source' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:186
+msgid "STEPBible.org"
+msgstr ""
+
 #: frontend/src/sheets/GroupListSheets.vue:29
 #: frontend/src/sheets/GroupListSheets.vue:58
 #: frontend/src/sheets/GroupListSheets.vue:69
@@ -2162,6 +2179,11 @@ msgstr ""
 msgid "The text about a plan has at most {0} letters."
 msgstr ""
 
+#: bibleit/library/importer.py:147
+#, python-brace-format
+msgid "The text did not come from {0}. Look whether the server has internet, and try again."
+msgstr ""
+
 #: bibleit/bibleit/doctype/bit_work/bit_work.js:15
 #: bibleit/bibleit/doctype/bit_work/bit_work_list.js:46
 msgid "The text is on its way. This takes less than a minute."
@@ -2227,7 +2249,7 @@ msgid "There is no such kind of record."
 msgstr ""
 
 #: bibleit/bibleit/doctype/bit_work/bit_work_list.js:33
-msgid "These Bibles come with Bibleit, and so do related passages, topics, study notes and a Bible dictionary. You can add more later."
+msgid "These Bibles come with Bibleit, and so does what helps to study them. You can add more later."
 msgstr ""
 
 #: frontend/src/sheets/CompareSheet.vue:16
@@ -2493,6 +2515,11 @@ msgstr ""
 msgid "Verse {0}"
 msgstr ""
 
+#: bibleit/library/importer.py:141
+#, python-brace-format
+msgid "Verses: {0}, words: {1}"
+msgstr ""
+
 #. Label of the version (Int) field in DocType 'Bit Group'
 #. Label of the version (Int) field in DocType 'Bit Work'
 #: bibleit/bibleit/doctype/bit_group/bit_group.json:33
@@ -2596,6 +2623,16 @@ msgstr ""
 msgid "Without it nobody can confirm a new account, or get a new password."
 msgstr ""
 
+#. Option for the 'Kind' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:176
+msgid "Word by word"
+msgstr ""
+
+#. Option for the 'Kind' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:176
+msgid "Words"
+msgstr ""
+
 #. Label of the search_text (Long Text) field in DocType 'Bit Part'
 #: bibleit/bibleit/doctype/bit_part/bit_part.json:43
 msgid "Words for the Search"
@@ -2608,6 +2645,11 @@ msgstr ""
 
 #: frontend/src/sheets/ReadSheets.vue:68
 msgid "Words of Jesus in red"
+msgstr ""
+
+#: bibleit/library/importer.py:126
+#, python-brace-format
+msgid "Words with a number: {0}, entries: {1}, left out: {2}"
 msgstr ""
 
 #: frontend/src/sheets/PlanSheets.vue:29

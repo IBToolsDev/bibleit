@@ -41,6 +41,8 @@ class TestBoot(ReadTestCase):
 						"cross_references",
 						"studies",
 						"topics",
+						"words",
+						"interlinear",
 						"starting_bible",
 						"can_add_bibles",
 						"can_sign_up",

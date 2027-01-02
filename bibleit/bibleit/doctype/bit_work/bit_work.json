@@ -173,7 +173,7 @@
    "fieldtype": "Select",
    "in_standard_filter": 1,
    "label": "Kind",
-   "options": "Bible\nCross-references\nStudy notes\nDictionary\nTopics",
+   "options": "Bible\nCross-references\nStudy notes\nDictionary\nTopics\nWords\nWord by word",
    "read_only": 1,
    "reqd": 1,
    "set_only_once": 1
@@ -183,7 +183,7 @@
    "fieldname": "source",
    "fieldtype": "Select",
    "label": "Source",
-   "options": "\neBible.org\nopenbible.info\ntyndaleopenresources.com\naquifer.bible\nOwn file",
+   "options": "\neBible.org\nopenbible.info\ntyndaleopenresources.com\naquifer.bible\nSTEPBible.org\nOwn file",
    "read_only": 1
   },
   {
@@ -216,7 +216,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-31 10:34:18.000000",
+ "modified": "2026-12-31 11:06:43.000000",
  "modified_by": "Administrator",
  "module": "Bibleit",
  "name": "Bit Work",

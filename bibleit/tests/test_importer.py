@@ -18,6 +18,7 @@ from frappe.tests import IntegrationTestCase
 from bibleit.api import library as api
 from bibleit.library import can_read, importer
 from bibleit.library.catalog import get_catalog, get_file
+from bibleit.library.interlinear import FILES
 from bibleit.passages import read_passage
 from bibleit.tests.users import make_user
 
@@ -180,7 +181,8 @@ class TestCatalog(IntegrationTestCase):
 	def test_every_bible_has_its_file_and_a_free_license(self):
 		for bible in get_catalog():
 			with self.subTest(bible["code"]):
-				self.assertTrue(zipfile.is_zipfile(get_file(bible["source_id"])))
+				if bible["source_id"] not in FILES:
+					self.assertTrue(zipfile.is_zipfile(get_file(bible["source_id"])))
 				self.assertIn(bible["license"], ("Public Domain", "CC BY", "CC BY-SA"))
 				if bible["license"] == "CC BY-SA":
 					self.assertIn("https://creativecommons.org/licenses/by-sa/4.0/", bible["credit"])

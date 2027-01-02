@@ -95,5 +95,41 @@
 		"source_id": "aquifer-open-bible-dictionary",
 		"license": "CC BY-SA",
 		"credit": "Adapted from Aquifer Open Bible Dictionary, © 2026 Mission Mutual, from https://catalog.aquifer.bible. This work is an adaptation of Tyndale Open Bible Dictionary © 2023 Tyndale House Publishers, licensed under the CC BY-SA 4.0 license. The adaptation, Aquifer Open Bible Dictionary, was created by Mission Mutual and is also licensed under CC BY-SA 4.0. Bibleit changed the form and the links, and no words. The license is at https://creativecommons.org/licenses/by-sa/4.0/."
+	},
+	{
+		"code": "kjv-words",
+		"kind": "Words",
+		"title": "Hebrew and Greek Words of the KJV",
+		"short_title": "Strong's numbers",
+		"language": "en",
+		"direction": "ltr",
+		"source": "eBible.org",
+		"source_id": "eng-kjv2006",
+		"license": "CC BY",
+		"credit": "Hebrew: Strong's dictionary by the Open Scriptures Hebrew Bible Project, from https://github.com/openscriptures/HebrewLexicon. Bibleit changed its form and left out the notes on corrections. The license is CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Greek: Strong's dictionary, in the file by Ulrik Petersen, and the lexicon by John Jeffrey Dodson. These two are in the public domain, and so are the numbers behind the words of the KJV, from eBible.org."
+	},
+	{
+		"code": "step-hebrew",
+		"kind": "Word by word",
+		"title": "The Hebrew Old Testament, Word by Word",
+		"short_title": "Hebrew text",
+		"language": "he",
+		"direction": "rtl",
+		"source": "STEPBible.org",
+		"source_id": "TAHOT",
+		"license": "CC BY",
+		"credit": "Hebrew text: created by STEPBible.org, based on work at Tyndale House, Cambridge, from https://STEPBible.github.io/STEPBible-Data. Bibleit changed its form, and left out the notes and the words that are only in the old Greek translation. The license is CC BY 4.0, https://creativecommons.org/licenses/by/4.0/."
+	},
+	{
+		"code": "step-greek",
+		"kind": "Word by word",
+		"title": "The Greek New Testament, Word by Word",
+		"short_title": "Greek text",
+		"language": "grc",
+		"direction": "ltr",
+		"source": "STEPBible.org",
+		"source_id": "TAGNT",
+		"license": "CC BY",
+		"credit": "Greek text: created by STEPBible.org, based on work at Tyndale House, Cambridge, from https://STEPBible.github.io/STEPBible-Data. Bibleit changed its form, and left out the notes and the words of other editions. The license is CC BY 4.0, https://creativecommons.org/licenses/by/4.0/."
 	}
 ]

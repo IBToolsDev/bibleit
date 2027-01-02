@@ -785,6 +785,10 @@ msgstr "Sube cada vez que se carga el texto. 0: nadie lo puede leer todavía."
 msgid "Goes up with each change of the title, the readings or the verses, so that no leader writes over another."
 msgstr "Sube con cada cambio del título, de las lecturas o de los versículos, para que ningún líder borre los cambios de otro."
 
+#: bibleit/library/catalog.json:1
+msgid "Greek text: created by STEPBible.org, based on work at Tyndale House, Cambridge, from https://STEPBible.github.io/STEPBible-Data. Bibleit changed its form, and left out the notes and the words of other editions. The license is CC BY 4.0, https://creativecommons.org/licenses/by/4.0/."
+msgstr "Texto griego: creado por STEPBible.org, a partir del trabajo de Tyndale House, Cambridge, de https://STEPBible.github.io/STEPBible-Data. Bibleit cambió su forma y omitió las notas y las palabras de otras ediciones. La licencia es CC BY 4.0, https://creativecommons.org/licenses/by/4.0/."
+
 #: frontend/src/ui.ts:94
 msgid "Green"
 msgstr "Verde"
@@ -796,6 +800,14 @@ msgstr "Grupo"
 #: frontend/src/parts/NoteEditor.vue:123
 msgid "Heading"
 msgstr "Título"
+
+#: bibleit/library/catalog.json:1
+msgid "Hebrew text: created by STEPBible.org, based on work at Tyndale House, Cambridge, from https://STEPBible.github.io/STEPBible-Data. Bibleit changed its form, and left out the notes and the words that are only in the old Greek translation. The license is CC BY 4.0, https://creativecommons.org/licenses/by/4.0/."
+msgstr "Texto hebreo: creado por STEPBible.org, a partir del trabajo de Tyndale House, Cambridge, de https://STEPBible.github.io/STEPBible-Data. Bibleit cambió su forma y omitió las notas y las palabras que solo están en la antigua traducción griega. La licencia es CC BY 4.0, https://creativecommons.org/licenses/by/4.0/."
+
+#: bibleit/library/catalog.json:1
+msgid "Hebrew: Strong's dictionary by the Open Scriptures Hebrew Bible Project, from https://github.com/openscriptures/HebrewLexicon. Bibleit changed its form and left out the notes on corrections. The license is CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Greek: Strong's dictionary, in the file by Ulrik Petersen, and the lexicon by John Jeffrey Dodson. These two are in the public domain, and so are the numbers behind the words of the KJV, from eBible.org."
+msgstr "Hebreo: diccionario de Strong, del Open Scriptures Hebrew Bible Project, de https://github.com/openscriptures/HebrewLexicon. Bibleit cambió su forma y omitió las notas sobre correcciones. La licencia es CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Griego: diccionario de Strong, en el archivo de Ulrik Petersen, y el léxico de John Jeffrey Dodson. Estos dos son de dominio público, y también los números detrás de las palabras de la KJV, de eBible.org."
 
 #: frontend/src/sheets/YouSheets.vue:12
 msgid "Help"
@@ -1663,6 +1675,11 @@ msgstr "Quitar"
 msgid "Romans to Philemon"
 msgstr "Romanos a Filemón"
 
+#. Option for the 'Source' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:186
+msgid "STEPBible.org"
+msgstr "STEPBible.org"
+
 #: frontend/src/sheets/GroupListSheets.vue:29
 #: frontend/src/sheets/GroupListSheets.vue:58
 #: frontend/src/sheets/GroupListSheets.vue:69
@@ -2164,6 +2181,11 @@ msgstr "El sonido viene de openbible.com, que ve el capítulo que escuchas."
 msgid "The text about a plan has at most {0} letters."
 msgstr "El texto sobre un plan puede tener como máximo {0} letras."
 
+#: bibleit/library/importer.py:147
+#, python-brace-format
+msgid "The text did not come from {0}. Look whether the server has internet, and try again."
+msgstr "El texto no llegó desde {0}. Mira si el servidor tiene internet e inténtalo de nuevo."
+
 #: bibleit/bibleit/doctype/bit_work/bit_work.js:15
 #: bibleit/bibleit/doctype/bit_work/bit_work_list.js:46
 msgid "The text is on its way. This takes less than a minute."
@@ -2229,8 +2251,8 @@ msgid "There is no such kind of record."
 msgstr "No existe ese tipo de registro."
 
 #: bibleit/bibleit/doctype/bit_work/bit_work_list.js:33
-msgid "These Bibles come with Bibleit, and so do related passages, topics, study notes and a Bible dictionary. You can add more later."
-msgstr "Estas Biblias vienen con Bibleit, y también los pasajes relacionados, los temas, las notas de estudio y un diccionario bíblico. Más adelante puedes agregar más."
+msgid "These Bibles come with Bibleit, and so does what helps to study them. You can add more later."
+msgstr "Estas Biblias vienen con Bibleit, y también lo que ayuda a estudiarlas. Puedes agregar más después."
 
 #: frontend/src/sheets/CompareSheet.vue:16
 msgid "These words did not load"
@@ -2495,6 +2517,11 @@ msgstr "Usuario"
 msgid "Verse {0}"
 msgstr "Versículo {0}"
 
+#: bibleit/library/importer.py:141
+#, python-brace-format
+msgid "Verses: {0}, words: {1}"
+msgstr "Versículos: {0}, palabras: {1}"
+
 #. Label of the version (Int) field in DocType 'Bit Group'
 #. Label of the version (Int) field in DocType 'Bit Work'
 #: bibleit/bibleit/doctype/bit_group/bit_group.json:33
@@ -2598,6 +2625,16 @@ msgstr "Con “No es mío” no se envía nada. Se queda aquí para quien use la
 msgid "Without it nobody can confirm a new account, or get a new password."
 msgstr "Sin eso, nadie puede confirmar una cuenta nueva ni recibir una contraseña nueva."
 
+#. Option for the 'Kind' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:176
+msgid "Word by word"
+msgstr "Palabra por palabra"
+
+#. Option for the 'Kind' (Select) field in DocType 'Bit Work'
+#: bibleit/bibleit/doctype/bit_work/bit_work.json:176
+msgid "Words"
+msgstr "Palabras"
+
 #. Label of the search_text (Long Text) field in DocType 'Bit Part'
 #: bibleit/bibleit/doctype/bit_part/bit_part.json:43
 msgid "Words for the Search"
@@ -2611,6 +2648,11 @@ msgstr "Palabras de la {0}"
 #: frontend/src/sheets/ReadSheets.vue:68
 msgid "Words of Jesus in red"
 msgstr "Palabras de Jesús en rojo"
+
+#: bibleit/library/importer.py:126
+#, python-brace-format
+msgid "Words with a number: {0}, entries: {1}, left out: {2}"
+msgstr "Palabras con número: {0}, entradas: {1}, omitidas: {2}"
 
 #: frontend/src/sheets/PlanSheets.vue:29
 msgid "Write the readings yourself"

@@ -109,6 +109,14 @@ class TestBibles(UnitTestCase):
 						[read_note(note) for note in NOTE.findall(source)],
 					)
 
+	def test_the_numbers_of_hebrew_and_greek_words_do_not_change_the_html(self):
+		for bible in self.bibles:
+			for name, source, chapter in bible.chapters:
+				with self.subTest(bible=bible.code, chapter=name):
+					plain = re.sub(r"\\\+?w |\|[^\\]*\\\+?w\*", "", source)
+					[converted] = convert(f"\\id GEN\n\\c 1{plain}").chapters.values()
+					self.assertEqual(converted, chapter)
+
 	def test_known_searches(self):
 		for bible in self.bibles:
 			texts = [(name, get_search_text(chapter)) for name, _source, chapter in bible.chapters]

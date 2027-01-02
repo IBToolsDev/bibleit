@@ -25,7 +25,7 @@ from bibleit.api.groups import get_invitation
 from bibleit.api.member import get_place
 from bibleit.library import get_bibles
 from bibleit.library.names import find_passage, get_chapter_title, get_reference
-from bibleit.library.words import get_verses
+from bibleit.library.words import get_quote, get_verses
 from bibleit.passages import OUR_WORDS, Passage, read_passage
 from bibleit.plans import SHIPPED
 
@@ -225,8 +225,7 @@ def get_chapter_page(bible: dict, passage: Passage) -> dict | None:
 		"content": content,
 		"message": message,
 		"has_mark": bool(marked),
-		# The sign of a new paragraph belongs to the printed page.
-		"preview": " ".join((marked or verses).values()).replace("\u00b6 ", "")[:200],
+		"preview": get_quote(" ".join((marked or verses).values()))[:200],
 		"address": frappe.utils.get_url(f"/read/{bible['name']}/{name}"),
 		"previous": get_link(bible, chapters, place - 1),
 		"next": get_link(bible, chapters, place + 1),

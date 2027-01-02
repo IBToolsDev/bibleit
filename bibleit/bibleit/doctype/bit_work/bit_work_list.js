@@ -31,7 +31,7 @@ async function add_bibles(listview) {
 				fieldtype: "HTML",
 				fieldname: "bibles",
 				options: `<p class="text-muted small">${__(
-					"These Bibles come with Bibleit, and so do related passages, topics, study notes and a Bible dictionary. You can add more later."
+					"These Bibles come with Bibleit, and so does what helps to study them. You can add more later."
 				)}</p>${rows.join("")}`,
 			},
 		],

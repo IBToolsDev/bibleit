@@ -52,3 +52,22 @@ def get_only_work(kind: str, user: str) -> dict | None:
 	"""The cross-references or the topics of the site, when it has them."""
 	works = frappe.get_all("Bit Work", {"kind": kind}, ["name", "credit", "version"], limit=1)
 	return next((work for work in works if can_read(work.name, user)), None)
+
+
+def get_original_words(user: str) -> dict | None:
+	"""The Hebrew and Greek words of the site, with the code of the `bible` that they stand behind. Without that Bible
+	nobody can use them, so then there are none."""
+	fields = ["name", "credit", "version", "source_id"]
+	work = frappe.db.get_value("Bit Work", {"kind": "Words"}, fields, as_dict=True)
+	if not work or not can_read(work.name, user):
+		return None
+
+	bible = frappe.db.get_value("Bit Work", {"kind": "Bible", "source_id": work.pop("source_id")}, "name")
+	return {**work, "bible": bible} if bible and can_read(bible, user) else None
+
+
+def get_interlinear(user: str) -> list[dict]:
+	"""The Hebrew Old Testament and the Greek New Testament, word by word, as far as the site has them."""
+	fields = ["name", "language", "credit", "version"]
+	works = frappe.get_all("Bit Work", {"kind": "Word by word"}, fields, order_by="creation, name")
+	return [work for work in works if can_read(work.name, user)]
