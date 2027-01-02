@@ -70,7 +70,7 @@ export function findHelp(entries: (Note | Link)[], verses: string): { notes: Not
 }
 
 /** Whether two passages of verses in the same book share a verse. */
-function isTouching(one: Passage, other: Passage): boolean {
+export function isTouching(one: Passage, other: Passage): boolean {
 	const [start, end] = getEnds(one);
 	const [otherStart, otherEnd] = getEnds(other);
 	return start <= otherEnd && otherStart <= end;

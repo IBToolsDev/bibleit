@@ -825,6 +825,10 @@ msgstr ""
 msgid "How far one person is in a plan. Only this person gets it."
 msgstr ""
 
+#: frontend/src/parts/WordEntry.vue:41
+msgid "How the KJV translates it"
+msgstr ""
+
 #: frontend/src/screens/Search.vue:33
 msgid "How the words stand"
 msgstr ""
@@ -838,12 +842,30 @@ msgstr ""
 msgid "ID at the Source"
 msgstr ""
 
+#: frontend/src/parts/WordEntry.vue:51
+#, python-brace-format
+msgid "In 1 verse of the {0}"
+msgstr ""
+
 #: frontend/src/screens/Notes.vue:25
 msgid "In Bible order"
 msgstr ""
 
+#: frontend/src/parts/OriginalEntry.vue:16
+msgid "In the dictionary"
+msgstr ""
+
 #: frontend/src/parts/NoteEditor.vue:141
 msgid "In the middle"
+msgstr ""
+
+#: frontend/src/parts/OriginalEntry.vue:9
+msgid "In this verse"
+msgstr ""
+
+#: frontend/src/parts/WordEntry.vue:51
+#, python-brace-format
+msgid "In {0} verses of the {1}"
 msgstr ""
 
 #: frontend/src/screens/Group.vue:84 frontend/src/sheets/GroupSheets.vue:33
@@ -1217,6 +1239,15 @@ msgstr ""
 #: frontend/src/screens/Search.vue:30
 #, python-brace-format
 msgid "No verse in the {0} has these words"
+msgstr ""
+
+#: frontend/src/parts/WordEntry.vue:50
+#, python-brace-format
+msgid "No verse of the {0} has this number"
+msgstr ""
+
+#: frontend/src/parts/VerseWords.vue:8
+msgid "No words to tap in this verse"
 msgstr ""
 
 #: frontend/src/sheets/GroupSheets.vue:73
@@ -1921,6 +1952,11 @@ msgstr ""
 msgid "Strike through"
 msgstr ""
 
+#: frontend/src/parts/WordEntry.vue:8
+#, python-brace-format
+msgid "Strong's {0}"
+msgstr ""
+
 #: frontend/src/parts/VerseFoot.vue:73 frontend/src/sheets/ReadSheets.vue:5
 #: frontend/src/sheets/StudySheet.vue:5
 msgid "Study"
@@ -1969,6 +2005,10 @@ msgstr ""
 msgid "Tap a verse in Read to highlight it or to write a note"
 msgstr ""
 
+#: frontend/src/parts/VerseWords.vue:8
+msgid "Tap a word to learn more about it."
+msgstr ""
+
 #: frontend/src/screens/Plan.vue:28
 msgid "Tap any day to start there."
 msgstr ""
@@ -2015,6 +2055,26 @@ msgstr ""
 
 #: bibleit/plans/gospels-30.json:1
 msgid "The Gospels in 30 days"
+msgstr ""
+
+#: frontend/src/parts/VerseWords.vue:27
+msgid "The Greek text behind most Bibles of today"
+msgstr ""
+
+#: frontend/src/parts/VerseWords.vue:27
+msgid "The Greek text behind the KJV"
+msgstr ""
+
+#: frontend/src/parts/StudyHelps.vue:78
+msgid "The Greek words"
+msgstr ""
+
+#: frontend/src/parts/StudyHelps.vue:78
+msgid "The Hebrew or Aramaic words"
+msgstr ""
+
+#: frontend/src/parts/StudyHelps.vue:78
+msgid "The Hebrew words"
 msgstr ""
 
 #: bibleit/plans/new-testament-90.json:1
@@ -2187,6 +2247,10 @@ msgstr ""
 #: bibleit/bibleit/doctype/bit_work/bit_work.js:15
 #: bibleit/bibleit/doctype/bit_work/bit_work_list.js:46
 msgid "The text is on its way. This takes less than a minute."
+msgstr ""
+
+#: frontend/src/parts/VerseWords.vue:10
+msgid "The title of the psalm"
 msgstr ""
 
 #: frontend/src/screens/Group.vue:56
@@ -2563,6 +2627,10 @@ msgstr ""
 msgid "What Was Loaded"
 msgstr ""
 
+#: frontend/src/parts/WordEntry.vue:40
+msgid "What it means"
+msgstr ""
+
 #: frontend/src/sheets/GroupSheets.vue:59
 msgid "What you have read in the group goes. Your notes, your own plans and your memory verses stay."
 msgstr ""
@@ -2573,6 +2641,10 @@ msgstr ""
 
 #: frontend/src/sheets/SignInSheets.vue:47
 msgid "What you wrote stays on this phone until you sign in again."
+msgstr ""
+
+#: frontend/src/parts/WordEntry.vue:42
+msgid "Where it comes from"
 msgstr ""
 
 #: bibleit/www/read.py:93 frontend/src/parts/WhichBible.vue:15
@@ -2932,6 +3004,11 @@ msgstr ""
 #: frontend/src/data/recordings.ts:21
 #, python-brace-format
 msgid "{0}, perhaps a computer voice"
+msgstr ""
+
+#: frontend/src/parts/WordEntry.vue:8
+#, python-brace-format
+msgid "{0}, say {1}"
 msgstr ""
 
 #: frontend/src/group.ts:38

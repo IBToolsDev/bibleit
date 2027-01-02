@@ -3,7 +3,8 @@ and is licensed under MIT No Attribution (MIT-0). -->
 
 <template>
 	<!-- Passages to open, each with its words in this Bible: a page of them, and more with "More". A row comes when its words
-	are here or cannot come, so that none grows under a finger. What is inside stands below the rows. -->
+	are here or cannot come, so that none grows under a finger. What is inside stands below the rows. The slot "words" can
+	mark something in the words of a passage, and then they stand there as a whole. -->
 	<div>
 		<p v-if="there && !there.length" class="py-4 text-p-lg text-ink-gray-8" role="status">{{ empty }}</p>
 		<p v-else-if="!count" class="is-late flex items-center gap-2.5 py-4 text-p-lg text-ink-gray-7" role="status"><LoadingIndicator class="size-4" />{{ __("Loading") }}</p>
@@ -12,7 +13,7 @@ and is licensed under MIT No Attribution (MIT-0). -->
 				<li v-for="passage in there!.slice(0, count)" :key="passage">
 					<button type="button" class="-mx-2 block min-h-14 w-[calc(100%+1rem)] rounded-5 px-2 py-3.5 text-start hover:bg-surface-gray-2" @click="go(passage)">
 						<bdi class="text-lg-semibold text-ink-gray-9">{{ getReference(bible, readPassage(passage)!) }}</bdi>
-						<span v-if="words[passage]" class="quote mt-1 line-clamp-4 text-[17px] leading-relaxed text-ink-gray-8">{{ words[passage] }}</span>
+						<span v-if="words[passage]" class="quote mt-1 text-[17px] leading-relaxed text-ink-gray-8" :class="$slots.words ? 'block' : 'line-clamp-4'"><slot name="words" :passage="passage" :words="words[passage]">{{ words[passage] }}</slot></span>
 						<span v-else-if="passage in words" class="mt-1 block text-p-base text-ink-gray-6" :lang="boot.lang">{{ __("Not in this translation") }}</span>
 					</button>
 				</li>

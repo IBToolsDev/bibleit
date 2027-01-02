@@ -6,13 +6,15 @@ import { reactive, ref, watch } from "vue";
 
 import { ApiError, get, isOffline } from "./api";
 import { type Bible, type Work, getChapter, needsAccount } from "./bible";
-import { boot, findBible, keepBibles } from "./boot";
-import { undress } from "./dress";
+import { boot, findBible, findInterlinear, hasNumbers, keepBibles } from "./boot";
+import { getSpan, undress } from "./dress";
+import { type Interlinear, type OriginalChapter, type OriginalWord, type StudiedVerse, getOriginals, nameOriginals, readName } from "./interlinear";
 import { BOOKS, readPassage } from "./passages";
 import { type Found, fold, getSearchText, searchBible } from "./search";
 import { keep, myBible, readKept } from "./settings";
-import { type Article, type Link, type Note, type Study, type Titled, type Topic, findHelp } from "./study";
-import { getQuote, getWords } from "./words";
+import { type Entry, type Place, cutWords } from "./strongs";
+import { type Article, type Link, type Note, type Study, type Titled, findHelp } from "./study";
+import { getQuote, getVerses, getWords } from "./words";
 
 /**
  * The words of the Bibles on this phone, and what helps with them, in IndexedDB. A key such as "kjv/JHN.3" holds a
@@ -58,8 +60,11 @@ export function hasBook(bible: Work, book: string): boolean {
 /** What the site has to help with the words of a Bible. */
 const getHelps = (): Work[] => [boot.cross_references, ...(boot.studies ?? [])].filter((work) => work != null);
 
+/** Everything that the site has. Topics and the words behind a Bible come one by one, when somebody opens them. */
+const getWorks = (): Work[] => [...boot.bibles, ...getHelps(), boot.topics, boot.words, ...(boot.interlinear ?? [])].filter((work) => work != null);
+
 /** Whether the site still has a work. A phone keeps no other one. */
-const isHere = (code: string): boolean => [...boot.bibles, boot.topics, ...getHelps()].some((work) => work?.name === code);
+const isHere = (code: string): boolean => getWorks().some((work) => work.name === code);
 
 /** Whether everything that helps with a book is on this phone. */
 export function hasHelps(book: string): boolean {
@@ -167,9 +172,43 @@ export async function findArticles(question: string): Promise<Titled[]> {
 	return get<Titled[]>("library.find_articles", { question }).catch(() => []);
 }
 
-/** An article or a topic, by its name. The code of a book is the name of its introduction. */
-export async function loadArticle(work: Work, article: string): Promise<Article | Topic> {
+/** An article or a topic, by its name. The code of a book is the name of its introduction, and a number that of an entry. */
+export async function loadArticle<T = Article>(work: Work, article: string): Promise<T> {
 	return JSON.parse(await loadPart(work, `article.${article}`));
+}
+
+/** Verses of one chapter of a Bible with the Hebrew or Greek words behind them, as far as the site has these: the words of
+ * the Bible that open one, and the text itself. Before the first verse of a psalm comes its title, as verse 0. */
+export async function loadStudied(bible: Bible, passage: string): Promise<StudiedVerse[]> {
+	const chapter = getChapter(passage);
+	const { verse, lastVerse } = readPassage(passage)!;
+	const text = findInterlinear(passage);
+	const [html, places, part] = await Promise.all([
+		loadPart(bible, chapter),
+		hasNumbers(bible) ? loadPart(boot.words!, chapter) : "{}",
+		text ? loadPart(text, chapter) : '{"verses": {}, "kjv": {}}',
+	]);
+	const tagged: Record<string, Place[]> = JSON.parse(places);
+	const originals: OriginalChapter = JSON.parse(part);
+
+	const verses = Array.from(getVerses(html)).flatMap(([number, text]) => {
+		const [first, last] = getSpan(number);
+		if (last < verse! || first > lastVerse!) return [];
+		const words = getQuote(text);
+		return [{ number, words, pieces: cutWords(words, tagged[number] ?? []), originals: nameOriginals(originals, bible.name, chapter, first, last) }];
+	});
+	const title = verse === 1 ? nameOriginals(originals, bible.name, chapter, 0, 0) : [];
+	return title.length ? [{ number: "0", words: "", pieces: [], originals: title }, ...verses] : verses;
+}
+
+/** A word of the Hebrew or Greek text by its name, such as "JHN.3.16#2". */
+export async function loadOriginal(work: Interlinear, bible: Bible, article: string): Promise<OriginalWord> {
+	const { chapter, verse, place } = readName(article);
+	const [part, list] = await Promise.all([loadPart(work, chapter), loadPart(work, "article.forms")]);
+	const [word, say, meaning, number, ...forms] = getOriginals(JSON.parse(part), bible.name, verse)[place];
+	const entry = number && boot.words ? await loadArticle<Entry>(boot.words, number) : undefined;
+	const names: OriginalWord["forms"] = JSON.parse(list);
+	return { word, lang: work.language, say, meaning, number, entry, forms: forms.map((form) => names[form]) };
 }
 
 /** Get what helps with a book behind the chapter that somebody reads, so that it is there with no signal. It comes in
@@ -337,7 +376,7 @@ const isOf = (code: string, key: string) => key.startsWith(`${code}/`);
 /** Take the chapter that the server wrote into the page, and find what this phone has. */
 export async function startLibrary(): Promise<void> {
 	Object.assign(books, await read<Books>("books", store).catch(() => undefined));
-	watch(() => [boot.bibles, boot.cross_references, boot.topics, boot.studies], deleteGone, { immediate: true });
+	watch(getWorks, deleteGone, { immediate: true });
 
 	// Its Bible can be newer than the kept start data, so it comes after the look at what is gone.
 	const page = document.querySelector<HTMLElement>(".scripture[data-chapter]");

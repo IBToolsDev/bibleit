@@ -13,10 +13,10 @@ Bible study tools · part of the [IBTools](https://github.com/IBToolsDev) suite 
 > [!NOTE]
 > **Bibleit is still being built.** People can read the King James Version and the Berean Standard Bible on a Frappe
 > site with it, listen to both and compare them, follow a reading plan, learn verses by heart, find passages about a
-> topic, share verses, write notes, find related passages, study a verse with notes and a Bible dictionary, read in a
-> group and keep the whole Bible on their phone. A church can add its own Bible as a USFM file. The app speaks English
-> and Spanish. The [manual](manual/README.md) says how. If your ministry needs it, or you would like to help build it,
-> please [open an issue](https://github.com/IBToolsDev/bibleit/issues/new) and tell us.
+> topic, share verses, write notes, find related passages, study a verse with notes, a Bible dictionary and the Hebrew
+> and Greek words, read in a group and keep the whole Bible on their phone. A church can add its own Bible as a USFM
+> file. The app speaks English and Spanish. The [manual](manual/README.md) says how. If your ministry needs it, or you
+> would like to help build it, please [open an issue](https://github.com/IBToolsDev/bibleit/issues/new) and tell us.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/read-desktop-dark.webp">
@@ -54,5 +54,5 @@ Churchit (church management) · Evangelizeit (personal evangelism) · Campit (ca
 
 [MIT No Attribution (MIT-0)](LICENSE). Freely ye have received, freely give (Matthew 10:8).
 
-The Bibles, the topics, the study notes and the dictionary in the app keep the licenses of their publishers.
+The Bibles and what helps to study them keep the licenses of their publishers.
 [This list](bibleit/library/texts/README.md) names each one.

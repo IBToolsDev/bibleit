@@ -197,11 +197,3 @@ watch(
 );
 onBeforeRouteLeave(() => void (seen.top = window.scrollY));
 </script>
-
-<style scoped>
-mark {
-	border-radius: 2px;
-	background: var(--found);
-	color: inherit;
-}
-</style>

@@ -827,6 +827,10 @@ msgstr "Inicio"
 msgid "How far one person is in a plan. Only this person gets it."
 msgstr "Hasta dónde ha llegado una persona en un plan. Solo lo recibe esa persona."
 
+#: frontend/src/parts/WordEntry.vue:41
+msgid "How the KJV translates it"
+msgstr "Cómo la traduce la KJV"
+
 #: frontend/src/screens/Search.vue:33
 msgid "How the words stand"
 msgstr "Cómo aparecen las palabras"
@@ -840,13 +844,31 @@ msgstr "Lo sabía"
 msgid "ID at the Source"
 msgstr "ID en la fuente"
 
+#: frontend/src/parts/WordEntry.vue:51
+#, python-brace-format
+msgid "In 1 verse of the {0}"
+msgstr "En 1 versículo de la {0}"
+
 #: frontend/src/screens/Notes.vue:25
 msgid "In Bible order"
 msgstr "Orden bíblico"
 
+#: frontend/src/parts/OriginalEntry.vue:16
+msgid "In the dictionary"
+msgstr "En el diccionario"
+
 #: frontend/src/parts/NoteEditor.vue:141
 msgid "In the middle"
 msgstr "Al centro"
+
+#: frontend/src/parts/OriginalEntry.vue:9
+msgid "In this verse"
+msgstr "En este versículo"
+
+#: frontend/src/parts/WordEntry.vue:51
+#, python-brace-format
+msgid "In {0} verses of the {1}"
+msgstr "En {0} versículos de la {1}"
 
 #: frontend/src/screens/Group.vue:84 frontend/src/sheets/GroupSheets.vue:33
 msgid "Invitation"
@@ -1220,6 +1242,15 @@ msgstr "Ese versículo no existe: {0}. Tiene que estar en un solo capítulo."
 #, python-brace-format
 msgid "No verse in the {0} has these words"
 msgstr "Ningún versículo de la {0} tiene estas palabras"
+
+#: frontend/src/parts/WordEntry.vue:50
+#, python-brace-format
+msgid "No verse of the {0} has this number"
+msgstr "Ningún versículo de la {0} tiene este número"
+
+#: frontend/src/parts/VerseWords.vue:8
+msgid "No words to tap in this verse"
+msgstr "No hay palabras que tocar en este versículo"
 
 #: frontend/src/sheets/GroupSheets.vue:73
 msgid "No, keep it to myself"
@@ -1923,6 +1954,11 @@ msgstr "De principio a fin"
 msgid "Strike through"
 msgstr "Tachado"
 
+#: frontend/src/parts/WordEntry.vue:8
+#, python-brace-format
+msgid "Strong's {0}"
+msgstr "Strong {0}"
+
 #: frontend/src/parts/VerseFoot.vue:73 frontend/src/sheets/ReadSheets.vue:5
 #: frontend/src/sheets/StudySheet.vue:5
 msgid "Study"
@@ -1971,6 +2007,10 @@ msgstr "Retirado por quien lo creó"
 msgid "Tap a verse in Read to highlight it or to write a note"
 msgstr "En Leer, toca un versículo para resaltarlo o para escribir una nota"
 
+#: frontend/src/parts/VerseWords.vue:8
+msgid "Tap a word to learn more about it."
+msgstr "Toca una palabra para saber más sobre ella."
+
 #: frontend/src/screens/Plan.vue:28
 msgid "Tap any day to start there."
 msgstr "Toca cualquier día para empezar ahí."
@@ -2018,6 +2058,26 @@ msgstr "La Biblia que se abre para quien lee aquí por primera vez. Mientras est
 #: bibleit/plans/gospels-30.json:1
 msgid "The Gospels in 30 days"
 msgstr "Los Evangelios en 30 días"
+
+#: frontend/src/parts/VerseWords.vue:27
+msgid "The Greek text behind most Bibles of today"
+msgstr "El texto griego detrás de la mayoría de las Biblias de hoy"
+
+#: frontend/src/parts/VerseWords.vue:27
+msgid "The Greek text behind the KJV"
+msgstr "El texto griego detrás de la KJV"
+
+#: frontend/src/parts/StudyHelps.vue:78
+msgid "The Greek words"
+msgstr "Las palabras griegas"
+
+#: frontend/src/parts/StudyHelps.vue:78
+msgid "The Hebrew or Aramaic words"
+msgstr "Las palabras hebreas o arameas"
+
+#: frontend/src/parts/StudyHelps.vue:78
+msgid "The Hebrew words"
+msgstr "Las palabras hebreas"
 
 #: bibleit/plans/new-testament-90.json:1
 msgid "The New Testament in 90 days"
@@ -2190,6 +2250,10 @@ msgstr "El texto no llegó desde {0}. Mira si el servidor tiene internet e inté
 #: bibleit/bibleit/doctype/bit_work/bit_work_list.js:46
 msgid "The text is on its way. This takes less than a minute."
 msgstr "El texto está en camino. Tarda menos de un minuto."
+
+#: frontend/src/parts/VerseWords.vue:10
+msgid "The title of the psalm"
+msgstr "El título del salmo"
 
 #: frontend/src/screens/Group.vue:56
 msgid "The verse after"
@@ -2565,6 +2629,10 @@ msgstr "Semana {0}"
 msgid "What Was Loaded"
 msgstr "Lo que se cargó"
 
+#: frontend/src/parts/WordEntry.vue:40
+msgid "What it means"
+msgstr "Qué significa"
+
 #: frontend/src/sheets/GroupSheets.vue:59
 msgid "What you have read in the group goes. Your notes, your own plans and your memory verses stay."
 msgstr "Se borra lo que has leído en el grupo. Tus notas, tus propios planes y tus versículos para memorizar se quedan."
@@ -2576,6 +2644,10 @@ msgstr "Lo que escribiste se queda en este dispositivo hasta que vuelvas a inici
 #: frontend/src/sheets/SignInSheets.vue:47
 msgid "What you wrote stays on this phone until you sign in again."
 msgstr "Lo que escribiste se queda en este teléfono hasta que vuelvas a iniciar sesión."
+
+#: frontend/src/parts/WordEntry.vue:42
+msgid "Where it comes from"
+msgstr "De dónde viene"
 
 #: bibleit/www/read.py:93 frontend/src/parts/WhichBible.vue:15
 #: frontend/src/parts/WhichBible.vue:42
@@ -2935,6 +3007,11 @@ msgstr "{0} semanas, desde {1} hasta {2}"
 #, python-brace-format
 msgid "{0}, perhaps a computer voice"
 msgstr "{0}, quizá una voz de computadora"
+
+#: frontend/src/parts/WordEntry.vue:8
+#, python-brace-format
+msgid "{0}, say {1}"
+msgstr "{0}, se dice {1}"
 
 #: frontend/src/group.ts:38
 #, python-brace-format

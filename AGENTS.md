@@ -6,17 +6,17 @@ you add a doctype, a field, a hook, an endpoint or a page.
 
 Bibleit is a [Frappe](https://frappe.io/framework) app for reading, studying and learning the Bible. The
 Python package is `bibleit`, and the name of every doctype starts with "Bit ". Work on it has just started:
-a site manager adds the KJV, the BSB, the cross-references, topics, study notes and a dictionary, and everyone
-reads at `/read`.
+a site manager adds the KJV, the BSB, the cross-references, topics, study notes, a dictionary and the Hebrew and
+Greek words, and everyone reads at `/read`.
 
 ## Where things are
 
 | Path | What it holds |
 | --- | --- |
-| `bibleit/bibleit/doctype/` | The doctypes. Bit Work is a Bible or what helps to study it (`kind`: Cross-references, Topics, Study notes or Dictionary), Bit Part one chapter, article or topic of it, Bit Plan a reading plan, and Bit Settings has the choices for the whole site. |
+| `bibleit/bibleit/doctype/` | The doctypes. Bit Work is a Bible or what helps to study it (`kind`: Cross-references, Topics, Study notes, Dictionary, Words or Word by word), Bit Part one chapter, article or topic of it, Bit Plan a reading plan, and Bit Settings has the choices for the whole site. |
 | `bibleit/passages.py`, `frontend/src/data/passages.ts` | Read and write a passage. See [Passages](#passages). |
-| `bibleit/library/` | The Bibles: `can_read` says who may read one. `usfm.py` makes the HTML of each chapter from a Bible file, `words.py` reads the words of a verse out of it, and `search.py` finds them. `cross_references.py` reads the lists of related passages, `topics.py` the topics, `study_notes.py` and `dictionary.py` read the notes and articles, and `study.py` writes the HTML and the lists for these two. `importer.py` loads each kind in a background job, and `names.py` finds the passage that a person types. |
-| `bibleit/library/catalog.json`, `bibleit/library/texts/` | What a site can add, and the files, unchanged and with a notice. So far the KJV, the BSB (Berean Standard Bible), the cross-references and the topics of openbible.info, the Tyndale Open Study Notes and the Aquifer Open Bible Dictionary. |
+| `bibleit/library/` | The Bibles: `can_read` says who may read one. `usfm.py` makes the HTML of each chapter from a Bible file, `words.py` reads the words of a verse out of it, and `search.py` finds them. `cross_references.py` reads the lists of related passages, `topics.py` the topics, `study_notes.py` and `dictionary.py` read the notes and articles, `strongs.py` reads the numbers behind the words of the KJV and their dictionaries, and `study.py` writes the HTML and the lists. `interlinear.py` reads the Hebrew and Greek text word by word. `importer.py` loads each kind in a background job, and `names.py` finds the passage that a person types. |
+| `bibleit/library/catalog.json`, `bibleit/library/texts/` | What a site can add, and the files, unchanged and with a notice. So far the KJV, the BSB (Berean Standard Bible), the cross-references and the topics of openbible.info, the Tyndale Open Study Notes, the Aquifer Open Bible Dictionary, the Hebrew and Greek words of the KJV, and the Hebrew and Greek text of STEPBible, whose files each site gets itself. |
 | `bibleit/www/read.py`, `bibleit/templates/read/` | The page `/read` and every address under it, with the words in it, also for whoever has no JavaScript. |
 | `bibleit/plans/` | The reading plans that come with the app, and what a person reads next. See [Reading plans](#reading-plans). |
 | `bibleit/jobs/` | `reminders.py`: the email that a reading waits, looked at each hour. |
@@ -149,10 +149,19 @@ article, and the topics have only these.
   right behind it, also in a translation.
 - **On a wide page `?with=study` puts them beside the text,** in the place of a second Bible. No work can have the code
   "study" (`OUR_WORDS`). `Read.vue` says which verse they are about, and never while somebody reads an article there.
+- **The numbers behind the KJV belong to one Bible.** `source_id` of the work of the kind Words is that of the Bible, and
+  `get_original_words` gives the two only together. `strongs.py` counts where a word starts in `words.get_quote`, and
+  `getQuote` in `data/words.ts` has to give the same letters. The app cuts nothing when one word is not at its place.
+- **The Hebrew and Greek text goes with every Bible,** by the verse numbers of the KJV. Whoever reads the KJV gets the
+  Greek words behind it, and everyone else those of NA27: only `getOriginals` in `data/interlinear.ts` decides that.
+- **No file of STEPBible may come into this repository,** also not for a test. Its publisher asks for links instead of
+  copies. `interlinear.py` names the files with their checksums. A newer version needs new ones, and a look at what the
+  notes at the top of the files say has changed.
 - **A new study work needs** its file in `library/texts/` and a line in the `README.md` there, an entry in
   `catalog.json` whose credit gives the license and its address, its kind and source in `bit_work.json`, and a reader
   for the kind in `READERS` of `importer.py`. A new kind that helps with a verse also goes into `get_studies` and into
-  `Study` in `frontend/src/data/study.ts`.
+  `Study` in `frontend/src/data/study.ts`, or it gets a field of its own in `get_boot`, and a place in `getWorks` of
+  `data/library.ts` and in `parts/Articles.vue`.
 
 ## Private records
 

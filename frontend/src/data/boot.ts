@@ -5,9 +5,11 @@ import { reactive } from "vue";
 
 import { get } from "./api";
 import type { Bible } from "./bible";
+import type { Interlinear } from "./interlinear";
 import { sortBibles } from "./mybible";
 import { setNamesLanguage } from "./names";
 import { keep, myBible, readKept } from "./settings";
+import { type OriginalWords, getLanguage } from "./strongs";
 import type { Credited, Study } from "./study";
 import { setTranslations } from "./translate";
 
@@ -20,6 +22,10 @@ export interface Boot {
 	topics?: Credited | null;
 	/** The study notes and the dictionaries. A kept copy from before them has no such field. */
 	studies?: Study[];
+	/** The Hebrew and Greek words, when the site has them and their Bible. A kept copy from before them has no such field. */
+	words?: OriginalWords | null;
+	/** The Hebrew and the Greek text word by word. A kept copy from before them has no such field. */
+	interlinear?: Interlinear[];
 	/** The code of the Bible for new readers, when the site has chosen one. */
 	starting_bible: string | null;
 	can_add_bibles: boolean;
@@ -75,6 +81,18 @@ function applyBoot(loaded: Boot): void {
 }
 
 export const findBible = (code: string | null | undefined): Bible | undefined => boot.bibles.find((bible) => bible.name === code);
+
+/** Whether a word of this Bible opens the Hebrew or Greek word behind it. */
+export const hasNumbers = (bible: Bible): boolean => boot.words?.bible === bible.name;
+
+/** The Hebrew or Greek text that has these verses word by word, when the site has it. */
+export function findInterlinear(passage: string): Interlinear | undefined {
+	const language = getLanguage(passage) === "Greek" ? "grc" : "he";
+	return boot.interlinear?.find((work) => work.language === language);
+}
+
+/** Whether the site has the Hebrew or Greek words of these verses. */
+export const hasOriginalWords = (bible: Bible, passage: string): boolean => hasNumbers(bible) || Boolean(findInterlinear(passage));
 
 /** The Bibles in the order of the sheet Bibles: the language of the app first, then by title. */
 export const listBibles = (): Bible[] => sortBibles(boot.bibles, boot.lang.split("-")[0]);

@@ -62,9 +62,10 @@ function onEnter(event: KeyboardEvent): void {
 
 async function open(from: HTMLElement): Promise<void> {
 	const code = from.closest<HTMLElement>("[data-work]")!.dataset.work;
+	const works = [boot.topics, boot.words, ...(boot.interlinear ?? []), ...(boot.studies ?? [])];
 	// The site can have deleted the work of an open article since.
-	const opened = work.value ?? [boot.topics, ...(boot.studies ?? [])].find((one) => one?.name === code)!;
-	trail.value.push({ work: opened, article: from.dataset.article!, title: from.textContent!.trim(), from, top: getScroller().scrollTop });
+	const opened = works.find((one) => one?.name === code) ?? work.value!;
+	trail.value.push({ work: opened, article: from.dataset.article!, title: from.dataset.title ?? from.textContent!.trim(), from, top: getScroller().scrollTop });
 	await nextTick();
 	getScroller().scrollTop = 0;
 }

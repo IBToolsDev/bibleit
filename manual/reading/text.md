@@ -1,7 +1,7 @@
 ---
 title: Change How the Text Looks
 emoji: 🔎
-sidebar_position: 11
+sidebar_position: 12
 ---
 Tap the two letters **A** at the top of the page.
 

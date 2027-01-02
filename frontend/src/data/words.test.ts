@@ -4,11 +4,14 @@
 // The words of a chapter: read out of its HTML, and with the buttons of the app.
 
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
 import { dress, getSpan, undress } from "./dress.ts";
 import { readPassage } from "./passages.ts";
-import { getVerses, getWords } from "./words.ts";
+import { getQuote, getVerses, getWords } from "./words.ts";
 import cases from "../../../bibleit/tests/cases/words.json" with { type: "json" };
 
 const CHAPTER =
@@ -43,6 +46,31 @@ test("a footnote behind a space, or behind the first word of a verse, stays with
 test("the page of the server without its marks is the stored chapter", () => {
 	const page = CHAPTER.replace("<span data-v", '<span class="is-passage" id="passage" data-v').replace('q1"><span', 'q1"><span class="is-passage"');
 	assert.equal(undress(page), CHAPTER);
+});
+
+// The converter and the reader of the server. They need nothing but Python.
+const READ = `
+import json, sys, zipfile
+from usfm import convert
+from words import get_quote, get_verses
+
+with zipfile.ZipFile("texts/eng-kjv2006_usfm.zip") as file:
+	books = [convert(file.read(name)) for name in file.namelist() if name.endswith(".usfm")]
+chapters = [html for book in books for html in book.chapters.values()]
+json.dump([[html, {verse: [words, get_quote(words)] for verse, words in get_verses(html).items()}] for html in chapters], sys.stdout)
+`;
+
+test("the words of every verse of the KJV are the same, sign for sign, as on the server", async () => {
+	const app = new URL("../../../", import.meta.url);
+	const env = { ...process.env, PYTHONPATH: fileURLToPath(app) };
+	const options = { cwd: new URL("bibleit/library", app), env, maxBuffer: 2 ** 26 };
+	const { stdout } = await promisify(execFile)("python3", ["-B", "-c", READ], options);
+	const chapters: [string, Record<string, [string, string]>][] = JSON.parse(stdout);
+	assert.equal(chapters.length, 1189);
+	for (const [html, verses] of chapters) {
+		const found = Array.from(getVerses(html), ([verse, words]) => [verse, [words, getQuote(words)]]);
+		assert.deepEqual(Object.fromEntries(found), verses);
+	}
 });
 
 test("a joined verse", () => {

@@ -3,7 +3,7 @@ title: Study a Verse
 emoji: 🎓
 sidebar_position: 10
 ---
-Study notes explain what you read, and a Bible dictionary tells you about its people, places and words. Both are in English.
+Study notes explain what you read, and a Bible dictionary tells you about its people, places and words. Both are in English. You can also [see the Hebrew and Greek words](words.md) behind a verse.
 
 <picture>
   <source srcset="../../bibleit/public/manual/reading/study-dark.webp" media="(prefers-color-scheme: dark)">
@@ -40,7 +40,7 @@ Tap the name of the chapter at the top, such as **John 3**, and write two letter
 
 ## With no signal
 
-**Study** also opens for every book that you have read before: the notes, the names of the articles and the introduction are on your phone. The text of an article is there when you have opened it before. Else it says **This needs a signal.**
+**Study** also opens for every book that you have read before: the notes, the names of the articles and the introduction are on your phone. The text of an article is there when you have opened it before, and so are the Hebrew and Greek words of a verse. Else it says **This needs a signal.**
 
 :::note[Where they come from]
 Each window names who wrote the words, and the license. If **Study** is not there, ask the person who looks after the website to [add study notes or a dictionary](../site/bibles.md#add-study-notes-and-a-dictionary).

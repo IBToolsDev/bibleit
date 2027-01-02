@@ -102,7 +102,7 @@ import { useRoute, useRouter } from "vue-router";
 import { type Address, readAddress } from "@/data/address";
 import { ApiError } from "@/data/api";
 import { type Bible, getChapter, getChapterTitle, getNeighbor, getReference, hasStart } from "@/data/bible";
-import { boot, findBible, getOwnBible, listBibles } from "@/data/boot";
+import { boot, findBible, getOwnBible, hasOriginalWords, listBibles } from "@/data/boot";
 import { COLORS, hasColor } from "@/data/colors";
 import { dress, getSpan } from "@/data/dress";
 import { hasBook, hasChapter, keepHelps, loadChapter } from "@/data/library";
@@ -190,7 +190,7 @@ const second = computed(() => {
 	return bible?.name === address.value?.bible.name ? undefined : bible;
 });
 /** Whether what helps with a verse stands beside the text, which ?with=study asks for. No Bible has this code. */
-const hasStudy = computed(() => isWide.value && route.query.with === "study" && Boolean(boot.studies?.length));
+const hasStudy = computed(() => isWide.value && route.query.with === "study" && Boolean(address.value && (boot.studies?.length || hasOriginalWords(address.value.bible, address.value.passage))));
 /** The Bible of the person, while the page shows another one. */
 const mine = computed(() => {
 	const own = findBible(myBible.work);

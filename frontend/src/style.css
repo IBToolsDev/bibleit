@@ -150,6 +150,69 @@ body {
 	font-family: var(--scripture);
 	letter-spacing: 0;
 }
+mark {
+	border-radius: 2px;
+	background: var(--found);
+	color: inherit;
+}
+
+/* Verses whose words open what stands behind them (src/parts/VerseWords.vue). A line has room for a thumb, and a word
+ * takes half of the space on each side. */
+.tagged {
+	font-size: max(20px, var(--size));
+	line-height: 2.2;
+}
+.tagged:not(:has(a)) {
+	line-height: 1.6;
+}
+.tagged .verse {
+	margin-inline-end: 0.35em;
+	font: 560 0.62em/1 InterVar, system-ui, sans-serif;
+	vertical-align: 0.5em;
+	color: var(--ink-gray-6);
+}
+.tagged a {
+	margin-inline: -0.13em;
+	padding: 0.45em 0.13em;
+	cursor: pointer;
+	border-radius: 3px;
+	text-decoration: underline 1px var(--ink-gray-4);
+	text-underline-offset: 0.3em;
+}
+.tagged a:hover {
+	background-color: var(--surface-gray-2);
+}
+
+/* The Hebrew or Greek words of such a verse, each with how to say it and what it means. They fill the lines in the
+ * direction of their language. */
+.originals {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 6px;
+}
+.originals button {
+	display: flex;
+	min-width: 48px;
+	min-height: 48px;
+	max-width: 100%;
+	flex-direction: column;
+	padding: 6px 10px 8px;
+	border: 1px solid var(--outline-gray-2);
+	border-radius: 10px;
+	text-align: start;
+	overflow-wrap: anywhere;
+}
+.originals[dir="rtl"] button {
+	text-align: right;
+}
+.originals button:hover {
+	background-color: var(--surface-gray-2);
+}
+.originals .quote {
+	font-size: max(22px, calc(var(--size) * 1.1));
+	line-height: 1.5;
+}
 
 /* Notes and articles that help with a verse (src/data/study.ts). They grow with the words of the Bible. */
 .study {

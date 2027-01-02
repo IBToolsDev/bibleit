@@ -3,7 +3,7 @@ title: Add a Bible
 emoji: 📚
 sidebar_position: 2
 ---
-A new website has no Bible yet. Two come with Bibleit: the King James Version (KJV) in the text of 1769, and the Berean Standard Bible (BSB) in the English of today. So do the cross-references, the lists of related passages for each verse, [topics](#add-topics), and [study notes and a Bible dictionary](#add-study-notes-and-a-dictionary). You can add all of them without the internet.
+A new website has no Bible yet. Two come with Bibleit: the King James Version (KJV) in the text of 1769, and the Berean Standard Bible (BSB) in the English of today. So do the cross-references, the lists of related passages for each verse, [topics](#add-topics), [study notes and a Bible dictionary](#add-study-notes-and-a-dictionary), and [the Hebrew and Greek words](#add-the-hebrew-and-greek-words). Only the Hebrew and the Greek text need the internet when you add them.
 
 <picture>
   <source srcset="../../bibleit/public/manual/site/bibles-dark.webp" media="(prefers-color-scheme: dark)">
@@ -74,7 +74,21 @@ The publisher of the study notes has no page to read them. To look at them first
 
 The study notes were written beside the New Living Translation. So the words that a note quotes can differ from the KJV or the BSB that a person reads.
 
-You can delete each one like a Bible. When both are gone, the button **Study** leaves each phone at its next visit with a signal.
+You can delete each one like a Bible. When both are gone, and the Hebrew and Greek words too, the button **Study** leaves each phone at its next visit with a signal.
+
+## Add the Hebrew and Greek words
+
+Three more works let people [see the Hebrew and Greek words](../reading/words.md) behind a verse. None has a tick, and they are best together. Tap **Add Bible**, tick them and tap **Get**.
+
+| In the list | What people get | Room on your website |
+| --- | --- | --- |
+| **Hebrew and Greek Words of the KJV** | They tap a word of the KJV and see the dictionary entry behind it. The Hebrew and Greek texts use the same dictionary. | about 21 MB |
+| **The Hebrew Old Testament, Word by Word** | Each Hebrew word of a verse, how to say it, what it means there and its form. | about 18 MB |
+| **The Greek New Testament, Word by Word** | The same for the Greek words. | about 10 MB |
+
+- **The first one needs the King James Version** on your website. When you delete the KJV, nobody sees this work until the KJV is there again. The other two work with every Bible.
+- **The two texts come from the internet.** STEPBible.org asks everyone to get its files from its own place and to pass on no copies. So your website gets them from `raw.githubusercontent.com`: about 71 MB for the Hebrew and 31 MB for the Greek. That can take a few minutes. When the list says **Failed**, look whether your website has internet, and tap **Try again**.
+- **You may use all of them freely.** The two texts and the Hebrew dictionary have the license CC BY 4.0, which asks for the names of the people who made them. Bibleit shows these. The rest is in the public domain.
 
 ## What the list says
 

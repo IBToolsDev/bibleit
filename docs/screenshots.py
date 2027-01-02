@@ -22,8 +22,9 @@ give the people in USERS one password. Add the KJV first, because Today shows th
 
     uv run docs/screenshots.py website --url ... --password ...         # the pictures of ibtools.org
 
-reading/topics, reading/study and reading/study-beside need the topics, the study notes and the dictionary too. Add
-them after you took the others, which show a site without them, and take these three on their own.
+reading/topics, reading/study, reading/study-beside, reading/words and reading/word need the topics, the study notes, the
+dictionary and the three works with Hebrew and Greek words too. Add them after you took the others, which show a site
+without them, and take these five on their own.
 
 The pictures go to bibleit/public/manual/<folder>/<name>-<light|dark>.webp. A picture keeps its file name when it is
 taken again: the wiki notices that its content changed.
@@ -164,6 +165,18 @@ def show_study(page):
 	page.locator(".study").first.wait_for()
 
 
+def show_words(page):
+	show_study(page)
+	tap(page, "The Greek words")
+	page.locator(".originals").wait_for()
+
+
+def show_word(page):
+	show_words(page)
+	page.locator(".originals button", has_text="loved").click()
+	page.locator(".study:visible").first.wait_for()
+
+
 def show_text(page):
 	tap(page, "Text settings")
 
@@ -211,6 +224,8 @@ MANUAL_SHOTS = [
 	ManualShot("reading/related", "/read/kjv/JHN.3", show_related, GUEST),
 	ManualShot("reading/study", "/read/kjv/JHN.3", show_study, GUEST),
 	ManualShot("reading/study-beside", "/read/kjv/JHN.3.16?with=study", None, GUEST, 640, "body"),
+	ManualShot("reading/words", "/read/kjv/JHN.3", show_words, GUEST),
+	ManualShot("reading/word", "/read/kjv/JHN.3", show_word, GUEST),
 	ManualShot("reading/text", "/read/kjv/JHN.3", show_text, GUEST),
 	ManualShot("reading/offline", "/read/kjv/JHN.3", show_phone),
 	ManualShot("reading/account", "/read/kjv/JHN.3", sign_in, GUEST),
